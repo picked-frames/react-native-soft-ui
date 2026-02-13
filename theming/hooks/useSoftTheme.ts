@@ -1,0 +1,18 @@
+import { useContext } from 'react'
+import { ISoftThemeContext, SoftThemeContext } from '../contexts/SoftThemeProvider'
+import { SoftThemeSierra117 } from '../themes'
+
+export const useSoftTheme = (): ISoftThemeContext => {
+  const context = useContext(SoftThemeContext)
+  if (!context) {
+    if (__DEV__) {
+      // During hot reload, return a temporary default instead of throwing
+      console.warn(
+        'useSoftTheme: Context not available, using default theme (hot reload?)'
+      )
+      return { ...SoftThemeSierra117, updateTheme: () => {} }
+    }
+    throw new Error('useSoftTheme must be used within a SoftThemeProvider')
+  }
+  return context
+}

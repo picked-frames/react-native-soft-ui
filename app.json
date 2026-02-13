@@ -1,13 +1,16 @@
 {
   "expo": {
     "scheme": "skia",
-    "web": {
-      "output": "static"
-    },
     "plugins": [
       "expo-router"
     ],
     "name": "react-native-soft-ui",
-    "slug": "react-native-soft-ui"
+    "slug": "react-native-soft-ui",
+    "android": {
+      "package": "com.pickedframes.reactnativesoftui"
+    },
+    "ios": {
+      "bundleIdentifier": "com.pickedframes.reactnativesoftui"
+    }
   }
 }

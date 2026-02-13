@@ -1,14 +1,8 @@
-import {
-  Canvas,
-  LinearGradient,
-  Rect,
-  useCanvasSize,
-  vec,
-} from '@shopify/react-native-skia'
+import { LinearGradient } from 'expo-linear-gradient'
 import { ReactNode, useMemo } from 'react'
-import { View } from 'react-native'
-import { useDerivedValue } from 'react-native-reanimated'
-import { LightDirection, useSoftTheme } from '../../contexts/SoftThemeProvider'
+import { ColorValue, View } from 'react-native'
+import { LightDirection } from '../../theming/contexts/SoftThemeProvider'
+import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
 interface SoftBackgroundProps {
   children: ReactNode
@@ -17,49 +11,32 @@ interface SoftBackgroundProps {
 const SoftBackground = ({ children }: SoftBackgroundProps) => {
   const { colorSlightLight, colorSlightDark, lightFromDirection } =
     useSoftTheme()
-  const { ref, size } = useCanvasSize()
 
-  const start = useDerivedValue(() => {
+  const { start, end } = useMemo(() => {
     switch (lightFromDirection) {
       case LightDirection.TOP_LEFT:
-        return vec(0, 0)
+        return { start: { x: 0, y: 0 }, end: { x: 1, y: 1 } }
       case LightDirection.TOP_RIGHT:
-        return vec(size.width, 0)
+        return { start: { x: 1, y: 0 }, end: { x: 0, y: 1 } }
       case LightDirection.BOTTOM_LEFT:
-        return vec(0, size.height)
+        return { start: { x: 0, y: 1 }, end: { x: 1, y: 0 } }
       case LightDirection.BOTTOM_RIGHT:
-        return vec(size.width, size.height)
+        return { start: { x: 1, y: 1 }, end: { x: 0, y: 0 } }
     }
-  }, [lightFromDirection, size])
-
-  const end = useDerivedValue(() => {
-    switch (lightFromDirection) {
-      case LightDirection.TOP_LEFT:
-        return vec(size.width, size.height)
-      case LightDirection.TOP_RIGHT:
-        return vec(0, size.height)
-      case LightDirection.BOTTOM_LEFT:
-        return vec(size.width, 0)
-      case LightDirection.BOTTOM_RIGHT:
-        return vec(0, 0)
-    }
-  }, [lightFromDirection, size])
+  }, [lightFromDirection])
 
   const colors = useMemo(() => {
-    return [colorSlightLight, colorSlightDark]
+    return [colorSlightLight, colorSlightDark] as [ColorValue, ColorValue]
   }, [colorSlightLight, colorSlightDark])
 
   return (
     <View style={{ flex: 1 }}>
-      <View
+      <LinearGradient
+        colors={colors}
+        start={start}
+        end={end}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-      >
-        <Canvas ref={ref} style={{ flex: 1 }}>
-          <Rect x={0} y={0} width={size.width} height={size.height}>
-            <LinearGradient start={start} end={end} colors={colors} />
-          </Rect>
-        </Canvas>
-      </View>
+      />
       {children}
     </View>
   )

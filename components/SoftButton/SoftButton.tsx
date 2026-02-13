@@ -1,13 +1,9 @@
-import { Canvas, Color, useCanvasSize } from '@shopify/react-native-skia'
-import { useEffect, useMemo, useState } from 'react'
-import { Pressable, PressableProps, View } from 'react-native'
+import { Canvas, useCanvasSize } from '@shopify/react-native-skia'
+import { memo, useMemo, useState } from 'react'
+import { GestureResponderEvent, Pressable, PressableProps, View } from 'react-native'
 import Animated, {
-  Easing,
   useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
-  withRepeat,
-  withTiming,
 } from 'react-native-reanimated'
 import {
   CORNER_RADIUS,
@@ -17,23 +13,23 @@ import {
   PRESSED_OPACITY,
   PRESSED_SCALE,
   SHADOW_OFFSET,
-} from '../../constants'
-import { useSoftTheme } from '../../contexts/SoftThemeProvider'
-import { useSoftLayers } from '../../hooks/useSoftLayers'
-import { getBaseColorsFromRootColor } from '../../util/colors'
-import Gap from '../Gap/Gap'
-import LoadingProgress from '../LoadingProgress/LoadingProgress'
-import OuterShadows from '../OuterShadows/OuterShadows'
-import Surface from '../Surface/Surface'
+} from '../../theming/constants'
+import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
+import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
+import { getColorsFromRootAndAccent } from '../../theming/util/colors'
+import Gap from '../art-components/Gap/Gap'
+import LoadingProgress from './LoadingProgress'
+import OuterShadows from '../art-components/OuterShadows/OuterShadows'
+import Surface from '../art-components/Surface/Surface'
 
 export interface SoftButtonProps extends Omit<PressableProps, 'style'> {
-  accessibilityLabel: string
+  accessibilityLabel?: string
   testID?: string
   height?: number
   width?: number
   fullWidth?: boolean
-  color?: Color
-  loading?: boolean
+  color?: string
+  pulse?: boolean
   disabled?: boolean
   cornerRadius?: number
   children: React.ReactNode
@@ -43,7 +39,7 @@ const SoftButton = ({
   accessibilityLabel,
   testID,
   onPress,
-  loading,
+  pulse,
   disabled,
   color,
   height,
@@ -59,49 +55,27 @@ const SoftButton = ({
     colorLight,
     colorDark,
     lightFromDirection,
-    colorPositiveAccent,
+    colorAccent,
   } = useSoftTheme()
   const { ref, size } = useCanvasSize()
   const { lip, gap, surface } = useSoftLayers(size, cornerRadius)
 
   const customColors = useMemo(() => {
     if (!color) return null
-    const colors = getBaseColorsFromRootColor(color)
+    const colors = getColorsFromRootAndAccent(color, colorAccent)
     console.log('customColors', JSON.stringify(colors))
     return colors
-  }, [color])
+  }, [color, colorAccent])
 
   const pressedShared = useSharedValue(false)
   const [pressedState, setPressedState] = useState(false)
 
-  // Loading animation
-  const loadingProgress = useSharedValue(0)
-
-  useEffect(() => {
-    if (loading) {
-      // Animate to a large number to avoid visible resets
-      loadingProgress.value = 0
-      loadingProgress.value = withRepeat(
-        withTiming(100, { duration: 200000, easing: Easing.linear }),
-        -1,
-        false
-      )
-    } else {
-      loadingProgress.value = withTiming(0, { duration: 300 })
-    }
-  }, [loading, loadingProgress])
-
-  // Use modulo to keep progress in 0-1 range for the phase calculation
-  const progressDerived = useDerivedValue(() => loadingProgress.value % 1)
-
-  const onPressIn = (e) => {
-    if (loading) return
+  const onPressIn = () => {
     setPressedState(true)
     pressedShared.value = true
-    onPress?.(e)
   }
 
-  const onPressOut = () => {
+  const onPressOut = (e: GestureResponderEvent) => {
     setPressedState(false)
     pressedShared.value = false
   }
@@ -150,11 +124,10 @@ const SoftButton = ({
           lightFromDirection={lightFromDirection}
         />
         <Gap gap={gap} colorGap={customColors?.colorGap || colorGap} />
-        {loading && (
+        {pulse && (
           <LoadingProgress
             gap={gap}
-            progress={progressDerived}
-            colorAccent={colorPositiveAccent}
+            colorAccent={colorAccent}
           />
         )}
         <Surface
@@ -163,12 +136,11 @@ const SoftButton = ({
           colorLight={customColors?.colorLight || colorLight}
           colorDark={customColors?.colorDark || colorDark}
           lightFromDirection={lightFromDirection}
-          pressed={pressedState || loading}
+          pressed={disabled || pressedState}
         />
       </Canvas>
       <Pressable
         style={{
-          padding: 16,
           margin: SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH,
           width:
             fullWidth || !width
@@ -185,7 +157,9 @@ const SoftButton = ({
         }}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
+        onPress={(e) => onPress?.(e)}
         disabled={disabled}
+        aria-disabled={disabled}
         accessibilityLabel={accessibilityLabel}
         testID={testID}
         {...pressableProps}
@@ -203,4 +177,4 @@ const SoftButton = ({
   )
 }
 
-export default SoftButton
+export default memo(SoftButton)

@@ -1,15 +1,17 @@
 import { Platform, Text, TextProps, TextStyle } from 'react-native'
-import { useSoftTheme } from '../../contexts/SoftThemeProvider'
+import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
 export const enum SoftTextVariant {
   NORMAL = 'normal',
   BOLD = 'bold',
   ITALIC = 'italic',
   HEADING = 'heading',
+  SUBTEXT = 'subtext',
+  CAPTION = 'caption',  
 }
 
 export interface SoftTextProps extends TextProps {
-  variant?: 'normal' | 'bold' | 'italic' | 'heading'
+  variant?: 'normal' | 'bold' | 'italic' | 'heading' | 'subtext' | 'caption'
 }
 
 const fontSizeMap = {
@@ -17,6 +19,8 @@ const fontSizeMap = {
   [SoftTextVariant.BOLD]: 16,
   [SoftTextVariant.ITALIC]: 16,
   [SoftTextVariant.HEADING]: 24,
+  [SoftTextVariant.SUBTEXT]: 12,
+  [SoftTextVariant.CAPTION]: 12,
 }
 
 const fontWeightMap: Record<SoftTextVariant, TextStyle['fontWeight']> = {
@@ -24,6 +28,17 @@ const fontWeightMap: Record<SoftTextVariant, TextStyle['fontWeight']> = {
   [SoftTextVariant.BOLD]: '500',
   [SoftTextVariant.ITALIC]: '300',
   [SoftTextVariant.HEADING]: '500',
+  [SoftTextVariant.SUBTEXT]: '300',
+  [SoftTextVariant.CAPTION]: '300',
+}
+
+const fontStyleMap: Record<SoftTextVariant, TextStyle['fontStyle']> = {
+  [SoftTextVariant.NORMAL]: 'normal',
+  [SoftTextVariant.BOLD]: 'normal',
+  [SoftTextVariant.ITALIC]: 'italic',
+  [SoftTextVariant.HEADING]: 'normal',
+  [SoftTextVariant.SUBTEXT]: 'normal',
+  [SoftTextVariant.CAPTION]: 'italic',
 }
 
 const SoftText = ({
@@ -33,22 +48,25 @@ const SoftText = ({
   ...textProps
 }: SoftTextProps) => {
   const { colorFont: color } = useSoftTheme()
-  const fontFamily = Platform.select({
+  
+  const fontSize = fontSizeMap[variant]
+  const fontWeight = fontWeightMap[variant]
+  const fontStyle = fontStyleMap[variant]
+
+  // Don't specify fontFamily when using italic to allow proper font styling
+  const fontFamily = fontStyle === 'italic' ? undefined : Platform.select({
     ios: 'System',
     android: 'sans-serif',
     default: 'sans-serif',
   })
 
-  const fontSize = fontSizeMap[variant]
-  const fontWeight = fontWeightMap[variant]
-
   return (
     <Text
       style={[
-        { fontFamily, fontSize, fontWeight, color: color.toString() },
+        { fontFamily, fontSize, fontWeight, fontStyle, color: color.toString() },
         style,
-      ]}
-      maxFontSizeMultiplier={1.2}
+      ]} 
+      maxFontSizeMultiplier={1.1}
       {...textProps}
     >
       {children}

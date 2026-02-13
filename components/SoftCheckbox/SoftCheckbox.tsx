@@ -1,0 +1,112 @@
+import { Canvas, useCanvasSize } from '@shopify/react-native-skia'
+import { Ionicons } from '@expo/vector-icons'
+import { memo, useMemo } from 'react'
+import { Pressable, View } from 'react-native'
+import { SMALL_SHADOW_OFFSET, LIP_WIDTH, GAP_WIDTH } from '../../theming/constants'
+import { useSmallSoftLayers } from '../../theming/hooks/useSmallSoftLayers'
+import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
+import { getColorsFromRootAndAccent, getMinimallyCompliant } from '../../theming/util/colors'
+import Gap from '../art-components/Gap/Gap'
+import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
+import Surface from '../art-components/Surface/Surface'
+
+const CHECKBOX_SIZE = 32
+const CORNER_RADIUS = 8
+
+export interface SoftCheckboxProps {
+  checked: boolean
+  onValueChange?: (checked: boolean) => void
+  disabled?: boolean
+}
+
+const SoftCheckbox = ({
+  checked,
+  onValueChange,
+  disabled,
+}: SoftCheckboxProps) => {
+  const {
+    colorRoot,
+    colorGap,
+    colorLight,
+    colorDark,
+    lightFromDirection,
+    colorAccent,
+    colorFont,
+  } = useSoftTheme()
+
+  const { ref, size } = useCanvasSize()
+  const { lip, gap, surface } = useSmallSoftLayers(size, CORNER_RADIUS)
+
+  const customColors = useMemo(() => {
+    if (!checked) return null
+    return getColorsFromRootAndAccent(colorAccent, colorAccent)
+  }, [checked, colorAccent])
+
+  const handlePress = () => {
+    if (disabled) return
+    onValueChange?.(!checked)
+  }
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      disabled={disabled}
+      style={{
+        width: CHECKBOX_SIZE,
+        height: CHECKBOX_SIZE,
+        opacity: disabled ? 0.5 : 1,
+      }}
+    >
+      <Canvas
+        ref={ref}
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+        }}
+      >
+        <SmallOuterShadows
+          lip={lip}
+          colorRoot={colorRoot}
+          colorDark={colorDark}
+          colorLight={colorLight}
+          lightFromDirection={lightFromDirection}
+        />
+        <Gap gap={gap} colorGap={colorGap} />
+        <Surface
+          surface={surface}
+          colorRoot={customColors?.colorRoot || colorRoot}
+          colorLight={customColors?.colorLight || colorLight}
+          colorDark={customColors?.colorDark || colorDark}
+          lightFromDirection={lightFromDirection}
+          pressed={false}
+        />
+      </Canvas>
+      {checked && (
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            justifyContent: 'center',
+            alignItems: 'center',
+            margin: SMALL_SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH,
+          }}
+          pointerEvents="none"
+        >
+          <Ionicons
+            name="checkmark"
+            size={16}
+            color={getMinimallyCompliant(colorFont, colorAccent)}
+          />
+        </View>
+      )}
+    </Pressable>
+  )
+}
+
+export default memo(SoftCheckbox)

@@ -1,29 +1,39 @@
-# Expo Skia example
+# React Native Soft UI
 
-Use [`expo-router`](https://docs.expo.dev/router/introduction/) with [`@shopify/react-native-skia`](https://shopify.github.io/react-native-skia/) to build beautiful, high-performance graphics applications across web and native.
-
-## Launch your own
-
-[![Launch with Expo](https://github.com/expo/examples/blob/master/.gh-assets/launch.svg?raw=true)](https://launch.expo.dev/?github=https://github.com/expo/examples/tree/master/with-skia)
+A neumorphic UI component library built with [`expo-router`](https://docs.expo.dev/router/introduction/) and [`@shopify/react-native-skia`](https://shopify.github.io/react-native-skia/) for iOS and Android.
 
 ## 🚀 How to use
 
 ```sh
-npx create-expo-app -e with-skia
+npm install
+npx expo prebuild
+npx expo run:ios
+# or
+npx expo run:android
 ```
 
-- Load Skia components with `React.lazy` to ensure they aren't loaded on the server.
-- Using a custom suspensy component in `components/async-skia.tsx` to suspend the UI on web until the Skia WASM is fetched and loaded. This ensures errors and pending states are handled in React.
-- A postinstall script copies the `canvaskit.wasm` file to the `public` folder for web support. This must be hosted to work on web, use `eas deploy` to push to production.
+## Components
 
-## Deploy
+- **SoftButton** - Neumorphic button with press animations
+- **SoftSlider** - Horizontal slider with neumorphic styling
+- **SoftCard** - Non-interactive neumorphic container
+- **SoftText** - Themed text component
+- **SoftBackground** - Neumorphic background with light direction
 
-Deploy on all platforms with Expo Application Services (EAS).
+## ⚡ Performance Optimization
 
-- Deploy the website: `npx eas-cli deploy` — [Learn more](https://docs.expo.dev/eas/hosting/get-started/)
-- Deploy on iOS and Android using: `npx eas-cli build` — [Learn more](https://expo.dev/eas)
+When rendering multiple neumorphic components in a ScrollView, use `removeClippedSubviews={true}` to prevent off-screen Skia Canvas elements from being composited. This avoids hitting GPU compositor layer limits (typically 4-6 layers on mobile devices).
+
+```tsx
+<ScrollView removeClippedSubviews={true}>
+  {/* Multiple skia Canvas based react-native-soft-ui components */}
+</ScrollView>
+```
+
+Without this optimization, having 6 or more visible Canvas elements can cause severe performance degradation as the GPU exceeds its compositor layer capacity.
 
 ## 📝 Notes
 
 - [Expo Router: Docs](https://docs.expo.dev/router/introduction/)
 - [React Native Skia: Docs](https://shopify.github.io/react-native-skia/)
+
