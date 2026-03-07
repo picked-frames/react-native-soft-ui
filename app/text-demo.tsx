@@ -8,7 +8,7 @@ export default function DemoText() {
   return (
     <SoftBackground>
       <SafeAreaView style={{ flex: 1 }}>
-        <DemoHeader title="SoftText" />
+        <DemoHeader title="Text" />
         <ScrollView contentContainerStyle={styles.content}>
           <SoftText variant="heading">Heading Lorem ipsum dolor, sit amet consectetur adipisicing elit. Earum sed cumque veritatis aliquid provident eum error ut excepturi blanditiis quis.</SoftText>
           <SoftText variant="bold">Bold Lorem ipsum dolor, sit amet consectetur adipisicing elit. Earum sed cumque veritatis aliquid provident eum error ut excepturi blanditiis quis.</SoftText>

@@ -5,10 +5,11 @@ export interface SoftHorizontalSliderProps {
   onValueChange?: (value: number) => void
   min?: number
   max?: number
+  thumbVariant?: 'default' | 'long'
 }
 
 const SoftHorizontalSlider = (props: SoftHorizontalSliderProps) => {
-  return <SoftSlider {...props} variant="horizontal" />
+  return <SoftSlider {...props} orientation="horizontal" />
 }
 
 export default SoftHorizontalSlider

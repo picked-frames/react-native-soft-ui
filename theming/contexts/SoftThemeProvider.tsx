@@ -10,6 +10,7 @@ export enum LightDirection {
 }
 
 export interface ISoftTheme {
+  name: string
   colorRoot: string
   colorAccent: string
   colorFont: string
@@ -24,6 +25,7 @@ export interface ISoftTheme {
 
 // colorRoot and colorAccent are required; the rest are derived if not provided
 export interface ISoftThemeInput {
+  name: string
   colorRoot: string
   colorAccent: string
   colorFont?: string

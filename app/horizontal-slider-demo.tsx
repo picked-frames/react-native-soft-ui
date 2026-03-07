@@ -13,23 +13,23 @@ export default function DemoHorizontalSlider() {
   return (
     <SoftBackground>
       <SafeAreaView style={{ flex: 1 }}>
-        <DemoHeader title="SoftHorizontalSlider" />
+        <DemoHeader title="Horizontal Slider" />
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.example}>
-            <SoftText variant="bold" style={styles.label}>
+            <SoftText variant="bold">
               Basic Slider
             </SoftText>
-            <SoftText style={styles.value}>Value: {value1.toFixed(2)}</SoftText>
+            <SoftText variant="subtext">Value: {value1.toFixed(2)}</SoftText>
             <View style={styles.sliderContainer}>
               <SoftHorizontalSlider value={value1} onValueChange={setValue1} />
             </View>
           </View>
 
           <View style={styles.example}>
-            <SoftText variant="bold" style={styles.label}>
+            <SoftText variant="bold">
               Range 0-100
             </SoftText>
-            <SoftText style={styles.value}>Value: {value2.toFixed(0)}</SoftText>
+            <SoftText variant="subtext">Value: {value2.toFixed(0)}</SoftText>
             <View style={styles.sliderContainer}>
               <SoftHorizontalSlider
                 value={value2}
@@ -52,13 +52,6 @@ const styles = StyleSheet.create({
   },
   example: {
     gap: 12,
-  },
-  label: {
-    fontSize: 16,
-  },
-  value: {
-    fontSize: 14,
-    opacity: 0.7,
   },
   sliderContainer: {
     width: '100%',

@@ -13,7 +13,7 @@ export default function DemoSplitVerticalSlider() {
   return (
     <SoftBackground>
       <SafeAreaView style={{ flex: 1 }}>
-        <DemoHeader title="SoftSplitVerticalSlider" />
+        <DemoHeader title="Split Vertical Slider" />
         <View style={styles.content}>
           <View style={styles.example}>
             <SoftText variant="bold">PITCH</SoftText>
@@ -23,6 +23,7 @@ export default function DemoSplitVerticalSlider() {
                 onValueChange={setPitch}
                 min={-20}
                 max={20}
+                thumbVariant="long"
               />
             </View>
             <SoftText variant="subtext">
@@ -38,6 +39,7 @@ export default function DemoSplitVerticalSlider() {
                 onValueChange={setPan}
                 min={-100}
                 max={100}
+                thumbVariant="long"
               />
             </View>
             <SoftText variant="subtext">

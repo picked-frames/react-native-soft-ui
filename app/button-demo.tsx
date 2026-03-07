@@ -1,5 +1,4 @@
-import { Ionicons } from '@expo/vector-icons'
-import { ScrollView, StyleSheet } from 'react-native'
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import SoftBackground from '../components/SoftBackground/SoftBackground'
@@ -10,7 +9,6 @@ import { useState } from 'react'
 import { getMinimallyCompliant } from '../theming/util/colors'
 
 export default function DemoButton() {
-  const { colorFont, colorAccent } = useSoftTheme()
   const [disabled, setDisabled] = useState(false)
 
   return (
@@ -18,18 +16,43 @@ export default function DemoButton() {
       <SafeAreaView style={{ flex: 1 }}>
         <DemoHeader title="Soft Button" />
         <ScrollView contentContainerStyle={styles.content}>
-          <SoftButton onPress={() => setDisabled(prev => !prev)} width={140} height={80} cornerRadius={20}>
-            <SoftText>Toggle</SoftText>
+          <SoftButton height={80} width={260}>
+            <SoftText>Custom dimensions</SoftText>
           </SoftButton>
-          <SoftButton disabled={disabled} width={140} height={80} cornerRadius={20}>
-            <SoftText>Default 1</SoftText>
+          <SoftButton onPress={() => setDisabled(prev => !prev)}>
+            <SoftText>Toggle Disabled</SoftText>
           </SoftButton>
-          <SoftButton pulse width={140} height={80} cornerRadius={20}>
+          <SoftButton disabled={disabled}>
+            <SoftText>Disabled</SoftText>
+          </SoftButton>
+          <SoftButton fullWidth height={200}>
+            <SoftText>Placeholder</SoftText>
+          </SoftButton>
+          <SoftButton fullWidth height={200}>
+            <SoftText>Placeholder</SoftText>
+          </SoftButton>
+          <SoftButton fullWidth height={200}>
+            <SoftText>Placeholder</SoftText>
+          </SoftButton>
+          <SoftButton fullWidth height={200}>
+            <SoftText>Placeholder</SoftText>
+          </SoftButton>
+          <SoftButton fullWidth height={200}>
+            <SoftText>Placeholder</SoftText>
+          </SoftButton>
+          <SoftButton fullWidth color={'red'}>
+            <SoftText variant={'bold'} style={{ color: getMinimallyCompliant('white', 'red') }}>Danger</SoftText>
+          </SoftButton>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <SoftButton fullWidth><SoftText>{'Left'}</SoftText></SoftButton>
+            </View>
+            <View style={{ flex: 1 }}>
+              <SoftButton fullWidth><SoftText>{'Right'}</SoftText></SoftButton>
+            </View>
+          </View>
+          <SoftButton fullWidth pulse>
             <SoftText>Pulse</SoftText>
-          </SoftButton>
-          {/* Danger button, red */}
-          <SoftButton color={'red'} width={140} height={80} cornerRadius={20}>
-            <SoftText variant={'bold'} style={{ color: getMinimallyCompliant(colorFont, 'red') }}>Danger</SoftText>
           </SoftButton>
         </ScrollView>
       </SafeAreaView>
@@ -42,6 +65,7 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 24,
     alignItems: 'center',
+    flex: 1,
   },
   label: {
     fontSize: 16,

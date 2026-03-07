@@ -5,10 +5,11 @@ export interface SoftVerticalSliderProps {
   onValueChange?: (value: number) => void
   min?: number
   max?: number
+  thumbVariant?: 'default' | 'long'
 }
 
 const SoftVerticalSlider = (props: SoftVerticalSliderProps) => {
-  return <SoftSlider {...props} variant="vertical" />
+  return <SoftSlider {...props} orientation="vertical" />
 }
 
 export default SoftVerticalSlider

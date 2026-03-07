@@ -21,7 +21,7 @@ export default function DemoHeader({ title }: DemoHeaderProps) {
         height={60}
         cornerRadius={30}
       >
-        <Ionicons name="chevron-back" size={24} color={colorFont.toString()} />
+        <Ionicons name="chevron-back" size={22} color={colorFont.toString()} />
       </SoftButton>
       <SoftText variant={'bold'}>{title}</SoftText>
       <View style={{ width: 60 }} />

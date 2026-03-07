@@ -6,26 +6,33 @@ import SoftBackground from '../components/SoftBackground/SoftBackground'
 import SoftRadioGroup from '../components/SoftRadioGroup/SoftRadioGroup'
 import SoftRadioButton from '../components/SoftRadioButton/SoftRadioButton'
 import SoftText from '../components/SoftText/SoftText'
-import { SoftThemeDeusEx, SoftThemeFlume, SoftThemeSierra117 } from '../theming/themes'
+import { SoftThemeAmped, SoftThemeDeusEx, SoftThemeFlume, SoftThemeSierra117 } from '../theming/themes'
 import { useSoftTheme } from '../theming/hooks/useSoftTheme'
 
 export default function DemoRadio() {
-  const { updateTheme } = useSoftTheme()
-  const [selectedTheme, setSelectedTheme] = useState<string>('sierra117')
+  const { updateTheme, name } = useSoftTheme()
+  console.log('Current theme:', name)
+  const [selectedTheme, setSelectedTheme] = useState<string>(name)
 
   const handleThemeChange = (value: string | number) => {
     const theme = value as string
     setSelectedTheme(theme)
     
     switch (theme) {
-      case 'sierra117':
+      case 'Sierra117':
         updateTheme(SoftThemeSierra117)
         break
-      case 'flume':
+      case 'Flume':
         updateTheme(SoftThemeFlume)
         break
-      case 'deusex':
+      case 'DeusEx':
         updateTheme(SoftThemeDeusEx)
+        break
+      case 'Amped':
+        updateTheme(SoftThemeAmped)
+        break
+      default:
+        updateTheme(SoftThemeFlume)
         break
     }
   }
@@ -33,12 +40,8 @@ export default function DemoRadio() {
   return (
     <SoftBackground>
       <SafeAreaView style={{ flex: 1 }}>
-        <DemoHeader title="Soft Radio" />
+        <DemoHeader title="RadioButton + RadioGroup" />
         <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.example}>
-            <SoftText variant="bold" style={styles.label}>
-              Select Theme
-            </SoftText>
             <View style={styles.radioContainer}>
               <SoftRadioGroup 
                 value={selectedTheme} 
@@ -47,18 +50,21 @@ export default function DemoRadio() {
               >
                 <View style={styles.radioItem}>
                   <SoftText style={styles.radioLabel}>Sierra 117</SoftText>
-                  <SoftRadioButton value="sierra117" />
+                  <SoftRadioButton value="Sierra117" />
                 </View>
                 <View style={styles.radioItem}>
                   <SoftText style={styles.radioLabel}>Flume</SoftText>
-                  <SoftRadioButton value="flume" />
+                  <SoftRadioButton value="Flume" />
                 </View>
                 <View style={styles.radioItem}>
                   <SoftText style={styles.radioLabel}>Deus Ex</SoftText>
-                  <SoftRadioButton value="deusex" />
+                  <SoftRadioButton value="DeusEx" />
+                </View>
+                <View style={styles.radioItem}>
+                  <SoftText style={styles.radioLabel}>Amped</SoftText>
+                  <SoftRadioButton value="Amped" />
                 </View>
               </SoftRadioGroup>
-            </View>
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -70,10 +76,6 @@ const styles = StyleSheet.create({
   content: {
     padding: 20,
     gap: 24,
-  },
-  example: {
-    gap: 12,
-    width: '100%',
   },
   label: {
     fontSize: 16,

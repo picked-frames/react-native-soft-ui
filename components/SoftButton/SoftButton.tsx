@@ -63,7 +63,6 @@ const SoftButton = ({
   const customColors = useMemo(() => {
     if (!color) return null
     const colors = getColorsFromRootAndAccent(color, colorAccent)
-    console.log('customColors', JSON.stringify(colors))
     return colors
   }, [color, colorAccent])
 
@@ -154,6 +153,7 @@ const SoftButton = ({
           borderRadius: (cornerRadius || CORNER_RADIUS) - LIP_WIDTH - GAP_WIDTH,
           overflow: 'hidden',
           backgroundColor: disabled ? colorLight.toString() : 'transparent',
+          padding: 8,
         }}
         onPressIn={onPressIn}
         onPressOut={onPressOut}

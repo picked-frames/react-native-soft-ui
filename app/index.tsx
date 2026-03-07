@@ -1,10 +1,18 @@
 import { router } from 'expo-router'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import SoftBackground from '../components/SoftBackground/SoftBackground'
 import SoftButton from '../components/SoftButton/SoftButton'
 import SoftText from '../components/SoftText/SoftText'
 import { SHADOW_OFFSET } from '../theming/constants'
+import { getColorsFromRootAndAccent } from '../theming/util/colors'
+
+const colorRoot = '#5c6a8d'
+const colorAccent = '#5dddfc'
+
+const theme = getColorsFromRootAndAccent(colorRoot, colorAccent)
+console.log('theme:')
+console.log(JSON.stringify(theme, null, 2))
 
 function MenuSection({
   title,
@@ -50,7 +58,10 @@ export default function Index() {
         >
           <MenuSection
             title="Layout Examples"
-            items={[{ label: 'Flume', route: '/flume-layout' }]}
+            items={[
+              { label: 'Flume', route: '/flume-layout' },
+              { label: 'Amped', route: '/amped-layout' },
+            ]}
           />
           <MenuSection
             title="Components"
@@ -58,9 +69,11 @@ export default function Index() {
               { label: 'SoftText', route: '/text-demo' },
               { label: 'SoftButton', route: '/button-demo' },
               { label: 'SoftCard', route: '/card-demo' },
+              { label: 'SoftGlassCard', route: '/glass-card-demo' },
               { label: 'SoftVerticalSlider', route: '/vertical-slider-demo' },
               { label: 'SoftSplitVerticalSlider', route: '/split-vertical-slider-demo' },
               { label: 'SoftHorizontalSlider', route: '/horizontal-slider-demo' },
+              { label: 'SoftSplitHorizontalSlider', route: '/split-horizontal-slider-demo' },
               { label: 'SoftSwitch', route: '/switch-demo' },
               { label: 'SoftCheckbox', route: '/checkbox-demo' },
               { label: 'SoftRadio', route: '/radio-demo' },

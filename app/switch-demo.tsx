@@ -11,10 +11,12 @@ export default function DemoSwitch() {
   return (
     <SoftBackground>
       <SafeAreaView style={{ flex: 1 }}>
-        <DemoHeader title="Soft Switch" />
+        <DemoHeader title="Switch" />
         <ScrollView contentContainerStyle={styles.content}>
           <SoftSwitch value={value} onValueChange={() => setValue(prev => !prev)} />
           <SoftSwitch disabled value={value} onValueChange={() => setValue(prev => !prev)} />
+          <SoftSwitch variant={'minimal'} value={value} onValueChange={() => setValue(prev => !prev)} />
+          <SoftSwitch variant={'minimal'} disabled value={value} onValueChange={() => setValue(prev => !prev)} />
         </ScrollView>
       </SafeAreaView>
     </SoftBackground>

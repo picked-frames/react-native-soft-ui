@@ -5,10 +5,11 @@ export interface SoftSplitVerticalSliderProps {
   onValueChange?: (value: number) => void
   min?: number
   max?: number
+  thumbVariant?: 'default' | 'long'
 }
 
 const SoftSplitVerticalSlider = (props: SoftSplitVerticalSliderProps) => {
-  return <SoftSlider {...props} variant="split-vertical" />
+  return <SoftSlider {...props} orientation="vertical" split />
 }
 
 export default SoftSplitVerticalSlider

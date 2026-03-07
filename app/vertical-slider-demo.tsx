@@ -13,7 +13,7 @@ export default function DemoVerticalSlider() {
   return (
     <SoftBackground>
       <SafeAreaView style={{ flex: 1 }}>
-        <DemoHeader title="SoftVerticalSlider" />
+        <DemoHeader title="Vertical Slider" />
         <View style={styles.content}>
           <View style={styles.example}>
             <SoftText variant="bold">
