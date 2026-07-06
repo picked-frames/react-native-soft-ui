@@ -6,12 +6,11 @@ import SoftBackground from '../components/SoftBackground/SoftBackground'
 import SoftRadioGroup from '../components/SoftRadioGroup/SoftRadioGroup'
 import SoftRadioButton from '../components/SoftRadioButton/SoftRadioButton'
 import SoftText from '../components/SoftText/SoftText'
-import { SoftThemeAmped, SoftThemeDeusEx, SoftThemeFlume, SoftThemeSierra117 } from '../theming/themes'
+import { SoftThemeAmpedAccessible, SoftThemeDeusEx, SoftThemeFlumeAccessible, SoftThemeSierra117 } from '../theming/themes'
 import { useSoftTheme } from '../theming/hooks/useSoftTheme'
 
 export default function DemoRadio() {
   const { updateTheme, name } = useSoftTheme()
-  console.log('Current theme:', name)
   const [selectedTheme, setSelectedTheme] = useState<string>(name)
 
   const handleThemeChange = (value: string | number) => {
@@ -23,16 +22,16 @@ export default function DemoRadio() {
         updateTheme(SoftThemeSierra117)
         break
       case 'Flume':
-        updateTheme(SoftThemeFlume)
+        updateTheme(SoftThemeFlumeAccessible)
         break
       case 'DeusEx':
         updateTheme(SoftThemeDeusEx)
         break
       case 'Amped':
-        updateTheme(SoftThemeAmped)
+        updateTheme(SoftThemeAmpedAccessible)
         break
       default:
-        updateTheme(SoftThemeFlume)
+        updateTheme(SoftThemeFlumeAccessible)
         break
     }
   }
@@ -50,19 +49,19 @@ export default function DemoRadio() {
               >
                 <View style={styles.radioItem}>
                   <SoftText style={styles.radioLabel}>Sierra 117</SoftText>
-                  <SoftRadioButton value="Sierra117" />
+                  <SoftRadioButton value="Sierra117" accessibilityLabel="Sierra 117 theme" />
                 </View>
                 <View style={styles.radioItem}>
                   <SoftText style={styles.radioLabel}>Flume</SoftText>
-                  <SoftRadioButton value="Flume" />
+                  <SoftRadioButton value="Flume" accessibilityLabel="Flume theme" />
                 </View>
                 <View style={styles.radioItem}>
                   <SoftText style={styles.radioLabel}>Deus Ex</SoftText>
-                  <SoftRadioButton value="DeusEx" />
+                  <SoftRadioButton value="DeusEx" accessibilityLabel="Deus Ex theme" />
                 </View>
                 <View style={styles.radioItem}>
                   <SoftText style={styles.radioLabel}>Amped</SoftText>
-                  <SoftRadioButton value="Amped" />
+                  <SoftRadioButton value="Amped" accessibilityLabel="Amped theme" />
                 </View>
               </SoftRadioGroup>
           </View>

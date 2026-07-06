@@ -1,26 +1,28 @@
-import { FontAwesome5, Ionicons } from '@expo/vector-icons'
+import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Image, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import DemoHeader from './components/DemoHeader/DemoHeader'
 import SoftBackground from '../components/SoftBackground/SoftBackground'
 import SoftButton from '../components/SoftButton/SoftButton'
-import SoftRoundedRect from '../components/SoftCard/SoftCard'
-import SoftHorizontalSlider from '../components/SoftSliders/SoftHorizontalSlider'
 import SoftText from '../components/SoftText/SoftText'
 import { useSoftTheme } from '../theming/hooks/useSoftTheme'
-import { getMinimallyCompliant } from '../theming/util/colors'
 import { router } from 'expo-router'
 import SoftSplitVerticalSlider from '../components/SoftSliders/SoftSplitVerticalSlider'
 import SoftSwitch from '../components/SoftSwitch/SoftSwitch'
+import { softThemes } from '../theming/themes'
 
 export default function AmpedLayout() {
-  const { colorFont, colorAccent } = useSoftTheme()
+  const { colorFont, colorAccent, updateTheme, name } = useSoftTheme()
   const [on, setOn] = useState(true)
   const [pitch, setPitch] = useState(1.1)
   const [low, setLow] = useState(-8)
   const [mid, setMid] = useState(8)
   const [high, setHigh] = useState(0)
+
+  const cycleTheme = () => {
+    const index = softThemes.findIndex((t) => t.name === name)
+    updateTheme(softThemes[(index + 1) % softThemes.length])
+  }
 
   return (
     <SoftBackground>
@@ -51,13 +53,13 @@ export default function AmpedLayout() {
                 onPress={() => router.back()}
                 height={60}
                 width={60}
-                cornerRadius={8}
+                borderRadius={8}
               >
                 <Ionicons name={'chevron-back'} size={22} color={colorFont} />
               </SoftButton>
               <SoftText variant={'bold'}>MODIFY SOUND</SoftText>
-              <SoftButton height={60} width={60} cornerRadius={8}>
-                <Ionicons name={'menu'} size={22} color={colorFont} />
+              <SoftButton height={60} width={60} borderRadius={8} onPress={cycleTheme}>
+                <Ionicons name={'color-palette-outline'} size={22} color={colorFont} />
               </SoftButton>
             </View>
             <View
@@ -69,7 +71,7 @@ export default function AmpedLayout() {
               }}
             >
               <SoftText style={{ opacity: on ? 0.6 : 1 }}>OFF</SoftText>
-              <SoftSwitch variant={'minimal'} value={on} onValueChange={setOn} />
+              <SoftSwitch accessibilityLabel="Sound on" variant={'minimal'} value={on} onValueChange={setOn} />
               <SoftText style={{ opacity: on ? 1 : 0.6 }}>ON</SoftText>
             </View>
           </View>
@@ -91,6 +93,7 @@ export default function AmpedLayout() {
                     : `${pitch.toFixed(1)}`}
               </SoftText>
               <SoftSplitVerticalSlider
+                accessibilityLabel="Pitch"
                 thumbVariant={'long'}
                 onValueChange={setPitch}
                 value={pitch}
@@ -108,6 +111,7 @@ export default function AmpedLayout() {
                     : `${low.toFixed(0)}`}
               </SoftText>
               <SoftSplitVerticalSlider
+                accessibilityLabel="Low"
                 thumbVariant={'long'}
                 onValueChange={setLow}
                 value={low}
@@ -125,6 +129,7 @@ export default function AmpedLayout() {
                     : `${mid.toFixed(0)}`}
               </SoftText>
               <SoftSplitVerticalSlider
+                accessibilityLabel="Mid"
                 thumbVariant={'long'}
                 onValueChange={setMid}
                 value={mid}
@@ -142,6 +147,7 @@ export default function AmpedLayout() {
                     : `${high.toFixed(0)}`}
               </SoftText>
               <SoftSplitVerticalSlider
+                accessibilityLabel="High"
                 thumbVariant={'long'}
                 onValueChange={setHigh}
                 value={high}

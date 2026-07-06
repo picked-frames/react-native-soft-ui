@@ -2,7 +2,7 @@ import { Canvas, Circle, useCanvasSize } from '@shopify/react-native-skia'
 import { memo, useMemo } from 'react'
 import { Pressable } from 'react-native'
 import { SMALL_SHADOW_OFFSET, LIP_WIDTH, GAP_WIDTH } from '../../theming/constants'
-import { useSmallSoftLayers } from '../../theming/hooks/useSmallSoftLayers'
+import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { getColorsFromRootAndAccent, getMinimallyCompliant } from '../../theming/util/colors'
 import Gap from '../art-components/Gap/Gap'
@@ -18,12 +18,14 @@ export interface SoftRadioButtonProps {
   onPress?: () => void
   disabled?: boolean
   value: string | number
+  accessibilityLabel: string
 }
 
 const SoftRadioButton = ({
   selected = false,
   onPress,
   disabled,
+  accessibilityLabel,
 }: SoftRadioButtonProps) => {
   const {
     colorFont,
@@ -36,7 +38,7 @@ const SoftRadioButton = ({
   } = useSoftTheme()
 
   const { ref, size } = useCanvasSize()
-  const { lip, gap, surface } = useSmallSoftLayers(size, RADIO_RADIUS)
+  const { lip, gap, surface } = useSoftLayers(size, RADIO_RADIUS, 'small')
 
   const customColors = useMemo(() => {
     if (!selected) return null
@@ -52,6 +54,9 @@ const SoftRadioButton = ({
     <Pressable
       onPress={handlePress}
       disabled={disabled}
+      accessibilityRole="radio"
+      accessibilityState={{ selected, disabled: !!disabled }}
+      accessibilityLabel={accessibilityLabel}
       style={{
         width: RADIO_SIZE,
         height: RADIO_SIZE,

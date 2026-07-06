@@ -21,9 +21,9 @@ import {
   SMALL_SHADOW_OFFSET,
 } from '../../theming/constants'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
-import { useSmallSoftLayers } from '../../theming/hooks/useSmallSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import Gap from '../art-components/Gap/Gap'
+import GripLines from '../art-components/GripLines/GripLines'
 import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
 import Surface from '../art-components/Surface/Surface'
 import SoftText from '../SoftText/SoftText'
@@ -54,6 +54,7 @@ export interface SoftSwitchProps {
   showLabels?: boolean
   onValueChange?: (value: boolean) => void
   disabled?: boolean
+  accessibilityLabel: string
 }
 
 const SoftSwitch = ({
@@ -61,7 +62,8 @@ const SoftSwitch = ({
   onValueChange,
   disabled,
   variant = 'soft',
-  showLabels = true
+  showLabels = true,
+  accessibilityLabel,
 }: SoftSwitchProps) => {
   const {
     colorRoot,
@@ -84,7 +86,7 @@ const SoftSwitch = ({
     lip: thumbLip,
     gap: thumbGap,
     surface: thumbSurface,
-  } = useSmallSoftLayers(thumbSize_, THUMB_RADIUS)
+  } = useSoftLayers(thumbSize_, THUMB_RADIUS, 'small')
 
   const translateX = useSharedValue(value ? THUMB_ON_POSITION : THUMB_OFF_POSITION)
 
@@ -132,6 +134,9 @@ const SoftSwitch = ({
     <Pressable
       onPress={handlePress}
       disabled={disabled}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value, disabled: !!disabled }}
+      accessibilityLabel={accessibilityLabel}
       style={{
         width: WIDTH,
         height: HEIGHT,
@@ -227,7 +232,6 @@ const SoftSwitch = ({
           }}
         >
           {isMinimal ? null : (
-            <>
             <SmallOuterShadows
               lip={thumbLip}
               colorRoot={colorRoot}
@@ -235,10 +239,9 @@ const SoftSwitch = ({
               colorLight={colorLight}
               lightFromDirection={lightFromDirection}
             />
-            <Gap gap={thumbGap} colorGap={colorGap} />
-            </>
-
           )}
+          {/* Gap ring renders in both variants so the minimal thumb stays distinguishable when off */}
+          <Gap gap={thumbGap} colorGap={colorGap} />
           <Surface
             surface={thumbSurface}
             colorRoot={colorRoot}
@@ -246,6 +249,13 @@ const SoftSwitch = ({
             colorDark={colorDark}
             lightFromDirection={lightFromDirection}
             pressed={false}
+          />
+          <GripLines
+            cx={THUMB_CANVAS_WIDTH / 2}
+            cy={THUMB_CANVAS_HEIGHT / 2}
+            orientation="horizontal"
+            color={colorAccent}
+            spacing={4}
           />
         </Canvas>
       </Animated.View>

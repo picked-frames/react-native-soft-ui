@@ -19,6 +19,7 @@ export default function DemoSplitHorizontalSlider() {
             <SoftText variant="bold">PITCH</SoftText>
             <View style={styles.sliderContainer}>
               <SoftSplitHorizontalSlider
+                accessibilityLabel="Pitch"
                 value={pitch}
                 onValueChange={setPitch}
                 min={-20}
@@ -34,6 +35,7 @@ export default function DemoSplitHorizontalSlider() {
             <SoftText variant="bold">PAN</SoftText>
             <View style={styles.sliderContainer}>
               <SoftSplitHorizontalSlider
+                accessibilityLabel="Pan"
                 value={pan}
                 onValueChange={setPan}
                 min={-100}

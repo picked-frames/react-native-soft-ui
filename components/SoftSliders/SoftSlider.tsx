@@ -10,7 +10,7 @@ import {
   vec,
 } from '@shopify/react-native-skia'
 import { useCallback, useEffect, useState } from 'react'
-import { LayoutChangeEvent, View } from 'react-native'
+import { AccessibilityActionEvent, LayoutChangeEvent, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   runOnJS,
@@ -18,15 +18,14 @@ import Animated, {
   useDerivedValue,
   useSharedValue,
 } from 'react-native-reanimated'
-import { GAP_WIDTH, LIP_WIDTH, SHADOW_OFFSET, SMALL_SHADOW_OFFSET } from '../../theming/constants'
+import { DISABLED_OPACITY, GAP_WIDTH, LIP_WIDTH, SHADOW_OFFSET, SMALL_SHADOW_OFFSET } from '../../theming/constants'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
-import { useSmallSoftLayers } from '../../theming/hooks/useSmallSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { withOpacity } from '../../theming/util/colors'
 import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
 import Surface from '../art-components/Surface/Surface'
 import Gap from '../art-components/Gap/Gap'
-import OuterShadows from '../art-components/OuterShadows/OuterShadows'
+import GripLines from '../art-components/GripLines/GripLines'
 
 export interface SoftSliderProps {
   value?: number
@@ -36,6 +35,8 @@ export interface SoftSliderProps {
   orientation: 'horizontal' | 'vertical'
   split?: boolean
   thumbVariant?: 'default' | 'long'
+  accessibilityLabel: string
+  disabled?: boolean
 }
 
 const THUMB_SIZE = 27
@@ -54,6 +55,8 @@ const SoftSlider = ({
   orientation,
   split = false,
   thumbVariant = 'default',
+  accessibilityLabel,
+  disabled = false,
 }: SoftSliderProps) => {
   const {
     colorRoot,
@@ -75,7 +78,9 @@ const SoftSlider = ({
     ? (isVertical ? THUMB_LENGTH_LONG : THUMB_WIDTH_LONG)
     : THUMB_SIZE
   const thumbRadius = thumbVariant === 'long' ? THUMB_WIDTH_LONG / 2 : THUMB_SIZE / 2
-  const verticalOffset = TRACK_SURFACE_INSET - thumbHeight / 2
+  // Edge-based vertical travel (mirrors horizontal) so the thumb — including the
+  // tall `long` variant — always stays fully within the track bounds.
+  const verticalOffset = 0
 
   // Use onLayout for reliable dimensions — Skia's useCanvasSize uses
   // useLayoutEffect(measure, []) which fires once and goes stale after navigation
@@ -88,7 +93,7 @@ const SoftSlider = ({
 
   const layoutLength = isHorizontal
     ? trackLayout.width - thumbWidth
-    : trackLayout.height - TRACK_SURFACE_INSET * 2
+    : trackLayout.height - thumbHeight
 
   const layoutLengthSV = useSharedValue(0)
   useEffect(() => {
@@ -110,13 +115,14 @@ const SoftSlider = ({
   }, [layoutLength, value, min, max, isHorizontal, verticalOffset])
 
   const { ref: thumbRef, size: thumbSize_ } = useCanvasSize()
-  const { lip: thumbLip, surface: thumbSurface } = useSmallSoftLayers(thumbSize_, THUMB_SIZE / 2)
+  const { lip: thumbLip, surface: thumbSurface } = useSoftLayers(thumbSize_, THUMB_SIZE / 2, 'small')
   const { surface: longThumbSurface, gap: longThumbGap, lip: longThumbLip } = useSoftLayers(
     { width: thumbWidth, height: thumbHeight },
     thumbRadius
   )
 
   const pan = Gesture.Pan()
+    .enabled(!disabled)
     .onBegin(() => {
       'worklet'
       isDragging.value = true
@@ -203,13 +209,35 @@ const SoftSlider = ({
     return rrect(Skia.XYWHRect(x, y, w, h), RECT_RADIUS, RECT_RADIUS)
   })
 
+  // Step used for VoiceOver/TalkBack increment & decrement (controlled usage)
+  const accessibilityStep = (max - min) / 10 || 0.1
+  const onAccessibilityAction = useCallback(
+    (event: AccessibilityActionEvent) => {
+      if (disabled) return
+      const name = event.nativeEvent.actionName
+      const direction = name === 'increment' ? 1 : name === 'decrement' ? -1 : 0
+      if (!direction) return
+      const next = Math.max(min, Math.min(max, value + direction * accessibilityStep))
+      onValueChange?.(next)
+    },
+    [min, max, value, accessibilityStep, onValueChange, disabled]
+  )
+
   return (
     <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{ min, max, now: value }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={onAccessibilityAction}
+      accessibilityState={{ disabled: !!disabled }}
       style={{
         width: isVertical ? thumbWidth : '100%',
         height: isVertical ? '100%' : thumbHeight,
         alignItems: 'center',
         justifyContent: isHorizontal ? 'center' : undefined,
+        opacity: disabled ? DISABLED_OPACITY : 1,
       }}
     >
       <View
@@ -277,6 +305,12 @@ const SoftSlider = ({
                 lightFromDirection={lightFromDirection}
                 pressed={false}
               />
+              <GripLines
+                cx={thumbWidth / 2}
+                cy={thumbHeight / 2}
+                orientation={isVertical ? 'vertical' : 'horizontal'}
+                color={colorAccent}
+              />
               </>
             ) : (
               <>
@@ -306,9 +340,7 @@ const SoftSlider = ({
                   cy={THUMB_SIZE / 2}
                   r={Math.round((THUMB_SIZE / 2 - SMALL_SHADOW_OFFSET) * 0.5)}
                   color={colorAccent}
-                >
-                  <BlurMask blur={1} style="normal" />
-                </Circle>
+                />
               </>
             )}
           </Canvas>

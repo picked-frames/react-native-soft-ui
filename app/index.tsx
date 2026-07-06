@@ -1,18 +1,10 @@
 import { router } from 'expo-router'
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import SoftBackground from '../components/SoftBackground/SoftBackground'
 import SoftButton from '../components/SoftButton/SoftButton'
 import SoftText from '../components/SoftText/SoftText'
 import { SHADOW_OFFSET } from '../theming/constants'
-import { getColorsFromRootAndAccent } from '../theming/util/colors'
-
-const colorRoot = '#5c6a8d'
-const colorAccent = '#5dddfc'
-
-const theme = getColorsFromRootAndAccent(colorRoot, colorAccent)
-console.log('theme:')
-console.log(JSON.stringify(theme, null, 2))
 
 function MenuSection({
   title,
@@ -33,7 +25,7 @@ function MenuSection({
             onPress={() => router.push(item.route as any)}
             fullWidth
             height={80}
-            cornerRadius={16}
+            borderRadius={16}
           >
             <SoftText>{item.label}</SoftText>
           </SoftButton>
@@ -77,6 +69,14 @@ export default function Index() {
               { label: 'SoftSwitch', route: '/switch-demo' },
               { label: 'SoftCheckbox', route: '/checkbox-demo' },
               { label: 'SoftRadio', route: '/radio-demo' },
+              { label: 'SoftKnob', route: '/knob-demo' },
+              { label: 'SoftChip', route: '/chip-demo' },
+              { label: 'SoftDivider', route: '/divider-demo' },
+              { label: 'SoftProgress', route: '/progress-demo' },
+              { label: 'SoftCircularProgress', route: '/circular-progress-demo' },
+              { label: 'SoftTabs', route: '/tabs-demo' },
+              { label: 'SoftInput', route: '/input-demo' },
+              { label: 'SoftSelect', route: '/select-demo' },
             ]}
           />
         </ScrollView>

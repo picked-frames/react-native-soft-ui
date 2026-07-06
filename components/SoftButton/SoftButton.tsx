@@ -31,7 +31,7 @@ export interface SoftButtonProps extends Omit<PressableProps, 'style'> {
   color?: string
   pulse?: boolean
   disabled?: boolean
-  cornerRadius?: number
+  borderRadius?: number
   children: React.ReactNode
 }
 
@@ -45,7 +45,7 @@ const SoftButton = ({
   height,
   width,
   fullWidth,
-  cornerRadius,
+  borderRadius,
   children,
   ...pressableProps
 }: SoftButtonProps) => {
@@ -58,7 +58,7 @@ const SoftButton = ({
     colorAccent,
   } = useSoftTheme()
   const { ref, size } = useCanvasSize()
-  const { lip, gap, surface } = useSoftLayers(size, cornerRadius)
+  const { lip, gap, surface } = useSoftLayers(size, borderRadius)
 
   const customColors = useMemo(() => {
     if (!color) return null
@@ -150,7 +150,7 @@ const SoftButton = ({
             : undefined,
           justifyContent: 'center',
           alignItems: 'center',
-          borderRadius: (cornerRadius || CORNER_RADIUS) - LIP_WIDTH - GAP_WIDTH,
+          borderRadius: (borderRadius || CORNER_RADIUS) - LIP_WIDTH - GAP_WIDTH,
           overflow: 'hidden',
           backgroundColor: disabled ? colorLight.toString() : 'transparent',
           padding: 8,
@@ -160,6 +160,8 @@ const SoftButton = ({
         onPress={(e) => onPress?.(e)}
         disabled={disabled}
         aria-disabled={disabled}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !!disabled, busy: !!pulse }}
         accessibilityLabel={accessibilityLabel}
         testID={testID}
         {...pressableProps}

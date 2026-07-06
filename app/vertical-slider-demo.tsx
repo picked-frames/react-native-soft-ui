@@ -20,7 +20,7 @@ export default function DemoVerticalSlider() {
               Basic Slider
             </SoftText>
             <View style={styles.sliderContainer}>
-              <SoftVerticalSlider value={value1} onValueChange={setValue1} />
+              <SoftVerticalSlider accessibilityLabel="Basic slider" value={value1} onValueChange={setValue1} />
             </View>
             <SoftText variant={'subtext'}>Value: {value1.toFixed(2)}</SoftText>
           </View>
@@ -31,6 +31,7 @@ export default function DemoVerticalSlider() {
             </SoftText>
             <View style={styles.sliderContainer}>
               <SoftVerticalSlider
+                accessibilityLabel="Range 0 to 100"
                 value={value2}
                 onValueChange={setValue2}
                 min={0}

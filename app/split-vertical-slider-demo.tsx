@@ -19,6 +19,7 @@ export default function DemoSplitVerticalSlider() {
             <SoftText variant="bold">PITCH</SoftText>
             <View style={styles.sliderContainer}>
               <SoftSplitVerticalSlider
+                accessibilityLabel="Pitch"
                 value={pitch}
                 onValueChange={setPitch}
                 min={-20}
@@ -35,6 +36,7 @@ export default function DemoSplitVerticalSlider() {
             <SoftText variant="bold">PAN</SoftText>
             <View style={styles.sliderContainer}>
               <SoftSplitVerticalSlider
+                accessibilityLabel="Pan"
                 value={pan}
                 onValueChange={setPan}
                 min={-100}

@@ -6,6 +6,8 @@ export interface SoftVerticalSliderProps {
   min?: number
   max?: number
   thumbVariant?: 'default' | 'long'
+  disabled?: boolean
+  accessibilityLabel: string
 }
 
 const SoftVerticalSlider = (props: SoftVerticalSliderProps) => {

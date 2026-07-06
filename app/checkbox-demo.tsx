@@ -17,11 +17,11 @@ export default function DemoCheckbox() {
         <ScrollView contentContainerStyle={styles.content}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
             <SoftText style={{ flexWrap: 'wrap', flexShrink: 1 }}>Here is some text the user is agreeing to, long enough to wrap like most disclaimers</SoftText>
-            <SoftCheckbox checked={value} onValueChange={setValue} />
+            <SoftCheckbox accessibilityLabel="Agree to terms" checked={value} onValueChange={setValue} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
             <SoftText style={{ flexWrap: 'wrap', flexShrink: 1, opacity: 0.6 }}>Here is some text the user is agreeing to, long enough to wrap like most disclaimers</SoftText>
-            <SoftCheckbox disabled checked={value} onValueChange={setValue} />
+            <SoftCheckbox accessibilityLabel="Agree to terms (disabled example)" disabled checked={value} onValueChange={setValue} />
           </View>
         </ScrollView>
       </SafeAreaView>

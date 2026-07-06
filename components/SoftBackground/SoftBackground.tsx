@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import { ReactNode, useMemo } from 'react'
 import { ColorValue, View } from 'react-native'
-import { LightDirection } from '../../theming/contexts/SoftThemeProvider'
+import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
 interface SoftBackgroundProps {
@@ -13,15 +13,11 @@ const SoftBackground = ({ children }: SoftBackgroundProps) => {
     useSoftTheme()
 
   const { start, end } = useMemo(() => {
-    switch (lightFromDirection) {
-      case LightDirection.TOP_LEFT:
-        return { start: { x: 0, y: 0 }, end: { x: 1, y: 1 } }
-      case LightDirection.TOP_RIGHT:
-        return { start: { x: 1, y: 0 }, end: { x: 0, y: 1 } }
-      case LightDirection.BOTTOM_LEFT:
-        return { start: { x: 0, y: 1 }, end: { x: 1, y: 0 } }
-      case LightDirection.BOTTOM_RIGHT:
-        return { start: { x: 1, y: 1 }, end: { x: 0, y: 0 } }
+    // Gradient runs from the lit corner (colorSlightLight) toward the shadow.
+    const { dx, dy } = resolveLightVector(lightFromDirection)
+    return {
+      start: { x: 0.5 + 0.5 * dx, y: 0.5 + 0.5 * dy },
+      end: { x: 0.5 - 0.5 * dx, y: 0.5 - 0.5 * dy },
     }
   }, [lightFromDirection])
 

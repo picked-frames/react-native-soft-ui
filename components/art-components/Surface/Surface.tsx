@@ -3,17 +3,19 @@ import { DerivedValue } from 'react-native-reanimated'
 import {
   INNER_SHADOW_BLUR,
   INNER_SHADOW_LENGTH,
-  LIGHT_DIRECTION_MULTIPLIERS,
   SHINE_WIDTH,
 } from '../../../theming/constants'
-import { LightDirection } from '../../../theming/contexts/SoftThemeProvider'
+import {
+  LightSource,
+  resolveLightVector,
+} from '../../../theming/contexts/SoftThemeProvider'
 
 export interface SurfaceProps {
   surface: DerivedValue<SkRRect>
   colorRoot: Color
   colorLight: Color
   colorDark: Color
-  lightFromDirection: LightDirection
+  lightFromDirection: LightSource
   pressed: boolean
 }
 
@@ -25,7 +27,7 @@ const Surface = ({
   lightFromDirection,
   pressed,
 }: SurfaceProps) => {
-  const { dx, dy } = LIGHT_DIRECTION_MULTIPLIERS[lightFromDirection]
+  const { dx, dy } = resolveLightVector(lightFromDirection)
 
   return (
     <Box box={surface} color={colorRoot}>

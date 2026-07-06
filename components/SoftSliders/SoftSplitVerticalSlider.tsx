@@ -6,6 +6,8 @@ export interface SoftSplitVerticalSliderProps {
   min?: number
   max?: number
   thumbVariant?: 'default' | 'long'
+  disabled?: boolean
+  accessibilityLabel: string
 }
 
 const SoftSplitVerticalSlider = (props: SoftSplitVerticalSliderProps) => {

@@ -21,7 +21,7 @@ export default function DemoHorizontalSlider() {
             </SoftText>
             <SoftText variant="subtext">Value: {value1.toFixed(2)}</SoftText>
             <View style={styles.sliderContainer}>
-              <SoftHorizontalSlider value={value1} onValueChange={setValue1} />
+              <SoftHorizontalSlider accessibilityLabel="Basic slider" value={value1} onValueChange={setValue1} />
             </View>
           </View>
 
@@ -32,10 +32,12 @@ export default function DemoHorizontalSlider() {
             <SoftText variant="subtext">Value: {value2.toFixed(0)}</SoftText>
             <View style={styles.sliderContainer}>
               <SoftHorizontalSlider
+                accessibilityLabel="Range 0 to 100"
                 value={value2}
                 onValueChange={setValue2}
                 min={0}
                 max={100}
+                thumbVariant="long"
               />
             </View>
           </View>

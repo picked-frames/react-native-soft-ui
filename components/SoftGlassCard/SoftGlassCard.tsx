@@ -12,8 +12,9 @@ export interface SoftGlassCardProps extends PropsWithChildren {
   intensity?: number
 }
 
-// Liquid glass shader — procedural glass highlights/fresnel/refraction overlay
-const liquidGlassSource = Skia.RuntimeEffect.Make(glsl`
+// Liquid glass shader — procedural glass highlights/fresnel/refraction overlay.
+// Exported so other glass surfaces (e.g. the SoftSelect dropdown) can reuse it.
+export const liquidGlassSource = Skia.RuntimeEffect.Make(glsl`
 uniform vec2 resolution;
 uniform float borderRadius;
 uniform vec3 lightColor;

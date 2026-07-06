@@ -55,6 +55,7 @@ const SoftRadioGroup = ({
 
   return (
     <View
+      accessibilityRole="radiogroup"
       style={[
         {
           flexDirection: direction,

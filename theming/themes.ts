@@ -9,22 +9,9 @@ export const SoftThemeFlumeAccessible: ISoftTheme = {
   colorDark: '#d4e2f6',
   colorSlightLight: '#f3f7fd',
   colorSlightDark: '#dde9fb',
-  colorGap: '#2e67ff',
+  colorGap: '#758ed1',
   lightFromDirection: LightDirection.TOP_LEFT,
-  isDark: false,
-}
-
-export const SoftThemeFlume: ISoftTheme = {
-  name: 'Flume',
-  colorRoot: '#e8f0fc',
-  colorAccent: '#759bff',
-  colorFont: '#262626',
-  colorLight: '#ffffff',
-  colorDark: '#d4e2f6',
-  colorSlightLight: '#f3f7fd',
-  colorSlightDark: '#dde9fb',
-  colorGap: '#dde6ff',
-  lightFromDirection: LightDirection.TOP_LEFT,
+  lightAngle: -20,
   isDark: false,
 }
 
@@ -37,8 +24,9 @@ export const SoftThemeSierra117: ISoftTheme = {
   colorDark: '#424f46',
   colorSlightLight: '#4a6e54',
   colorSlightDark: '#405e48',
-  colorGap: '#cfeaf7',
+  colorGap: '#b4c7d0',
   lightFromDirection: LightDirection.TOP_LEFT,
+  lightAngle: -20,
   isDark: true,
 }
 
@@ -51,23 +39,10 @@ export const SoftThemeDeusEx: ISoftTheme = {
   colorDark: '#191919',
   colorSlightLight: '#2f2b2a',
   colorSlightDark: '#211f1e',
-  colorGap: '#dbaf57',
+  colorGap: '#8b8374',
   lightFromDirection: LightDirection.TOP_LEFT,
+  lightAngle: -20,
   isDark: true,
-}
-
-export const SoftThemeAmped: ISoftTheme = {
-  name: 'Amped',
-  colorRoot: '#5c6a8d',
-  colorAccent: '#5dddfc',
-  colorFont: '#ffffff',
-  colorLight: '#737b8f',
-  colorDark: '#5c6373',
-  colorSlightLight: '#617095',
-  colorSlightDark: '#576485',
-  colorGap: '#536367',
-  lightFromDirection: LightDirection.TOP_LEFT,
-  isDark: true
 }
 
 export const SoftThemeAmpedAccessible: ISoftTheme = {
@@ -79,7 +54,16 @@ export const SoftThemeAmpedAccessible: ISoftTheme = {
   colorDark: '#5c6373',
   colorSlightLight: '#617095',
   colorSlightDark: '#576485',
-  colorGap: '#000f12',
+  colorGap: '#c9e5eb',
   lightFromDirection: LightDirection.TOP_LEFT,
+  lightAngle: -20,
   isDark: true
 }
+
+/** Bundled themes in cycle order — all WCAG-compliant. */
+export const softThemes: ISoftTheme[] = [
+  SoftThemeDeusEx,
+  SoftThemeFlumeAccessible,
+  SoftThemeSierra117,
+  SoftThemeAmpedAccessible,
+]

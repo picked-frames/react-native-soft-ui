@@ -4,7 +4,7 @@ import { ActivityIndicator, StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SoftThemeProvider } from '../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../theming/hooks/useSoftTheme'
-import { SoftThemeDeusEx, SoftThemeSierra117 } from '../theming/themes'
+import { SoftThemeDeusEx } from '../theming/themes'
 
 function LayoutContent() {
   const { isDark } = useSoftTheme()

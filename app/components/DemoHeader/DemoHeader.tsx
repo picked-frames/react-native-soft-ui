@@ -4,13 +4,19 @@ import { StyleSheet, View } from 'react-native'
 import SoftButton from '../../../components/SoftButton/SoftButton'
 import SoftText from '../../../components/SoftText/SoftText'
 import { useSoftTheme } from '../../../theming/hooks/useSoftTheme'
+import { softThemes } from '../../../theming/themes'
 
 interface DemoHeaderProps {
   title: string
 }
 
 export default function DemoHeader({ title }: DemoHeaderProps) {
-  const { colorFont } = useSoftTheme()
+  const { colorFont, name, updateTheme } = useSoftTheme()
+
+  const cycleTheme = () => {
+    const index = softThemes.findIndex((t) => t.name === name)
+    updateTheme(softThemes[(index + 1) % softThemes.length])
+  }
 
   return (
     <View style={styles.header}>
@@ -19,12 +25,26 @@ export default function DemoHeader({ title }: DemoHeaderProps) {
         onPress={() => router.back()}
         width={60}
         height={60}
-        cornerRadius={30}
+        borderRadius={30}
       >
         <Ionicons name="chevron-back" size={22} color={colorFont.toString()} />
       </SoftButton>
-      <SoftText variant={'bold'}>{title}</SoftText>
-      <View style={{ width: 60 }} />
+      <SoftText variant={'bold'} style={styles.title}>
+        {title}
+      </SoftText>
+      <SoftButton
+        accessibilityLabel="Cycle theme"
+        onPress={cycleTheme}
+        width={60}
+        height={60}
+        borderRadius={30}
+      >
+        <Ionicons
+          name="color-palette-outline"
+          size={22}
+          color={colorFont.toString()}
+        />
+      </SoftButton>
     </View>
   )
 }
@@ -38,5 +58,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 10,
     flexShrink: 1,
+  },
+  title: {
+    flex: 1,
+    textAlign: 'center',
+    marginHorizontal: 8,
   },
 })

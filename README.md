@@ -20,18 +20,6 @@ npx expo run:android
 - **SoftText** - Themed text component
 - **SoftBackground** - Neumorphic background with light direction
 
-## ⚡ Performance Optimization
-
-When rendering multiple neumorphic components in a ScrollView, use `removeClippedSubviews={true}` to prevent off-screen Skia Canvas elements from being composited. This avoids hitting GPU compositor layer limits (typically 4-6 layers on mobile devices).
-
-```tsx
-<ScrollView removeClippedSubviews={true}>
-  {/* Multiple skia Canvas based react-native-soft-ui components */}
-</ScrollView>
-```
-
-Without this optimization, having 6 or more visible Canvas elements can cause severe performance degradation as the GPU exceeds its compositor layer capacity.
-
 ## 📝 Notes
 
 - [Expo Router: Docs](https://docs.expo.dev/router/introduction/)

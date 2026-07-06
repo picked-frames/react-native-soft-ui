@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { memo, useMemo } from 'react'
 import { Pressable, View } from 'react-native'
 import { SMALL_SHADOW_OFFSET, LIP_WIDTH, GAP_WIDTH } from '../../theming/constants'
-import { useSmallSoftLayers } from '../../theming/hooks/useSmallSoftLayers'
+import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { getColorsFromRootAndAccent, getMinimallyCompliant } from '../../theming/util/colors'
 import Gap from '../art-components/Gap/Gap'
@@ -17,12 +17,14 @@ export interface SoftCheckboxProps {
   checked: boolean
   onValueChange?: (checked: boolean) => void
   disabled?: boolean
+  accessibilityLabel: string
 }
 
 const SoftCheckbox = ({
   checked,
   onValueChange,
   disabled,
+  accessibilityLabel,
 }: SoftCheckboxProps) => {
   const {
     colorRoot,
@@ -35,7 +37,7 @@ const SoftCheckbox = ({
   } = useSoftTheme()
 
   const { ref, size } = useCanvasSize()
-  const { lip, gap, surface } = useSmallSoftLayers(size, CORNER_RADIUS)
+  const { lip, gap, surface } = useSoftLayers(size, CORNER_RADIUS, 'small')
 
   const customColors = useMemo(() => {
     if (!checked) return null
@@ -51,6 +53,9 @@ const SoftCheckbox = ({
     <Pressable
       onPress={handlePress}
       disabled={disabled}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked, disabled: !!disabled }}
+      accessibilityLabel={accessibilityLabel}
       style={{
         width: CHECKBOX_SIZE,
         height: CHECKBOX_SIZE,

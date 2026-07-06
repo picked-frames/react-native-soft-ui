@@ -12,7 +12,7 @@ import { useSoftTheme } from '../theming/hooks/useSoftTheme'
 import { getMinimallyCompliant } from '../theming/util/colors'
 
 export default function FlumeLayout() {
-  const { colorFont, colorAccent } = useSoftTheme()
+  const { colorFont, colorAccent, colorRoot } = useSoftTheme()
   const [playing, setPlaying] = useState(false)
   const togglePlaying = () => {
     setPlaying((prev) => !prev)
@@ -50,7 +50,7 @@ export default function FlumeLayout() {
             <SoftText style={{ fontSize: 14 }}>{'3:46'}</SoftText>
           </View>
           <View style={styles.sliderContainer}>
-            <SoftHorizontalSlider min={0} max={100} value={65}/>
+            <SoftHorizontalSlider accessibilityLabel="Playback position" min={0} max={100} value={65}/>
           </View>
         </View>
         <View style={styles.controls}>
@@ -58,7 +58,7 @@ export default function FlumeLayout() {
             accessibilityLabel="Previous track"
             width={100}
             height={100}
-            cornerRadius={50}
+            borderRadius={50}
           >
             <FontAwesome5
               name="backward"
@@ -71,24 +71,25 @@ export default function FlumeLayout() {
             onPress={togglePlaying}
             width={100}
             height={100}
-            cornerRadius={50}
+            borderRadius={50}
             color={colorAccent}
           >
             <Ionicons
               name={playing ? 'pause' : 'play'}
               size={24}
-              color={getMinimallyCompliant(
-                'white',
-                colorAccent,
-                4.5
-              ).toString()}
+              color={colorRoot}
+              // color={getMinimallyCompliant(
+              //   'white',
+              //   colorAccent,
+              //   4.5
+              // ).toString()}
             />
           </SoftButton>
           <SoftButton
             accessibilityLabel="Next track"
             width={100}
             height={100}
-            cornerRadius={50}
+            borderRadius={50}
           >
             <FontAwesome5
               name={'forward'}

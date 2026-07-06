@@ -5,47 +5,56 @@ import {
   GAP_WIDTH,
   LIP_WIDTH,
   SHADOW_OFFSET,
+  SMALL_SHADOW_OFFSET,
 } from '../constants'
 
+/**
+ * Builds the three concentric rounded-rect layers used by every neumorphic
+ * component: `lip` (outer drop shadows), `gap` (outline ring) and `surface`
+ * (the face). Pass `variant: 'small'` for tighter shadows on small controls
+ * (checkbox, radio, switch thumb, slider thumb).
+ */
 export const useSoftLayers = (
   size: SkSize,
-  cornerRadius?: number
+  cornerRadius?: number,
+  variant: 'default' | 'small' = 'default'
 ): {
   lip: DerivedValue<SkRRect>
   gap: DerivedValue<SkRRect>
   surface: DerivedValue<SkRRect>
 } => {
   const effectiveRadius = cornerRadius || CORNER_RADIUS
+  const offset = variant === 'small' ? SMALL_SHADOW_OFFSET : SHADOW_OFFSET
 
   // Layer 1: Lip (base layer with outer shadows)
   const lip = useDerivedValue(
     () =>
       rrect(
         rect(
-          SHADOW_OFFSET,
-          SHADOW_OFFSET,
-          size.width - SHADOW_OFFSET * 2,
-          size.height - SHADOW_OFFSET * 2
+          offset,
+          offset,
+          Math.max(0, size.width - offset * 2),
+          Math.max(0, size.height - offset * 2)
         ),
-        effectiveRadius,
-        effectiveRadius
+        Math.max(0, effectiveRadius),
+        Math.max(0, effectiveRadius)
       ),
-    [size, effectiveRadius]
+    [size, effectiveRadius, offset]
   )
 
   const gap = useDerivedValue(
     () =>
       rrect(
         rect(
-          SHADOW_OFFSET + LIP_WIDTH,
-          SHADOW_OFFSET + LIP_WIDTH,
-          size.width - (SHADOW_OFFSET + LIP_WIDTH) * 2,
-          size.height - (SHADOW_OFFSET + LIP_WIDTH) * 2
+          offset + LIP_WIDTH,
+          offset + LIP_WIDTH,
+          Math.max(0, size.width - (offset + LIP_WIDTH) * 2),
+          Math.max(0, size.height - (offset + LIP_WIDTH) * 2)
         ),
-        effectiveRadius - LIP_WIDTH,
-        effectiveRadius - LIP_WIDTH
+        Math.max(0, effectiveRadius - LIP_WIDTH),
+        Math.max(0, effectiveRadius - LIP_WIDTH)
       ),
-    [size, effectiveRadius]
+    [size, effectiveRadius, offset]
   )
 
   // Layer 3: Main surface (with inner shines)
@@ -53,15 +62,15 @@ export const useSoftLayers = (
     () =>
       rrect(
         rect(
-          SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH,
-          SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH,
-          size.width - (SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH) * 2,
-          size.height - (SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH) * 2
+          offset + LIP_WIDTH + GAP_WIDTH,
+          offset + LIP_WIDTH + GAP_WIDTH,
+          Math.max(0, size.width - (offset + LIP_WIDTH + GAP_WIDTH) * 2),
+          Math.max(0, size.height - (offset + LIP_WIDTH + GAP_WIDTH) * 2)
         ),
-        effectiveRadius - LIP_WIDTH - GAP_WIDTH,
-        effectiveRadius - LIP_WIDTH - GAP_WIDTH
+        Math.max(0, effectiveRadius - LIP_WIDTH - GAP_WIDTH),
+        Math.max(0, effectiveRadius - LIP_WIDTH - GAP_WIDTH)
       ),
-    [size, effectiveRadius]
+    [size, effectiveRadius, offset]
   )
 
   return { lip, gap, surface }

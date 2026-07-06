@@ -61,12 +61,12 @@ export const getMinimallyCompliant = (
  * 3) Generates a font color that is as close to 4.5:1 contrast ratio without going below it
  * against the provided root color (WCAG AA Normal Text)
  *
- * 4) Generates a "gap" color that is darker than the root color
+ * 4) Generates a soft, desaturated "gap" (outline) color from the accent, kept just above the 3:1 non-text minimum against colorLight
  */
 export const getColorsFromRootAndAccent = (
   colorRoot: string,
   colorAccent: string
-): Omit<ISoftTheme, 'lightFromDirection'> => {
+): Omit<ISoftTheme, 'lightFromDirection' | 'name'> => {
   const root = tinycolor(colorRoot)
   const hsl = root.toHsl()
   const alpha = root.getAlpha()
@@ -108,8 +108,9 @@ export const getColorsFromRootAndAccent = (
     a: alpha,
   }).toHexString()
 
-  // Gap color, essentially a button outline. WCAG AA compliant against colorLight (the "shine" on the edge of buttons).
-  const colorGap = getMinimallyCompliant(colorAccent, colorLight, 4.5)
+  // Gap color — a soft, desaturated accent tint forming the decorative edge ring.
+  // Kept just above the 3:1 non-text minimum so it reads as a gentle seam, not a hard outline.
+  const colorGap = softenToContrast(colorAccent, colorLight, 3.2)
 
   return {
     colorRoot,
@@ -131,5 +132,37 @@ export const getColorsFromRootAndAccent = (
  * @returns The color with adjusted opacity
  */
 export const withOpacity = (color: string, opacity: number): string => {
-  return tinycolor(color).setAlpha(opacity).toHexString()
+  // toHex8String preserves the alpha channel; toHexString would discard it.
+  return tinycolor(color).setAlpha(opacity).toHex8String()
+}
+
+/**
+ * WCAG contrast ratio (1–21) between a foreground and background color.
+ */
+export const getContrastRatio = (foreground: string, background: string): number =>
+  tinycolor.readability(foreground, background)
+
+/**
+ * Produces a soft, desaturated tint of `color` that sits just above `target`
+ * contrast against `background`. Used for decorative outlines (the gap ring) so
+ * they stay subtle while still clearing the WCAG non-text 3:1 minimum.
+ */
+export const softenToContrast = (
+  color: string,
+  background: string,
+  target = 3
+): string => {
+  const desaturated = tinycolor(color).desaturate(50)
+  if (tinycolor.readability(desaturated, background) <= target) {
+    // Already too low-contrast — push it up to the minimum compliant value.
+    return getMinimallyCompliant(desaturated.toHexString(), background, target)
+  }
+  // Too high-contrast — blend toward the background until just above target.
+  let result = desaturated
+  for (let p = 5; p <= 95; p += 5) {
+    const candidate = tinycolor.mix(desaturated, background, p)
+    if (tinycolor.readability(candidate, background) < target) break
+    result = candidate
+  }
+  return result.toHexString()
 }

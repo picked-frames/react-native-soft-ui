@@ -1,5 +1,3 @@
-import { LightDirection } from './contexts/SoftThemeProvider'
-
 /* The width of the dark "gap" between the lip and the shine */
 export const GAP_WIDTH = 1
 
@@ -24,11 +22,29 @@ export const SHADOW_THREE_BLUR = 3
 export const INNER_SHADOW_LENGTH = 4
 export const INNER_SHADOW_BLUR = 4
 
+/* Knob-specific shadows: a knob is a raised physical object, so it gets a larger,
+ * softer, dark-only drop shadow (more z-height, no light-side halo) and a deeper
+ * dimple recess than the flush button/card language. */
+export const KNOB_SHADOW_LENGTH = 7
+export const KNOB_SHADOW_BLUR = 12
+export const KNOB_DIMPLE_LENGTH = 4
+export const KNOB_DIMPLE_BLUR = 5
+
 /* The padding around the component so shadows are not clipped. */ 
 export const SHADOW_OFFSET = SHADOW_THREE_LENGTH + SHADOW_THREE_BLUR
 
 /* Smaller shadow offset for small elements (uses only first two shadow tiers) */
 export const SMALL_SHADOW_OFFSET = SHADOW_TWO_LENGTH + SHADOW_TWO_BLUR
+
+/* Margin to align plain (non-neumorphic) content — e.g. a label above an input —
+ * with the left edge of a neumorphic component's gap ring. A default-offset
+ * component reserves SHADOW_OFFSET of transparent shadow padding plus the LIP,
+ * so shifting sibling content by this much lines it up with the visible gap. */
+export const CONTENT_SHADOW_MARGIN = SHADOW_OFFSET + LIP_WIDTH
+
+/* Same idea, for components that use the tighter 'small' shadow offset
+ * (SoftChip, SoftDivider, SoftProgress). */
+export const SMALL_CONTENT_SHADOW_MARGIN = SMALL_SHADOW_OFFSET + LIP_WIDTH
 
 /* Scale and opacity values when the button is pressed */
 export const PRESSED_SCALE = 0.95
@@ -36,11 +52,3 @@ export const PRESSED_OPACITY = 0.85
 
 /* Disabled opacity */
 export const DISABLED_OPACITY = 0.4
-
-/* Light direction multipliers for shadow calculations */
-export const LIGHT_DIRECTION_MULTIPLIERS = {
-  [LightDirection.TOP_LEFT]: { dx: -1, dy: -1 },
-  [LightDirection.TOP_RIGHT]: { dx: 1, dy: -1 },
-  [LightDirection.BOTTOM_LEFT]: { dx: -1, dy: 1 },
-  [LightDirection.BOTTOM_RIGHT]: { dx: 1, dy: 1 },
-}

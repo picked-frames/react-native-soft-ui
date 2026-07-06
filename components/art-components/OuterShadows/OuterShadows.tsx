@@ -1,7 +1,6 @@
 import { Box, BoxShadow, Color, SkRRect } from '@shopify/react-native-skia'
 import { DerivedValue } from 'react-native-reanimated'
 import {
-  LIGHT_DIRECTION_MULTIPLIERS,
   SHADOW_ONE_BLUR,
   SHADOW_ONE_LENGTH,
   SHADOW_THREE_BLUR,
@@ -9,14 +8,17 @@ import {
   SHADOW_TWO_BLUR,
   SHADOW_TWO_LENGTH,
 } from '../../../theming/constants'
-import { LightDirection } from '../../../theming/contexts/SoftThemeProvider'
+import {
+  LightSource,
+  resolveLightVector,
+} from '../../../theming/contexts/SoftThemeProvider'
 
 export interface OuterShadowsProps {
   lip: DerivedValue<SkRRect>
   colorRoot: Color
   colorDark: Color
   colorLight: Color
-  lightFromDirection: LightDirection
+  lightFromDirection: LightSource
 }
 
 const OuterShadows = ({
@@ -26,7 +28,7 @@ const OuterShadows = ({
   colorLight,
   lightFromDirection,
 }: OuterShadowsProps) => {
-  const { dx, dy } = LIGHT_DIRECTION_MULTIPLIERS[lightFromDirection]
+  const { dx, dy } = resolveLightVector(lightFromDirection)
 
   return (
     <Box box={lip} color={colorRoot}>
