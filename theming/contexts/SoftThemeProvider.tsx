@@ -1,6 +1,18 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import tinycolor from 'tinycolor2'
-import { getColorsFromRootAndAccent, getContrastRatio } from '../util/colors'
+import {
+  deriveOnAccentColor,
+  ensureAccentContrast,
+  getColorsFromRootAndAccent,
+  getContrastRatio,
+} from '../util/colors'
 
 export enum LightDirection {
   TOP_LEFT = 'topleft',
@@ -49,6 +61,10 @@ export interface ISoftTheme {
   colorSlightLight: string
   colorSlightDark: string
   colorGap: string
+  /** Text/icon color on accent fills (chip fill, etc.). Optional — defaults to an
+   *  auto-derived AA-contrasting color. Set it to force a specific on-accent color
+   *  (e.g. white), but keep it ≥4.5:1 against the accent. */
+  colorAccentFont?: string
   lightFromDirection: LightDirection
   /** Optional arbitrary light angle (degrees, 0 = from top, clockwise +). Overrides lightFromDirection. */
   lightAngle?: number
@@ -66,15 +82,18 @@ export interface ISoftThemeInput {
   colorSlightLight?: string
   colorSlightDark?: string
   colorGap?: string
+  colorAccentFont?: string
   lightFromDirection?: LightDirection
   lightAngle?: number
   isDark?: boolean
 }
 
 export interface ISoftThemeContext
-  extends Omit<ISoftTheme, 'lightFromDirection'> {
+  extends Omit<ISoftTheme, 'lightFromDirection' | 'colorAccentFont'> {
   /** Resolved to a raw vector when the active theme sets lightAngle. */
   lightFromDirection: LightSource
+  /** Resolved on-accent text/icon color (theme override or auto-derived). */
+  colorAccentFont: string
   updateTheme: (theme: ISoftThemeInput) => void
 }
 
@@ -98,6 +117,9 @@ export const SoftThemeProvider = ({
       )
       Object.assign(newTheme, newColors)
       Object.assign(newTheme, themeInput)
+      // Reset the (optional) on-accent font from the input so a partial
+      // Object.assign can't leave a stale value carried over from the prior theme.
+      newTheme.colorAccentFont = themeInput.colorAccentFont
       newTheme.isDark = tinycolor(newTheme.colorRoot as string).isDark()
       setTheme(newTheme)
     },
@@ -113,7 +135,19 @@ export const SoftThemeProvider = ({
       theme.lightAngle != null && Number.isFinite(theme.lightAngle)
         ? getLightVector(theme.lightAngle)
         : theme.lightFromDirection
-    return { ...theme, lightFromDirection, updateTheme }
+    // Guarantee the accent clears 3:1 against the surface (WCAG 1.4.11) so accent
+    // fills — buttons, chip fills, progress — stay perceivable. No-op when the
+    // theme's accent already complies; a safety net for custom/updated themes.
+    const colorAccent = ensureAccentContrast(theme.colorAccent, theme.colorRoot)
+    // On-accent text/icons: the theme's override, or an auto-derived AA color.
+    const colorAccentFont = theme.colorAccentFont ?? deriveOnAccentColor(colorAccent)
+    return {
+      ...theme,
+      lightFromDirection,
+      colorAccent,
+      colorAccentFont,
+      updateTheme,
+    }
   }, [theme, updateTheme])
 
   // Dev-only WCAG guardrails: warn if body text or the gap outline wouldn't meet contrast minimums.
@@ -142,7 +176,88 @@ export const SoftThemeProvider = ({
         `[soft-ui] Theme "${theme.name}" may fail WCAG: colorGap (${theme.colorGap}) on colorLight (${theme.colorLight}) is ${gapRatio.toFixed(2)}:1, below the ${NON_TEXT}:1 needed for UI component outlines.`
       )
     }
+
+    const resolvedAccent = ensureAccentContrast(theme.colorAccent, theme.colorRoot)
+    const accentRatio = getContrastRatio(theme.colorAccent, theme.colorRoot)
+    if (accentRatio < NON_TEXT) {
+      console.warn(
+        `[soft-ui] Theme "${theme.name}": colorAccent (${theme.colorAccent}) on colorRoot (${theme.colorRoot}) is ${accentRatio.toFixed(2)}:1, below the ${NON_TEXT}:1 needed for accent fills (buttons/chips/progress). It's auto-adjusted at runtime, but consider deepening the theme's accent.`
+      )
+    }
+
+    // A theme-supplied on-accent font must clear AA text contrast against the accent.
+    if (theme.colorAccentFont) {
+      const onAccent = getContrastRatio(theme.colorAccentFont, resolvedAccent)
+      if (onAccent < AA_TEXT) {
+        console.warn(
+          `[soft-ui] Theme "${theme.name}": colorAccentFont (${theme.colorAccentFont}) on the accent (${resolvedAccent}) is ${onAccent.toFixed(2)}:1, below the ${AA_TEXT}:1 needed for text/icons on accent fills.`
+        )
+      }
+    }
   }, [theme])
+
+  return (
+    <SoftThemeContext.Provider value={value}>
+      {children}
+    </SoftThemeContext.Provider>
+  )
+}
+
+/** A partial theme patch for `SoftThemeScope` — any subset of the theme colors. */
+export type SoftThemeOverride = Partial<ISoftThemeInput>
+
+/**
+ * Scopes a partial theme override to a subtree — one-off colouring without
+ * touching the global theme. Reads the parent theme from context, merges the
+ * override (re-deriving dependent colors when `colorRoot`/`colorAccent` change,
+ * and re-running the accessibility resolution), and re-provides it. Because it
+ * works through context it cascades correctly to nested and composed components;
+ * `updateTheme` still targets the root theme.
+ */
+export const SoftThemeScope = ({
+  override,
+  children,
+}: {
+  override: SoftThemeOverride
+  children: React.ReactNode
+}) => {
+  const parent = useContext(SoftThemeContext)
+
+  const value = useMemo<ISoftThemeContext>(() => {
+    const rootChanged = override.colorRoot != null
+    const accentChanged = override.colorAccent != null
+    const colorRoot = override.colorRoot ?? parent.colorRoot
+    const accentRaw = override.colorAccent ?? parent.colorAccent
+
+    // Re-derive shadows/gap/font/slights only when root or accent changed.
+    const derived =
+      rootChanged || accentChanged
+        ? getColorsFromRootAndAccent(colorRoot, accentRaw)
+        : {}
+
+    const merged = {
+      ...parent,
+      ...derived,
+      ...override,
+      colorRoot,
+      isDark: tinycolor(colorRoot).isDark(),
+    } as ISoftThemeContext
+
+    // Keep the accent ≥3:1 vs the (possibly new) root.
+    merged.colorAccent = ensureAccentContrast(accentRaw, colorRoot)
+    // On-accent text: explicit override → re-derive if the accent changed →
+    // otherwise keep the parent's already-resolved on-accent color.
+    merged.colorAccentFont =
+      override.colorAccentFont ??
+      (accentChanged ? deriveOnAccentColor(merged.colorAccent) : parent.colorAccentFont)
+    // Light: re-resolve only if the override touches it; else keep the parent's.
+    if (override.lightAngle != null && Number.isFinite(override.lightAngle)) {
+      merged.lightFromDirection = getLightVector(override.lightAngle)
+    } else if (override.lightFromDirection != null) {
+      merged.lightFromDirection = override.lightFromDirection
+    }
+    return merged
+  }, [parent, override])
 
   return (
     <SoftThemeContext.Provider value={value}>

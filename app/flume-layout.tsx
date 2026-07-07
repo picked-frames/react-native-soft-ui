@@ -12,7 +12,7 @@ import { useSoftTheme } from '../theming/hooks/useSoftTheme'
 import { getMinimallyCompliant } from '../theming/util/colors'
 
 export default function FlumeLayout() {
-  const { colorFont, colorAccent, colorRoot } = useSoftTheme()
+  const { colorFont, colorAccent, colorAccentFont } = useSoftTheme()
   const [playing, setPlaying] = useState(false)
   const togglePlaying = () => {
     setPlaying((prev) => !prev)
@@ -77,12 +77,7 @@ export default function FlumeLayout() {
             <Ionicons
               name={playing ? 'pause' : 'play'}
               size={24}
-              color={colorRoot}
-              // color={getMinimallyCompliant(
-              //   'white',
-              //   colorAccent,
-              //   4.5
-              // ).toString()}
+              color={colorAccentFont}
             />
           </SoftButton>
           <SoftButton

@@ -64,6 +64,7 @@ const SoftChip = ({
     colorGap,
     colorFont,
     colorAccent,
+    colorAccentFont,
     lightFromDirection,
   } = useSoftTheme()
   // onLayout (not useCanvasSize) so the outline re-measures when the chip's width
@@ -93,7 +94,7 @@ const SoftChip = ({
   const faceDark = isFill ? accentPalette.colorDark : colorDark
 
   const labelColor = (
-    isFill ? accentPalette.colorFont : selected ? colorAccent : colorFont
+    isFill ? colorAccentFont : selected ? colorAccent : colorFont
   ).toString()
   const gapColor = isFill
     ? accentPalette.colorGap

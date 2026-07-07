@@ -10,7 +10,11 @@ export const useSoftTheme = (): ISoftThemeContext => {
       console.warn(
         'useSoftTheme: Context not available, using default theme (hot reload?)'
       )
-      return { ...SoftThemeSierra117, updateTheme: () => {} }
+      return {
+        ...SoftThemeSierra117,
+        colorAccentFont: SoftThemeSierra117.colorAccentFont ?? '#000000',
+        updateTheme: () => {},
+      }
     }
     throw new Error('useSoftTheme must be used within a SoftThemeProvider')
   }

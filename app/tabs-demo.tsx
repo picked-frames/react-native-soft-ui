@@ -11,6 +11,7 @@ import { CONTENT_SHADOW_MARGIN } from '../theming/constants'
 export default function DemoTabs() {
   const [main, setMain] = useState('home')
   const [view, setView] = useState('grid')
+  const [num, setNum] = useState('one')
 
   return (
     <SoftBackground>
@@ -47,16 +48,14 @@ export default function DemoTabs() {
             Text only
           </SoftText>
           <SoftTabs
-            value={main}
-            onValueChange={setMain}
+            value={num}
+            onValueChange={setNum}
             tabs={[
-              { key: 'home', label: 'One' },
-              { key: 'activity', label: 'Two' },
-              { key: 'profile', label: 'Three' },
+              { key: 'one', label: 'One' },
+              { key: 'two', label: 'Two' },
+              { key: 'three', label: 'Three' },
             ]}
           />
-
-          <View style={{ height: 20 }} />
         </ScrollView>
       </SafeAreaView>
     </SoftBackground>

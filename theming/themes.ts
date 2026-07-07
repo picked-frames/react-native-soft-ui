@@ -3,7 +3,11 @@ import { ISoftTheme, LightDirection } from './contexts/SoftThemeProvider'
 export const SoftThemeFlumeAccessible: ISoftTheme = {
   name: 'FlumeAccessible',
   colorRoot: '#e8f0fc',
-  colorAccent: '#759bff',
+  // Deepened from #759bff → #3069ff so the accent clears 3:1 vs the pale root AND
+  // white text/icons clear AA 4.5:1 on the fill (accent/root 3.99, white 4.57:1).
+  colorAccent: '#3069ff',
+  // White text/icons on accent fills (chip fill etc.) — AA on the deepened accent.
+  colorAccentFont: '#ffffff',
   colorFont: '#000000',
   colorLight: '#ffffff',
   colorDark: '#d4e2f6',

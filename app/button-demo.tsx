@@ -3,8 +3,9 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import SoftBackground from '../components/SoftBackground/SoftBackground'
 import SoftButton from '../components/SoftButton/SoftButton'
+import SoftChip from '../components/SoftChip/SoftChip'
 import SoftText from '../components/SoftText/SoftText'
-import { useSoftTheme } from '../theming/hooks/useSoftTheme'
+import { SoftThemeScope } from '../theming/contexts/SoftThemeProvider'
 import { useState } from 'react'
 import { getMinimallyCompliant } from '../theming/util/colors'
 
@@ -25,21 +26,18 @@ export default function DemoButton() {
           <SoftButton disabled={disabled}>
             <SoftText>Disabled</SoftText>
           </SoftButton>
-          <SoftButton fullWidth height={200}>
-            <SoftText>Placeholder</SoftText>
-          </SoftButton>
-          <SoftButton fullWidth height={200}>
-            <SoftText>Placeholder</SoftText>
-          </SoftButton>
-          <SoftButton fullWidth height={200}>
-            <SoftText>Placeholder</SoftText>
-          </SoftButton>
-          <SoftButton fullWidth height={200}>
-            <SoftText>Placeholder</SoftText>
-          </SoftButton>
-          <SoftButton fullWidth height={200}>
-            <SoftText>Placeholder</SoftText>
-          </SoftButton>
+          <SoftText variant="bold">Theme scope — one-off colour</SoftText>
+          <SoftThemeScope override={{ colorAccent: '#e04a4a' }}>
+            <View style={{ width: '100%', gap: 16, alignItems: 'center' }}>
+              <SoftButton fullWidth pulse>
+                <SoftText>Red-accent scope (pulse)</SoftText>
+              </SoftButton>
+              <SoftChip label="Selected" selected onPress={() => {}} />
+            </View>
+          </SoftThemeScope>
+          <SoftThemeScope override={{ colorAccent: '#2fa36b' }}>
+            <SoftChip label="Green-accent scope" selected onPress={() => {}} />
+          </SoftThemeScope>
           <SoftButton fullWidth color={'red'}>
             <SoftText variant={'bold'} style={{ color: getMinimallyCompliant('white', 'red') }}>Danger</SoftText>
           </SoftButton>
@@ -65,7 +63,7 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 24,
     alignItems: 'center',
-    flex: 1,
+    flexGrow: 1,
   },
   label: {
     fontSize: 16,

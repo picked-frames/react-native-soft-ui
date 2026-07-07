@@ -24,6 +24,7 @@ import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import Gap from '../art-components/Gap/Gap'
 import GripLines from '../art-components/GripLines/GripLines'
+import OuterShadows from '../art-components/OuterShadows/OuterShadows'
 import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
 import Surface from '../art-components/Surface/Surface'
 import SoftText from '../SoftText/SoftText'
@@ -77,6 +78,7 @@ const SoftSwitch = ({
 
   const { ref: trackRef, size: trackSize } = useCanvasSize()
   const {
+    lip: trackLip,
     surface: trackSurface,
   } = useSoftLayers(trackSize, TRACK_RADIUS)
 
@@ -161,6 +163,14 @@ const SoftSwitch = ({
             bottom: 0,
           }}
         >
+          {/* Raised lip around the recessed channel (both variants) */}
+          <OuterShadows
+            lip={trackLip}
+            colorRoot={colorRoot}
+            colorDark={colorDark}
+            colorLight={colorLight}
+            lightFromDirection={lightFromDirection}
+          />
           <Surface
             surface={trackSurface}
             colorRoot={isMinimal ? value ? colorAccent : colorDark : colorRoot}

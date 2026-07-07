@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ScrollView, StyleSheet } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import SoftBackground from '../components/SoftBackground/SoftBackground'
@@ -20,38 +20,44 @@ export default function DemoInput() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <SoftText variant="bold" style={styles.label}>
-            Name
-          </SoftText>
-          <SoftInput
-            value={name}
-            onChangeText={setName}
-            placeholder="Jane Doe"
-            accessibilityLabel="Name"
-          />
+          <View>
+            <SoftText variant="bold" style={styles.label}>
+              Name
+            </SoftText>
+            <SoftInput
+              value={name}
+              onChangeText={setName}
+              placeholder="Jane Doe"
+              accessibilityLabel="Name"
+            />
+          </View>
 
-          <SoftText variant="bold" style={styles.label}>
-            Email
-          </SoftText>
-          <SoftInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="jane@example.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            accessibilityLabel="Email"
-          />
+          <View>
+            <SoftText variant="bold" style={styles.label}>
+              Email
+            </SoftText>
+            <SoftInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder="jane@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              accessibilityLabel="Email"
+            />
+          </View>
 
-          <SoftText variant="bold" style={styles.label}>
-            Password
-          </SoftText>
-          <SoftInput
-            value={pw}
-            onChangeText={setPw}
-            placeholder="••••••••"
-            secureTextEntry
-            accessibilityLabel="Password"
-          />
+          <View>
+            <SoftText variant="bold" style={styles.label}>
+              Password
+            </SoftText>
+            <SoftInput
+              value={pw}
+              onChangeText={setPw}
+              placeholder="••••••••"
+              secureTextEntry
+              accessibilityLabel="Password"
+            />
+          </View>
 
           <SoftText variant="subtext" style={styles.label}>
             Tap a field — the ring turns accent when focused.

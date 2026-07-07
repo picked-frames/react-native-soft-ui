@@ -92,6 +92,22 @@ export const getColorsFromRootAndAccent = (
     a: alpha,
   }).toHexString()
 
+  // Guardrail: the neumorphic shadows are ±0.05 lightness around the root. A
+  // near-black root makes colorDark clamp at black, and a near-white root makes
+  // colorLight clamp at white — that shadow side then can't reach full strength.
+  if (__DEV__) {
+    const STEP = 0.05
+    if (hsl.l < STEP) {
+      console.warn(
+        `[soft-ui] colorRoot ${colorRoot} is very dark (lightness ${hsl.l.toFixed(3)}): colorDark clamps toward black and only darkens ~${hsl.l.toFixed(3)} vs the intended ${STEP}, so dark shadows/insets read weak. Prefer a root lightness ≥ ${STEP}.`
+      )
+    } else if (hsl.l > 1 - STEP) {
+      console.warn(
+        `[soft-ui] colorRoot ${colorRoot} is very light (lightness ${hsl.l.toFixed(3)}): colorLight clamps toward white and only lightens ~${(1 - hsl.l).toFixed(3)} vs the intended ${STEP}, so highlights read weak. Prefer a root lightness ≤ ${1 - STEP}.`
+      )
+    }
+  }
+
   // Slight light - subtle lighter version for gradients
   const colorSlightLight = tinycolor({
     h: hsl.h,
@@ -141,6 +157,18 @@ export const withOpacity = (color: string, opacity: number): string => {
  */
 export const getContrastRatio = (foreground: string, background: string): number =>
   tinycolor.readability(foreground, background)
+
+/** Ensure an accent clears 3:1 (WCAG 1.4.11) against a background so fills stay perceivable. */
+export const ensureAccentContrast = (accent: string, background: string): string =>
+  getMinimallyCompliant(accent, background, 3)
+
+/** Auto-derive an AA (4.5:1) text/icon color to sit on an accent fill. */
+export const deriveOnAccentColor = (accent: string): string =>
+  getMinimallyCompliant(
+    tinycolor(accent).isDark() ? '#FFFFFF' : '#000000',
+    accent,
+    4.5
+  )
 
 /**
  * Produces a soft, desaturated tint of `color` that sits just above `target`
