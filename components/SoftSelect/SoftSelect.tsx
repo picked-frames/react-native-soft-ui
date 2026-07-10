@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Canvas, Fill, Shader } from '@shopify/react-native-skia'
 import { BlurView } from 'expo-blur'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   Dimensions,
   LayoutChangeEvent,
@@ -13,13 +13,15 @@ import {
 } from 'react-native'
 import {
   CORNER_RADIUS,
+  DISABLED_OPACITY,
   GAP_WIDTH,
   LIP_WIDTH,
+  PRESSED_OPACITY,
   SHADOW_OFFSET,
 } from '../../theming/constants'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
-import { withOpacity } from '../../theming/util/colors'
+import { hexToRgb, withOpacity } from '../../theming/util/colors'
 import Gap from '../art-components/Gap/Gap'
 import OuterShadows from '../art-components/OuterShadows/OuterShadows'
 import Surface from '../art-components/Surface/Surface'
@@ -45,6 +47,7 @@ export interface SoftSelectProps {
   width?: number
   borderRadius?: number
   accessibilityLabel?: string
+  disabled?: boolean
 }
 
 type Anchor = { x: number; y: number; width: number; height: number }
@@ -64,6 +67,7 @@ const SoftSelect = ({
   width,
   borderRadius = CORNER_RADIUS,
   accessibilityLabel,
+  disabled = false,
 }: SoftSelectProps) => {
   const {
     colorRoot,
@@ -96,18 +100,15 @@ const SoftSelect = ({
     })
 
   // colorLight → normalized RGB for the liquid-glass shader.
-  const lightRGB = (() => {
-    const hex = colorLight.replace('#', '')
-    return [
-      parseInt(hex.substring(0, 2), 16) / 255,
-      parseInt(hex.substring(2, 4), 16) / 255,
-      parseInt(hex.substring(4, 6), 16) / 255,
-    ]
-  })()
+  const lightRGB = useMemo(() => hexToRgb(colorLight), [colorLight])
 
-  const selected = options.find((o) => o.value === value)
+  const selected = useMemo(
+    () => options.find((o) => o.value === value),
+    [options, value]
+  )
 
   const openMenu = () => {
+    if (disabled) return
     triggerRef.current?.measureInWindow((x, y, w, h) => {
       setAnchor({ x, y, width: w, height: h })
       setOpen(true)
@@ -129,16 +130,28 @@ const SoftSelect = ({
   const below = visibleBottom + 6
   const flip = anchor ? below + panelMax > screenH - 24 : false
 
+  // Clamp the panel horizontally so it can't run off either screen edge.
+  const screenW = Dimensions.get('window').width
+  const panelWidth = anchor ? anchor.width - SHADOW_OFFSET * 2 : 0
+  const panelLeft = anchor
+    ? Math.min(
+        Math.max(8, anchor.x + SHADOW_OFFSET),
+        screenW - panelWidth - 8
+      )
+    : 0
+
   return (
     <>
       <View
         ref={triggerRef}
         onLayout={onLayout}
-        style={{ width: fullWidth ? '100%' : width, height }}
+        style={{
+          width: fullWidth ? '100%' : width,
+          height,
+          opacity: disabled ? DISABLED_OPACITY : 1,
+        }}
       >
-        <Canvas
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-        >
+        <Canvas style={StyleSheet.absoluteFill}>
           <OuterShadows
             lip={lip}
             colorRoot={colorRoot}
@@ -158,10 +171,11 @@ const SoftSelect = ({
         </Canvas>
         <Pressable
           onPress={openMenu}
+          disabled={disabled}
           accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
+          accessibilityState={{ expanded: open, disabled }}
           accessibilityLabel={accessibilityLabel ?? selected?.label ?? placeholder}
-          style={{
+          style={({ pressed }) => ({
             position: 'absolute',
             top: TRIGGER_INSET,
             left: TRIGGER_INSET,
@@ -170,8 +184,10 @@ const SoftSelect = ({
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingHorizontal: 6,
-          }}
+            // Match SoftInput's text padding (same inset + 12) so the two align.
+            paddingHorizontal: 12,
+            opacity: pressed && !disabled ? PRESSED_OPACITY : 1,
+          })}
         >
           <SoftText
             numberOfLines={1}
@@ -196,15 +212,25 @@ const SoftSelect = ({
         animationType="fade"
         onRequestClose={() => setOpen(false)}
       >
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => setOpen(false)}
+          accessibilityRole="button"
+          accessibilityLabel="Close menu"
+        />
         {anchor && (
           <View
+            accessibilityViewIsModal
             style={{
               position: 'absolute',
-              left: anchor.x + SHADOW_OFFSET,
-              width: anchor.width - SHADOW_OFFSET * 2,
+              left: panelLeft,
+              width: panelWidth,
+              // Anchor the flipped panel by its BOTTOM edge so the 6px gap above
+              // the trigger matches the 6px gap below — independent of the panel's
+              // actual height (using panelMax here left a larger gap when the list
+              // was shorter than the max).
               ...(flip
-                ? { top: Math.max(24, visibleTop - panelMax - 6) }
+                ? { bottom: screenH - visibleTop + 6 }
                 : { top: below }),
             }}
           >
@@ -247,6 +273,7 @@ const SoftSelect = ({
                       style={styles.row}
                     >
                       <SoftText
+                        numberOfLines={1}
                         style={{
                           color: (active ? colorAccent : colorFont).toString(),
                         }}

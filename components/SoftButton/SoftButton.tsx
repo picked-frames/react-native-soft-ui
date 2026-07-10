@@ -1,6 +1,12 @@
-import { Canvas, useCanvasSize } from '@shopify/react-native-skia'
+import { Canvas } from '@shopify/react-native-skia'
 import { memo, useMemo, useState } from 'react'
-import { GestureResponderEvent, Pressable, PressableProps, View } from 'react-native'
+import {
+  GestureResponderEvent,
+  Pressable,
+  PressableProps,
+  StyleSheet,
+  View,
+} from 'react-native'
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -14,6 +20,7 @@ import {
   PRESSED_SCALE,
   SHADOW_OFFSET,
 } from '../../theming/constants'
+import { useMeasuredSize } from '../../theming/hooks/useMeasuredSize'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { getColorsFromRootAndAccent } from '../../theming/util/colors'
@@ -38,7 +45,9 @@ export interface SoftButtonProps extends Omit<PressableProps, 'style'> {
 const SoftButton = ({
   accessibilityLabel,
   testID,
-  onPress,
+  onPress: callerOnPress,
+  onPressIn: callerOnPressIn,
+  onPressOut: callerOnPressOut,
   pulse,
   disabled,
   color,
@@ -57,8 +66,12 @@ const SoftButton = ({
     lightFromDirection,
     colorAccent,
   } = useSoftTheme()
-  const { ref, size } = useCanvasSize()
+  const { size, onLayout } = useMeasuredSize()
   const { lip, gap, surface } = useSoftLayers(size, borderRadius)
+
+  // Combined inset applied between the outer container and interactive content
+  // (outer shadow + raised lip + gap ring).
+  const CONTENT_INSET = SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 
   const customColors = useMemo(() => {
     if (!color) return null
@@ -69,14 +82,16 @@ const SoftButton = ({
   const pressedShared = useSharedValue(false)
   const [pressedState, setPressedState] = useState(false)
 
-  const onPressIn = () => {
+  const onPressIn = (e: GestureResponderEvent) => {
     setPressedState(true)
     pressedShared.value = true
+    callerOnPressIn?.(e)
   }
 
   const onPressOut = (e: GestureResponderEvent) => {
     setPressedState(false)
     pressedShared.value = false
+    callerOnPressOut?.(e)
   }
 
   const animatedStyle = useAnimatedStyle(() => {
@@ -99,21 +114,17 @@ const SoftButton = ({
 
   return (
     <View
+      onLayout={onLayout}
       style={{
         width: fullWidth ? '100%' : width,
         height,
       }}
     >
       <Canvas
-        ref={ref}
-        style={{
-          display: disabled ? 'none' : 'flex',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-        }}
+        style={[
+          StyleSheet.absoluteFill,
+          { display: disabled ? 'none' : 'flex' },
+        ]}
       >
         <OuterShadows
           lip={lip}
@@ -140,14 +151,9 @@ const SoftButton = ({
       </Canvas>
       <Pressable
         style={{
-          margin: SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH,
-          width:
-            fullWidth || !width
-              ? undefined
-              : width - (SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH) * 2,
-          height: height
-            ? height - (SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH) * 2
-            : undefined,
+          margin: CONTENT_INSET,
+          width: fullWidth || !width ? undefined : width - CONTENT_INSET * 2,
+          height: height ? height - CONTENT_INSET * 2 : undefined,
           justifyContent: 'center',
           alignItems: 'center',
           borderRadius: (borderRadius || CORNER_RADIUS) - LIP_WIDTH - GAP_WIDTH,
@@ -157,7 +163,7 @@ const SoftButton = ({
         }}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
-        onPress={(e) => onPress?.(e)}
+        onPress={(e) => callerOnPress?.(e)}
         disabled={disabled}
         aria-disabled={disabled}
         accessibilityRole="button"

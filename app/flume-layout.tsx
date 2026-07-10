@@ -50,7 +50,7 @@ export default function FlumeLayout() {
             <SoftText style={{ fontSize: 14 }}>{'3:46'}</SoftText>
           </View>
           <View style={styles.sliderContainer}>
-            <SoftHorizontalSlider accessibilityLabel="Playback position" min={0} max={100} value={65}/>
+            <SoftHorizontalSlider accessibilityLabel="Playback position" min={0} max={226} value={85}/>
           </View>
         </View>
         <View style={styles.controls}>

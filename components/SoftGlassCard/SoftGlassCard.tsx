@@ -1,13 +1,16 @@
 import { Canvas, Fill, RoundedRect, Shader, Skia } from '@shopify/react-native-skia'
 import { BlurView } from 'expo-blur'
-import { PropsWithChildren, useState } from 'react'
-import { LayoutChangeEvent, StyleSheet, View, ViewStyle } from 'react-native'
+import { PropsWithChildren, useMemo, useState } from 'react'
+import { LayoutChangeEvent, StyleSheet, View, ViewProps, ViewStyle } from 'react-native'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
-import { withOpacity } from '../../theming/util/colors'
+import { hexToRgb, withOpacity } from '../../theming/util/colors'
 import { glsl } from '../../utils/shader'
 
-export interface SoftGlassCardProps extends PropsWithChildren {
+export interface SoftGlassCardProps extends PropsWithChildren, ViewProps {
   style?: ViewStyle
+  width?: ViewStyle['width']
+  height?: ViewStyle['height']
+  fullWidth?: boolean
   borderRadius?: number
   intensity?: number
 }
@@ -67,7 +70,6 @@ half4 main(vec2 fragCoord) {
 
   // Glass parameters
   float thickness = 5.0;
-  float ior = 1.5;
 
   vec2  grad   = calculateGradient(fragCoord);
   vec3  normal = getNormal(d, grad, thickness);
@@ -100,10 +102,14 @@ half4 main(vec2 fragCoord) {
 const SoftGlassCard = ({
   children,
   style,
+  width,
+  height,
+  fullWidth,
   borderRadius = 24,
   intensity = 40,
+  ...rest
 }: SoftGlassCardProps) => {
-  const { colorLight } = useSoftTheme()
+  const { colorLight, isDark } = useSoftTheme()
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -111,37 +117,36 @@ const SoftGlassCard = ({
     setDimensions({ width, height })
   }
 
-  const { width, height } = dimensions
+  const { width: measuredWidth, height: measuredHeight } = dimensions
 
   // Parse lightColor hex to normalized RGB for the shader
-  const lightRGB = (() => {
-    const hex = colorLight.replace('#', '')
-    const r = parseInt(hex.substring(0, 2), 16) / 255
-    const g = parseInt(hex.substring(2, 4), 16) / 255
-    const b = parseInt(hex.substring(4, 6), 16) / 255
-    return [r, g, b]
-  })()
+  const lightRGB = useMemo(() => hexToRgb(colorLight), [colorLight])
 
   return (
     <View
-      style={[styles.container, { borderRadius }, style]}
+      style={[
+        styles.container,
+        { borderRadius, width: fullWidth ? '100%' : width, height },
+        style,
+      ]}
       onLayout={onLayout}
+      {...rest}
     >
       {/* Native blur — captures real content behind the card */}
       <BlurView
         intensity={intensity}
-        tint="default"
+        tint={isDark ? 'dark' : 'light'}
         style={[StyleSheet.absoluteFill, { borderRadius, overflow: 'hidden' }]}
       />
 
       {/* Shader overlay — liquid glass highlights & fresnel */}
-      {width > 0 && height > 0 && (
+      {measuredWidth > 0 && measuredHeight > 0 && (
         <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
           <Fill>
             <Shader
               source={liquidGlassSource}
               uniforms={{
-                resolution: [width, height],
+                resolution: [measuredWidth, measuredHeight],
                 borderRadius,
                 lightColor: lightRGB,
               }}
@@ -152,8 +157,8 @@ const SoftGlassCard = ({
           <RoundedRect
             x={0.5}
             y={0.5}
-            width={width - 1}
-            height={height - 1}
+            width={measuredWidth - 1}
+            height={measuredHeight - 1}
             r={borderRadius}
             color={withOpacity(colorLight, 0.25)}
             style="stroke"

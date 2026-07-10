@@ -1,18 +1,20 @@
-import { Canvas, useCanvasSize } from '@shopify/react-native-skia'
-import { View, ViewStyle } from 'react-native'
+import { Canvas } from '@shopify/react-native-skia'
+import { StyleSheet, View, ViewProps, ViewStyle } from 'react-native'
 import {
   CORNER_RADIUS,
   LIP_WIDTH,
   SHADOW_OFFSET,
 } from '../../theming/constants'
+import { useMeasuredSize } from '../../theming/hooks/useMeasuredSize'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import OuterShadows from '../art-components/OuterShadows/OuterShadows'
 import Surface from '../art-components/Surface/Surface'
 
-export interface SoftCardProps {
+export interface SoftCardProps extends ViewProps {
   width?: ViewStyle['width']
   height?: ViewStyle['height']
+  fullWidth?: boolean
   borderRadius?: number
   inset?: boolean
   children?: React.ReactNode
@@ -21,28 +23,27 @@ export interface SoftCardProps {
 const SoftCard = ({
   width,
   height,
-  borderRadius,
+  fullWidth,
+  borderRadius = CORNER_RADIUS,
   inset,
   children,
+  ...rest
 }: SoftCardProps) => {
   const { lightFromDirection, colorRoot, colorLight, colorDark } =
     useSoftTheme()
-  const { ref, size } = useCanvasSize()
+  const { size, onLayout } = useMeasuredSize()
   const { lip, surface } = useSoftLayers(size, borderRadius)
-
-  const effectiveRadius = borderRadius ?? CORNER_RADIUS
 
   return (
     <View
+      onLayout={onLayout}
       style={{
         height: height ?? '100%',
-        width: width ?? '100%',
+        width: fullWidth ? '100%' : width ?? '100%',
       }}
+      {...rest}
     >
-      <Canvas
-        ref={ref}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-      >
+      <Canvas style={StyleSheet.absoluteFill}>
         {inset ? (
           <Surface
             surface={surface}
@@ -66,7 +67,7 @@ const SoftCard = ({
         style={{
           margin: SHADOW_OFFSET + LIP_WIDTH,
           flex: 1,
-          borderRadius: effectiveRadius - LIP_WIDTH,
+          borderRadius: borderRadius - LIP_WIDTH,
           overflow: 'hidden',
         }}
       >

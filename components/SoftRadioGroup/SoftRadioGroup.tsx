@@ -1,6 +1,6 @@
-import { ReactElement, ReactNode, Children, cloneElement, isValidElement } from 'react'
+import { ReactElement, ReactNode, Children, cloneElement, isValidElement, memo } from 'react'
 import { View, ViewStyle } from 'react-native'
-import { SoftRadioButtonProps } from '../SoftRadioButton/SoftRadioButton'
+import SoftRadioButton, { SoftRadioButtonProps } from '../SoftRadioButton/SoftRadioButton'
 
 export interface SoftRadioGroupProps {
   value: string | number
@@ -27,25 +27,27 @@ const SoftRadioGroup = ({
       return child
     }
 
-    // Check if this is a SoftRadioButton by checking for the value prop
-    const childProps = child.props as any
-    if (childProps && 'value' in childProps && typeof childProps.value !== 'undefined') {
-      const radioProps = childProps as SoftRadioButtonProps
-      return cloneElement(child as ReactElement<SoftRadioButtonProps>, {
-        selected: radioProps.value === value,
-        onPress: () => {
-          if (!disabled && !radioProps.disabled) {
-            onValueChange?.(radioProps.value)
+    // Only treat a child as a radio when it is an actual SoftRadioButton
+    if (child.type === SoftRadioButton) {
+      const radio = child as ReactElement<SoftRadioButtonProps>
+      const childValue = radio.props.value
+      const childDisabled = disabled || radio.props.disabled
+      const injected: Partial<SoftRadioButtonProps> = {
+        selected: childValue === value,
+        onValueChange: () => {
+          if (!childDisabled) {
+            onValueChange?.(childValue)
           }
         },
-        disabled: disabled || radioProps.disabled,
-      })
+        disabled: childDisabled,
+      }
+      return cloneElement(radio, injected)
     }
 
-    // If it has children, recursively process them
+    // Recurse into non-radio wrapper elements to find nested radios
+    const childProps = child.props as { children?: ReactNode }
     if (childProps && childProps.children) {
-      return cloneElement(child as ReactElement<any>, {
-        ...childProps,
+      return cloneElement(child as ReactElement<{ children?: ReactNode }>, {
         children: Children.map(childProps.children, injectProps),
       })
     }
@@ -69,4 +71,4 @@ const SoftRadioGroup = ({
   )
 }
 
-export default SoftRadioGroup
+export default memo(SoftRadioGroup)

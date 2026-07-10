@@ -36,12 +36,17 @@ const KnobFace = ({
 }: KnobFaceProps) => {
   const { dx, dy } = resolveLightVector(lightFromDirection)
 
+  // Bevel thickness scales with the knob so small radii don't get an oversized
+  // rim. The ratio is tuned so the default face (radius ≈ 78) keeps bevelWidth ≈ 8.
+  const bevelWidth = Math.max(2, radius * 0.1026)
+  const bevelRadius = Math.max(1, radius - bevelWidth / 2)
+
   return (
     <>
       {/* Flat top face — solid, no dome */}
       <Circle cx={cx} cy={cy} r={radius} color={colorSurface} />
       {/* Beveled rim: lightens toward the light source, darkens on the far side */}
-      <Circle cx={cx} cy={cy} r={radius - 4} style="stroke" strokeWidth={8}>
+      <Circle cx={cx} cy={cy} r={bevelRadius} style="stroke" strokeWidth={bevelWidth}>
         <LinearGradient
           start={vec(cx + dx * radius, cy + dy * radius)}
           end={vec(cx - dx * radius, cy - dy * radius)}

@@ -23,7 +23,8 @@ export const useSoftLayers = (
   gap: DerivedValue<SkRRect>
   surface: DerivedValue<SkRRect>
 } => {
-  const effectiveRadius = cornerRadius || CORNER_RADIUS
+  // Use ?? not || so an explicit cornerRadius of 0 (square corners) is honored.
+  const effectiveRadius = cornerRadius ?? CORNER_RADIUS
   const offset = variant === 'small' ? SMALL_SHADOW_OFFSET : SHADOW_OFFSET
 
   // Layer 1: Lip (base layer with outer shadows)

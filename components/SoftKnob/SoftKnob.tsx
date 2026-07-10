@@ -7,8 +7,8 @@ import {
   rrect,
   vec,
 } from '@shopify/react-native-skia'
-import { memo, useCallback, useEffect } from 'react'
-import { AccessibilityActionEvent, View } from 'react-native'
+import { memo, ReactNode, useCallback, useEffect } from 'react'
+import { AccessibilityActionEvent, StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
   runOnJS,
@@ -16,7 +16,7 @@ import {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
-import { DISABLED_OPACITY, LIP_WIDTH, SHADOW_OFFSET } from '../../theming/constants'
+import { DISABLED_OPACITY, DURATION, LIP_WIDTH, SHADOW_OFFSET } from '../../theming/constants'
 import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { withOpacity } from '../../theming/util/colors'
@@ -24,6 +24,7 @@ import KnobDimple from '../art-components/KnobDimple/KnobDimple'
 import KnobFace from '../art-components/KnobFace/KnobFace'
 import KnobHandle from '../art-components/KnobHandle/KnobHandle'
 import KnobShadow from '../art-components/KnobShadow/KnobShadow'
+import SoftText from '../SoftText/SoftText'
 
 export interface SoftKnobProps {
   /** Current tick index (0 … ticks-1). Snaps to an integer on release. */
@@ -37,6 +38,15 @@ export interface SoftKnobProps {
   endAngle?: number
   /** Overall diameter in px. */
   size?: number
+  /** Show the tick marks around the arc. Defaults to true — or false when
+   *  `tickContent` is provided (the content replaces the ticks). */
+  showTicks?: boolean
+  /** Optional content rendered at each tick position in place of the tick marks,
+   *  centered on the tick's angle. Either a dense array (one node per tick, e.g.
+   *  `[<Sun/>, <Moon/>]`) or a sparse `{ index: node }` record for a few labels
+   *  among many ticks (e.g. `{ 0: 'MIN', 199: 'MAX' }`). Plain strings/numbers are
+   *  auto-wrapped in a caption `SoftText`. */
+  tickContent?: ReactNode[] | Record<number, ReactNode>
   /** Light passed ticks (index ≤ value) with the accent color. */
   litTicks?: boolean
   /** Indicator style: a recessed dimple (default) or a raised handle bar. */
@@ -58,7 +68,8 @@ const SoftKnob = ({
   startAngle = -135,
   endAngle = 135,
   size = 220,
-  litTicks = false,
+  showTicks = true,
+  tickContent,
   variant = 'dimple',
   liveUpdate = true,
   disabled = false,
@@ -103,7 +114,24 @@ const SoftKnob = ({
   )
 
   const currentTick = Math.max(0, Math.min(ticks - 1, Math.round(value)))
-  const angleForTick = (i: number) => startAngle + (i / (ticks - 1)) * sweep
+  // Ticks show by default, but auto-hide when custom tickContent is supplied
+  // (unless the caller sets showTicks explicitly to override).
+  const ticksVisible = showTicks && tickContent == null
+  // Normalize tickContent (dense array OR sparse { index: node } record) to
+  // [index, node] entries so a few labels among many ticks need no counting.
+  const tickEntries: [number, ReactNode][] = !tickContent
+    ? []
+    : Array.isArray(tickContent)
+      ? tickContent.map((node, i): [number, ReactNode] => [i, node])
+      : Object.entries(tickContent).map(
+          ([k, node]): [number, ReactNode] => [Number(k), node]
+        )
+  // Marked 'worklet' so it can be called both from JS (init/effect) and from the
+  // gesture worklets (snap/tap) on the UI thread.
+  const angleForTick = (i: number) => {
+    'worklet'
+    return startAngle + (i / (ticks - 1)) * sweep
+  }
 
   const angle = useSharedValue(angleForTick(currentTick))
   const isInteracting = useSharedValue(false)
@@ -114,7 +142,7 @@ const SoftKnob = ({
   // Keep the knob in sync when the value/range changes externally (not mid-gesture)
   useEffect(() => {
     if (isInteracting.value) return
-    angle.value = withTiming(angleForTick(currentTick), { duration: 180 })
+    angle.value = withTiming(angleForTick(currentTick), { duration: DURATION.base })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTick, ticks, startAngle, endAngle])
 
@@ -156,8 +184,8 @@ const SoftKnob = ({
   const snap = () => {
     'worklet'
     const t = nearestTick(angle.value)
-    angle.value = withTiming(startAngle + (t / (ticks - 1)) * sweep, {
-      duration: 180,
+    angle.value = withTiming(angleForTick(t), {
+      duration: DURATION.base,
     })
     emitIfChanged(t)
   }
@@ -168,8 +196,8 @@ const SoftKnob = ({
     .onEnd((e) => {
       'worklet'
       const t = nearestTick(clampAngle(pointToAngle(e.x, e.y)))
-      angle.value = withTiming(startAngle + (t / (ticks - 1)) * sweep, {
-        duration: 180,
+      angle.value = withTiming(angleForTick(t), {
+        duration: DURATION.base,
       })
       runOnJS(commit)(t)
     })
@@ -295,23 +323,24 @@ const SoftKnob = ({
             colorDark={colorDark}
             lightFromDirection={lightFromDirection}
           />
-          {Array.from({ length: ticks }).map((_, i) => {
-            const a = (angleForTick(i) * Math.PI) / 180
-            const sinA = Math.sin(a)
-            const cosA = Math.cos(a)
-            const passed = litTicks && i <= currentTick
-            return (
-              <Line
-                key={i}
-                p1={vec(center + tickInner * sinA, center - tickInner * cosA)}
-                p2={vec(center + tickOuter * sinA, center - tickOuter * cosA)}
-                color={passed ? colorAccent : withOpacity(colorFont, 0.25)}
-                style="stroke"
-                strokeWidth={2}
-                strokeCap="round"
-              />
-            )
-          })}
+          {ticksVisible &&
+            Array.from({ length: ticks }).map((_, i) => {
+              const a = (angleForTick(i) * Math.PI) / 180
+              const sinA = Math.sin(a)
+              const cosA = Math.cos(a)
+              const passed = i <= currentTick
+              return (
+                <Line
+                  key={i}
+                  p1={vec(center + tickInner * sinA, center - tickInner * cosA)}
+                  p2={vec(center + tickOuter * sinA, center - tickOuter * cosA)}
+                  color={passed ? colorAccent : withOpacity(colorFont, 0.25)}
+                  style="stroke"
+                  strokeWidth={2}
+                  strokeCap="round"
+                />
+              )
+            })}
         </Canvas>
 
         {/* Neumorphic face + rotating indicator */}
@@ -369,6 +398,38 @@ const SoftKnob = ({
             )}
           </Canvas>
         </View>
+
+        {/* Optional custom content at each tick position (RN overlay — icons/text
+            can't live in the Skia canvas). Centered on each tick's angle. */}
+        {tickEntries.length > 0 && (
+          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+            {tickEntries.map(([i, node]) => {
+              if (node == null || i < 0 || i >= ticks) return null
+              const a = (angleForTick(i) * Math.PI) / 180
+              // Auto-wrap bare strings/numbers so they render (a raw string in a
+              // <View> throws in RN).
+              const content =
+                typeof node === 'string' || typeof node === 'number' ? (
+                  <SoftText variant="caption">{node}</SoftText>
+                ) : (
+                  node
+                )
+              return (
+                <View
+                  key={i}
+                  style={{
+                    position: 'absolute',
+                    left: center + tickOuter * Math.sin(a),
+                    top: center - tickOuter * Math.cos(a),
+                    transform: [{ translateX: '-50%' }, { translateY: '-50%' }],
+                  }}
+                >
+                  {content}
+                </View>
+              )
+            })}
+          </View>
+        )}
       </View>
     </GestureDetector>
   )

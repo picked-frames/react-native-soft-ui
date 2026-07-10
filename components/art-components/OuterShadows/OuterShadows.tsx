@@ -7,11 +7,18 @@ import {
   SHADOW_THREE_LENGTH,
   SHADOW_TWO_BLUR,
   SHADOW_TWO_LENGTH,
+  SMALL_SHADOW_SCALE,
 } from '../../../theming/constants'
 import {
   LightSource,
   resolveLightVector,
 } from '../../../theming/contexts/SoftThemeProvider'
+
+const TIERS = [
+  { length: SHADOW_ONE_LENGTH, blur: SHADOW_ONE_BLUR },
+  { length: SHADOW_TWO_LENGTH, blur: SHADOW_TWO_BLUR },
+  { length: SHADOW_THREE_LENGTH, blur: SHADOW_THREE_BLUR },
+]
 
 export interface OuterShadowsProps {
   lip: DerivedValue<SkRRect>
@@ -19,56 +26,49 @@ export interface OuterShadowsProps {
   colorDark: Color
   colorLight: Color
   lightFromDirection: LightSource
+  /** 'small' drops the 3rd tier and scales the shadows down for small controls. */
+  variant?: 'default' | 'small'
 }
 
+/**
+ * Tiered outer drop shadows (dark toward the light source, light away) that make
+ * an element read as raised. `variant='small'` uses 2 tighter tiers.
+ */
 const OuterShadows = ({
   lip,
   colorRoot,
   colorDark,
   colorLight,
   lightFromDirection,
+  variant = 'default',
 }: OuterShadowsProps) => {
   const { dx, dy } = resolveLightVector(lightFromDirection)
+  const isSmall = variant === 'small'
+  const tiers = isSmall ? TIERS.slice(0, 2) : TIERS
+  const scale = isSmall ? SMALL_SHADOW_SCALE : 1
 
   return (
     <Box box={lip} color={colorRoot}>
-      <BoxShadow
-        dx={-dx * SHADOW_ONE_LENGTH}
-        dy={-dy * SHADOW_ONE_LENGTH}
-        blur={SHADOW_ONE_BLUR}
-        color={colorDark}
-      />
-      <BoxShadow
-        dx={-dx * SHADOW_TWO_LENGTH}
-        dy={-dy * SHADOW_TWO_LENGTH}
-        blur={SHADOW_TWO_BLUR}
-        color={colorDark}
-      />
-      <BoxShadow
-        dx={-dx * SHADOW_THREE_LENGTH}
-        dy={-dy * SHADOW_THREE_LENGTH}
-        blur={SHADOW_THREE_BLUR}
-        color={colorDark}
-      />
-
-      <BoxShadow
-        dx={dx * SHADOW_ONE_LENGTH}
-        dy={dy * SHADOW_ONE_LENGTH}
-        blur={SHADOW_ONE_BLUR}
-        color={colorLight}
-      />
-      <BoxShadow
-        dx={dx * SHADOW_TWO_LENGTH}
-        dy={dy * SHADOW_TWO_LENGTH}
-        blur={SHADOW_TWO_BLUR}
-        color={colorLight}
-      />
-      <BoxShadow
-        dx={dx * SHADOW_THREE_LENGTH}
-        dy={dy * SHADOW_THREE_LENGTH}
-        blur={SHADOW_THREE_BLUR}
-        color={colorLight}
-      />
+      {/* Dark tiers — cast toward the light source. */}
+      {tiers.map((t, i) => (
+        <BoxShadow
+          key={`dark-${i}`}
+          dx={-dx * t.length * scale}
+          dy={-dy * t.length * scale}
+          blur={t.blur * scale}
+          color={colorDark}
+        />
+      ))}
+      {/* Light tiers — cast away from the light source. */}
+      {tiers.map((t, i) => (
+        <BoxShadow
+          key={`light-${i}`}
+          dx={dx * t.length * scale}
+          dy={dy * t.length * scale}
+          blur={t.blur * scale}
+          color={colorLight}
+        />
+      ))}
     </Box>
   )
 }

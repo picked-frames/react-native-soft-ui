@@ -1,14 +1,17 @@
 import { Box, BoxShadow, Canvas, rect, rrect } from '@shopify/react-native-skia'
 import { useEffect, useState } from 'react'
-import { DimensionValue, LayoutChangeEvent, View } from 'react-native'
+import { DimensionValue, LayoutChangeEvent, View, ViewProps } from 'react-native'
 import {
+  cancelAnimation,
   Easing,
   useDerivedValue,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated'
 import {
+  DURATION,
   GAP_WIDTH,
   LIP_WIDTH,
   SMALL_SHADOW_OFFSET,
@@ -20,7 +23,7 @@ import Surface from '../art-components/Surface/Surface'
 
 const TRACK_INSET = SMALL_SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 
-export interface SoftProgressProps {
+export interface SoftProgressProps extends ViewProps {
   /** 0–1. Ignored when `indeterminate`. */
   value?: number
   /** Loop an animated sweep instead of showing a fixed value. */
@@ -48,9 +51,11 @@ const SoftProgress = ({
   length = '100%',
   borderRadius,
   accessibilityLabel,
+  ...rest
 }: SoftProgressProps) => {
   const { colorRoot, colorLight, colorDark, colorAccent, lightFromDirection } =
     useSoftTheme()
+  const reducedMotion = useReducedMotion()
 
   const isHorizontal = orientation === 'horizontal'
   const [size, setSize] = useState({ width: 0, height: 0 })
@@ -67,22 +72,25 @@ const SoftProgress = ({
 
   const progress = useSharedValue(clamped)
   useEffect(() => {
-    if (!indeterminate) progress.value = withTiming(clamped, { duration: 300 })
+    if (!indeterminate) progress.value = withTiming(clamped, { duration: DURATION.slow })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clamped, indeterminate])
 
   const sweep = useSharedValue(0)
   useEffect(() => {
-    if (indeterminate) {
+    if (indeterminate && !reducedMotion) {
       sweep.value = 0
       sweep.value = withRepeat(
-        withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.cubic) }),
+        withTiming(1, { duration: DURATION.loop, easing: Easing.inOut(Easing.cubic) }),
         -1,
         false
       )
+    } else {
+      cancelAnimation(sweep)
+      sweep.value = 0
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [indeterminate])
+  }, [indeterminate, reducedMotion])
 
   const fill = useDerivedValue(() => {
     const innerW = Math.max(0, size.width - TRACK_INSET * 2)
@@ -130,6 +138,7 @@ const SoftProgress = ({
         width: isHorizontal ? length : thickness,
         height: isHorizontal ? thickness : length,
       }}
+      {...rest}
     >
       <Canvas style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
         <Surface

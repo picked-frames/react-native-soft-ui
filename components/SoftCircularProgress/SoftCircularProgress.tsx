@@ -10,22 +10,25 @@ import {
   vec,
 } from '@shopify/react-native-skia'
 import { ReactNode, useEffect, useMemo } from 'react'
-import { View } from 'react-native'
+import { View, ViewProps } from 'react-native'
 import {
+  cancelAnimation,
   Easing,
   useDerivedValue,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated'
 import {
+  DURATION,
   INNER_SHADOW_BLUR,
   INNER_SHADOW_LENGTH,
 } from '../../theming/constants'
 import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
-export interface SoftCircularProgressProps {
+export interface SoftCircularProgressProps extends ViewProps {
   /** 0–1. Ignored when `indeterminate`. */
   value?: number
   /** Loop a rotating arc instead of showing a fixed value. */
@@ -51,47 +54,55 @@ const SoftCircularProgress = ({
   thickness = 14,
   children,
   accessibilityLabel,
+  ...rest
 }: SoftCircularProgressProps) => {
   const { colorAccent, colorDark, colorLight, colorRoot, lightFromDirection } =
     useSoftTheme()
   const { dx, dy } = resolveLightVector(lightFromDirection)
+  const reducedMotion = useReducedMotion()
 
   const center = size / 2
-  const ringRadius = size / 2 - thickness / 2 - 2
+  const ringRadius = Math.max(1, size / 2 - thickness / 2 - 2)
   const clamped = Math.max(0, Math.min(1, value))
 
   // A full circle, starting at the top (12 o'clock) and running clockwise, so the
   // Path `start`/`end` trim (0–1) maps to a progress sweep from the top.
-  const ring = useMemo(() => {
-    const p = Skia.Path.Make()
-    p.addArc(
-      rect(center - ringRadius, center - ringRadius, ringRadius * 2, ringRadius * 2),
-      -90,
-      360
-    )
-    return p
-  }, [center, ringRadius])
+  const ring = useMemo(
+    () =>
+      Skia.PathBuilder.Make()
+        .addArc(
+          rect(center - ringRadius, center - ringRadius, ringRadius * 2, ringRadius * 2),
+          -90,
+          360
+        )
+        .build(),
+    [center, ringRadius]
+  )
 
   // Determinate: eased trim end.
   const end = useSharedValue(clamped)
   useEffect(() => {
-    if (!indeterminate) end.value = withTiming(clamped, { duration: 350 })
+    if (!indeterminate) end.value = withTiming(clamped, { duration: DURATION.slow })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clamped, indeterminate])
 
-  // Indeterminate: rotate a fixed quarter arc.
+  // Indeterminate: rotate a fixed quarter arc. Skip the loop under reduced motion
+  // (a static arc is rendered instead) and cancel it when we leave indeterminate.
   const spin = useSharedValue(0)
   useEffect(() => {
-    if (indeterminate) {
+    if (indeterminate && !reducedMotion) {
       spin.value = 0
       spin.value = withRepeat(
-        withTiming(1, { duration: 1000, easing: Easing.linear }),
+        withTiming(1, { duration: DURATION.loop, easing: Easing.linear }),
         -1,
         false
       )
+    } else {
+      cancelAnimation(spin)
+      spin.value = 0
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [indeterminate])
+  }, [indeterminate, reducedMotion])
   const spinTransform = useDerivedValue(() => [
     { rotate: spin.value * 2 * Math.PI },
   ])
@@ -105,6 +116,7 @@ const SoftCircularProgress = ({
         indeterminate ? undefined : { min: 0, max: 100, now: Math.round(clamped * 100) }
       }
       style={{ width: size, height: size }}
+      {...rest}
     >
       <Canvas style={{ width: size, height: size }}>
         {/* Recessed track — colorRoot band carved with opposing inner shadows */}

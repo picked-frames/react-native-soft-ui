@@ -2,7 +2,7 @@ import { Canvas, useCanvasSize } from '@shopify/react-native-skia'
 import { Ionicons } from '@expo/vector-icons'
 import { memo, useMemo } from 'react'
 import { Pressable, View } from 'react-native'
-import { SMALL_SHADOW_OFFSET, LIP_WIDTH, GAP_WIDTH } from '../../theming/constants'
+import { SMALL_SHADOW_OFFSET, LIP_WIDTH, GAP_WIDTH, MIN_TOUCH_TARGET } from '../../theming/constants'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { getColorsFromRootAndAccent, getMinimallyCompliant } from '../../theming/util/colors'
@@ -53,6 +53,7 @@ const SoftCheckbox = ({
     <Pressable
       onPress={handlePress}
       disabled={disabled}
+      hitSlop={(MIN_TOUCH_TARGET - CHECKBOX_SIZE) / 2}
       accessibilityRole="checkbox"
       accessibilityState={{ checked, disabled: !!disabled }}
       accessibilityLabel={accessibilityLabel}

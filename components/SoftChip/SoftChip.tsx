@@ -6,6 +6,8 @@ import {
   DISABLED_OPACITY,
   GAP_WIDTH,
   LIP_WIDTH,
+  MIN_TOUCH_TARGET,
+  PRESSED_OPACITY,
   SMALL_SHADOW_OFFSET,
 } from '../../theming/constants'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
@@ -17,6 +19,7 @@ import Surface from '../art-components/Surface/Surface'
 import SoftText from '../SoftText/SoftText'
 
 const CHIP_INSET = SMALL_SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
+const REMOVE_ICON_SIZE = 14
 
 export interface SoftChipProps {
   label: string
@@ -78,6 +81,11 @@ const SoftChip = ({
   const radius = height / 2
   const { lip, gap, surface } = useSoftLayers(size, radius, 'small')
 
+  // Pad small controls up to the minimum touch target via hitSlop rather than
+  // growing their visual size.
+  const chipHitSlop = Math.max(0, (MIN_TOUCH_TARGET - height) / 2)
+  const removeHitSlop = Math.max(0, (MIN_TOUCH_TARGET - REMOVE_ICON_SIZE) / 2)
+
   // A full palette derived from the accent, so a filled chip gets an
   // AA-compliant contrasting label (accents aren't tuned for text contrast).
   const accentPalette = useMemo(
@@ -135,38 +143,44 @@ const SoftChip = ({
       <Pressable
         onPress={onPress}
         disabled={disabled || !onPress}
+        hitSlop={chipHitSlop}
         accessibilityRole="button"
         accessibilityState={{ selected, disabled }}
         accessibilityLabel={accessibilityLabel ?? label}
-        style={{
+        style={({ pressed }) => ({
           flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,
           marginHorizontal: CHIP_INSET,
           paddingHorizontal: 12,
-        }}
+          opacity: pressed ? PRESSED_OPACITY : 1,
+        })}
       >
         {/* Leading: the caller's icon (recolored to the label), if any. */}
         {icon ? icon(labelColor) : null}
-        <SoftText variant="bold" style={{ color: labelColor, fontSize: 13 }}>
+        <SoftText
+          variant="bold"
+          numberOfLines={1}
+          style={{ color: labelColor, fontSize: 13, maxWidth: 200 }}
+        >
           {label}
         </SoftText>
         {/* Fill-selected always shows a trailing check — the non-color selection
             cue — whether or not a leading icon is present. */}
         {isFill ? (
-          <Ionicons name="checkmark" size={14} color={labelColor} />
+          <Ionicons name="checkmark" size={REMOVE_ICON_SIZE} color={labelColor} />
         ) : null}
         {onRemove && (
           <Pressable
             onPress={onRemove}
             disabled={disabled}
-            hitSlop={8}
+            hitSlop={removeHitSlop}
             accessibilityRole="button"
             accessibilityLabel={`Remove ${label}`}
             style={{ marginLeft: 2 }}
           >
-            <Ionicons name="close" size={14} color={labelColor} />
+            <Ionicons name="close" size={REMOVE_ICON_SIZE} color={labelColor} />
           </Pressable>
         )}
       </Pressable>

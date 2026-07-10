@@ -1,11 +1,13 @@
-import { Canvas, useCanvasSize } from '@shopify/react-native-skia'
-import { DimensionValue, View } from 'react-native'
+import { Canvas } from '@shopify/react-native-skia'
+import { DimensionValue, View, ViewProps } from 'react-native'
+import { SMALL_SHADOW_OFFSET } from '../../theming/constants'
+import { useMeasuredSize } from '../../theming/hooks/useMeasuredSize'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
 import Surface from '../art-components/Surface/Surface'
 
-export interface SoftDividerProps {
+export interface SoftDividerProps extends ViewProps {
   /** 'horizontal' (a wide, thin bar) or 'vertical' (a tall, thin bar). */
   orientation?: 'horizontal' | 'vertical'
   /** Cross-axis size of the bar (height when horizontal, width when vertical). */
@@ -29,13 +31,15 @@ const SoftDivider = ({
   length = '100%',
   inset = false,
   borderRadius,
+  ...rest
 }: SoftDividerProps) => {
   const { lightFromDirection, colorRoot, colorLight, colorDark } = useSoftTheme()
-  const { ref, size } = useCanvasSize()
+  const { size, onLayout } = useMeasuredSize()
 
-  // The small-shadow layers inset SMALL_SHADOW_OFFSET (5) per side, so anything
-  // below ~12px leaves no visible surface. Clamp so the divider never vanishes.
-  const t = Math.max(12, thickness)
+  // The small-shadow layers inset SMALL_SHADOW_OFFSET per side, so anything below
+  // ~12px leaves no visible surface. Clamp so the divider never vanishes.
+  const MIN_THICKNESS = SMALL_SHADOW_OFFSET * 2 + 2
+  const t = Math.max(MIN_THICKNESS, thickness)
   const radius = borderRadius ?? t / 2
   // The divider is thin, so the deeply-inset `surface` layer collapses to nothing.
   // Draw both the raised ridge and the inset groove on the outer `lip` layer.
@@ -49,10 +53,11 @@ const SoftDivider = ({
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
+      onLayout={onLayout}
       style={{ width, height }}
+      {...rest}
     >
       <Canvas
-        ref={ref}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       >
         {inset ? (

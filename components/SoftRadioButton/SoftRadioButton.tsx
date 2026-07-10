@@ -1,7 +1,7 @@
 import { Canvas, Circle, useCanvasSize } from '@shopify/react-native-skia'
 import { memo, useMemo } from 'react'
 import { Pressable } from 'react-native'
-import { SMALL_SHADOW_OFFSET, LIP_WIDTH, GAP_WIDTH } from '../../theming/constants'
+import { SMALL_SHADOW_OFFSET, LIP_WIDTH, GAP_WIDTH, MIN_TOUCH_TARGET } from '../../theming/constants'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { getColorsFromRootAndAccent, getMinimallyCompliant } from '../../theming/util/colors'
@@ -15,7 +15,7 @@ const INNER_CIRCLE_RADIUS = 4
 
 export interface SoftRadioButtonProps {
   selected?: boolean
-  onPress?: () => void
+  onValueChange?: (value: string | number) => void
   disabled?: boolean
   value: string | number
   accessibilityLabel: string
@@ -23,8 +23,9 @@ export interface SoftRadioButtonProps {
 
 const SoftRadioButton = ({
   selected = false,
-  onPress,
+  onValueChange,
   disabled,
+  value,
   accessibilityLabel,
 }: SoftRadioButtonProps) => {
   const {
@@ -47,13 +48,14 @@ const SoftRadioButton = ({
 
   const handlePress = () => {
     if (disabled) return
-    onPress?.()
+    onValueChange?.(value)
   }
 
   return (
     <Pressable
       onPress={handlePress}
       disabled={disabled}
+      hitSlop={(MIN_TOUCH_TARGET - RADIO_SIZE) / 2}
       accessibilityRole="radio"
       accessibilityState={{ selected, disabled: !!disabled }}
       accessibilityLabel={accessibilityLabel}

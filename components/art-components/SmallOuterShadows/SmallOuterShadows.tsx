@@ -1,69 +1,14 @@
-import { Box, BoxShadow, Color, SkRRect } from '@shopify/react-native-skia'
-import { DerivedValue } from 'react-native-reanimated'
-import {
-  SHADOW_ONE_BLUR,
-  SHADOW_ONE_LENGTH,
-  SHADOW_TWO_BLUR,
-  SHADOW_TWO_LENGTH,
-} from '../../../theming/constants'
-import {
-  LightSource,
-  resolveLightVector,
-} from '../../../theming/contexts/SoftThemeProvider'
+import OuterShadows, { OuterShadowsProps } from '../OuterShadows/OuterShadows'
 
-export interface SmallOuterShadowsProps {
-  lip: DerivedValue<SkRRect>
-  colorRoot: Color
-  colorDark: Color
-  colorLight: Color
-  lightFromDirection: LightSource
-}
+export type SmallOuterShadowsProps = Omit<OuterShadowsProps, 'variant'>
 
-const SmallOuterShadows = ({
-  lip,
-  colorRoot,
-  colorDark,
-  colorLight,
-  lightFromDirection,
-}: SmallOuterShadowsProps) => {
-  const { dx, dy } = resolveLightVector(lightFromDirection)
-
-  // Reduced shadow distances and blur for small elements
-  const shadowScale = 0.5
-
-  return (
-    <Box box={lip} color={colorRoot}>
-      {/* Primary dark shadow */}
-      <BoxShadow
-        dx={-dx * SHADOW_ONE_LENGTH * shadowScale}
-        dy={-dy * SHADOW_ONE_LENGTH * shadowScale}
-        blur={SHADOW_ONE_BLUR * shadowScale}
-        color={colorDark}
-      />
-      {/* Secondary dark shadow */}
-      <BoxShadow
-        dx={-dx * SHADOW_TWO_LENGTH * shadowScale}
-        dy={-dy * SHADOW_TWO_LENGTH * shadowScale}
-        blur={SHADOW_TWO_BLUR * shadowScale}
-        color={colorDark}
-      />
-
-      {/* Primary light shadow */}
-      <BoxShadow
-        dx={dx * SHADOW_ONE_LENGTH * shadowScale}
-        dy={dy * SHADOW_ONE_LENGTH * shadowScale}
-        blur={SHADOW_ONE_BLUR * shadowScale}
-        color={colorLight}
-      />
-      {/* Secondary light shadow */}
-      <BoxShadow
-        dx={dx * SHADOW_TWO_LENGTH * shadowScale}
-        dy={dy * SHADOW_TWO_LENGTH * shadowScale}
-        blur={SHADOW_TWO_BLUR * shadowScale}
-        color={colorLight}
-      />
-    </Box>
-  )
-}
+/**
+ * Outer drop shadows for small controls — thin wrapper over `OuterShadows` with
+ * the tighter `small` tier set. Kept as its own component so call sites read
+ * clearly (and existing imports keep working).
+ */
+const SmallOuterShadows = (props: SmallOuterShadowsProps) => (
+  <OuterShadows {...props} variant="small" />
+)
 
 export default SmallOuterShadows

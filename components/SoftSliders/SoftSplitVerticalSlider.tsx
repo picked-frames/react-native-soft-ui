@@ -1,17 +1,8 @@
-import SoftSlider from './SoftSlider'
+import { memo } from 'react'
+import SoftSlider, { SoftSliderPublicProps } from './SoftSlider'
 
-export interface SoftSplitVerticalSliderProps {
-  value?: number
-  onValueChange?: (value: number) => void
-  min?: number
-  max?: number
-  thumbVariant?: 'default' | 'long'
-  disabled?: boolean
-  accessibilityLabel: string
-}
-
-const SoftSplitVerticalSlider = (props: SoftSplitVerticalSliderProps) => {
+const SoftSplitVerticalSlider = (props: SoftSliderPublicProps) => {
   return <SoftSlider {...props} orientation="vertical" split />
 }
 
-export default SoftSplitVerticalSlider
+export default memo(SoftSplitVerticalSlider)

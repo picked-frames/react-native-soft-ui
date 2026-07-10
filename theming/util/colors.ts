@@ -2,6 +2,15 @@ import tinycolor from 'tinycolor2'
 import { ISoftTheme } from '../contexts/SoftThemeProvider'
 
 /**
+ * Parse any color string to normalized [r, g, b] in 0–1, for Skia shader
+ * uniforms (e.g. the liquid-glass `lightColor`). Robust to hex/rgb/named colors.
+ */
+export const hexToRgb = (color: string): [number, number, number] => {
+  const { r, g, b } = tinycolor(color).toRgb()
+  return [r / 255, g / 255, b / 255]
+}
+
+/**
  * Adjusts a target color to meet a minimum contrast ratio against a background,
  * making the smallest possible adjustment to stay close to the original color.
  *

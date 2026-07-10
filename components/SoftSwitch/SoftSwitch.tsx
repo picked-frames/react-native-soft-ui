@@ -2,12 +2,12 @@ import {
   BlurMask,
   Box,
   Canvas,
+  Group,
   rrect,
   Skia,
-  useCanvasSize,
 } from '@shopify/react-native-skia'
 import { memo, useEffect } from 'react'
-import { Pressable, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
@@ -15,14 +15,18 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import {
+  DISABLED_OPACITY,
+  DURATION,
   GAP_WIDTH,
   LIP_WIDTH,
   SHADOW_OFFSET,
   SMALL_SHADOW_OFFSET,
 } from '../../theming/constants'
+import { useMeasuredSize } from '../../theming/hooks/useMeasuredSize'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import Gap from '../art-components/Gap/Gap'
+import GripDots from '../art-components/GripDots/GripDots'
 import GripLines from '../art-components/GripLines/GripLines'
 import OuterShadows from '../art-components/OuterShadows/OuterShadows'
 import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
@@ -39,22 +43,27 @@ const THUMB_HEIGHT = HEIGHT - THUMB_INSET * 2
 const MINIMAL_THUMB_HEIGHT = HEIGHT - MINIMAL_THUMB_INSET * 2
 const THUMB_WIDTH = THUMB_HEIGHT * 1.5
 const THUMB_RADIUS = TRACK_RADIUS
+// 'rectangular' variant: same soft look, just lightly rounded (not pill) corners.
+const RECTANGULAR_TRACK_RADIUS = 8
+const RECTANGULAR_THUMB_RADIUS = 4
 const THUMB_TOTAL_INSET = SMALL_SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 const MINIMAL_THUMB_TOTAL_INSET = LIP_WIDTH
 const THUMB_CANVAS_HEIGHT = THUMB_HEIGHT + THUMB_TOTAL_INSET * 2
-const THUMB_CANVAS_WIDTH = THUMB_WIDTH + THUMB_TOTAL_INSET * 2
 const THUMB_OFF_POSITION = THUMB_INSET - THUMB_TOTAL_INSET
-const THUMB_ON_POSITION = WIDTH - THUMB_WIDTH - THUMB_INSET - THUMB_TOTAL_INSET
-const GLOW_EXTENT = THUMB_WIDTH * 0.9
-const GLOW_START_Y = THUMB_INSET
-const GLOW_HEIGHT = THUMB_HEIGHT
+const GLOW_START_Y = THUMB_INSET - 4
+const GLOW_HEIGHT = THUMB_HEIGHT + 8
+// Width is per-variant (rectangular is square) — resolved in the component.
 
 export interface SoftSwitchProps {
   value: boolean
-  variant?: 'soft' | 'minimal'
+  variant?: 'soft' | 'minimal' | 'rectangular'
   showLabels?: boolean
   onValueChange?: (value: boolean) => void
   disabled?: boolean
+  /** Backlight color when on (defaults to the theme accent). */
+  onGlowColor?: string
+  /** Backlight color when off. Omit for no glow while off (the default). */
+  offGlowColor?: string
   accessibilityLabel: string
 }
 
@@ -64,6 +73,8 @@ const SoftSwitch = ({
   disabled,
   variant = 'soft',
   showLabels = true,
+  onGlowColor,
+  offGlowColor,
   accessibilityLabel,
 }: SoftSwitchProps) => {
   const {
@@ -75,57 +86,94 @@ const SoftSwitch = ({
     colorAccent,
   } = useSoftTheme()
   const isMinimal = variant === 'minimal'
+  const isRectangular = variant === 'rectangular'
+  const trackRadius = isRectangular ? RECTANGULAR_TRACK_RADIUS : TRACK_RADIUS
+  const thumbRadius = isRectangular ? RECTANGULAR_THUMB_RADIUS : THUMB_RADIUS
+  // Rectangular thumb is square (width = height); soft/minimal keep the wide rectangle.
+  const thumbWidth = isRectangular ? THUMB_HEIGHT : THUMB_WIDTH
+  const thumbCanvasWidth = thumbWidth + THUMB_TOTAL_INSET * 2
+  const thumbOnPosition = WIDTH - thumbWidth - THUMB_INSET - THUMB_TOTAL_INSET
+  // Fixed reach (based on the default thumb width, not the per-variant one) so the
+  // glow trails the same distance for every variant regardless of thumb size.
+  const glowExtent = THUMB_WIDTH * 1.1
 
-  const { ref: trackRef, size: trackSize } = useCanvasSize()
+  const { size: trackSize, onLayout: onTrackLayout } = useMeasuredSize()
   const {
     lip: trackLip,
     surface: trackSurface,
-  } = useSoftLayers(trackSize, TRACK_RADIUS)
+  } = useSoftLayers(trackSize, trackRadius)
 
   // Thumb canvas with small shadows
-  const { ref: thumbRef, size: thumbSize_ } = useCanvasSize()
+  const { size: thumbSize_, onLayout: onThumbLayout } = useMeasuredSize()
   const {
     lip: thumbLip,
     gap: thumbGap,
     surface: thumbSurface,
-  } = useSoftLayers(thumbSize_, THUMB_RADIUS, 'small')
+  } = useSoftLayers(thumbSize_, thumbRadius, 'small')
 
-  const translateX = useSharedValue(value ? THUMB_ON_POSITION : THUMB_OFF_POSITION)
+  const translateX = useSharedValue(value ? thumbOnPosition : THUMB_OFF_POSITION)
 
   useEffect(() => {
-    translateX.value = withTiming(value ? THUMB_ON_POSITION : THUMB_OFF_POSITION, {
-      duration: 200,
+    translateX.value = withTiming(value ? thumbOnPosition : THUMB_OFF_POSITION, {
+      duration: DURATION.base,
     })
-  }, [value, THUMB_ON_POSITION, THUMB_OFF_POSITION, translateX])
+  }, [value, thumbOnPosition, THUMB_OFF_POSITION, translateX])
 
   const animatedThumbStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value }],
   }))
 
-  const glowOpacity = useDerivedValue(() =>
+  // Backlight colors: on defaults to the accent; off is unset (no glow) unless given.
+  const onGlow = onGlowColor ?? colorAccent.toString()
+  const onGlowOpacity = useDerivedValue(() =>
     value
-      ? withTiming(0.7, { duration: 200 })
-      : withTiming(0, { duration: 200 })
+      ? withTiming(0.9, { duration: DURATION.base })
+      : withTiming(0, { duration: DURATION.base })
+  )
+  const offGlowOpacity = useDerivedValue(() =>
+    value
+      ? withTiming(0, { duration: DURATION.base })
+      : withTiming(0.9, { duration: DURATION.base })
   )
 
-  const glowRect = useDerivedValue(() => {
-    const thumbCenterX = translateX.value + THUMB_TOTAL_INSET + THUMB_WIDTH / 2
-
-    
-    const glowStartX = thumbCenterX - GLOW_EXTENT
-    const glowWidth = GLOW_EXTENT
-
-
-    if (glowWidth <= 0 || GLOW_HEIGHT <= 0 || trackSize.width <= 0) {
+  // The glow trails into the EXPOSED side of the channel (opposite the thumb):
+  // on = thumb right, glow trails left; off = thumb left, glow trails right.
+  const onGlowRect = useDerivedValue(() => {
+    const thumbCenterX = translateX.value + THUMB_TOTAL_INSET + thumbWidth / 2
+    if (glowExtent <= 0 || GLOW_HEIGHT <= 0 || trackSize.width <= 0) {
       return rrect(Skia.XYWHRect(0, 0, 0, 0), 0, 0)
     }
-
     return rrect(
-      Skia.XYWHRect(glowStartX, GLOW_START_Y, glowWidth, GLOW_HEIGHT),
-      THUMB_RADIUS,
-      THUMB_RADIUS
+      Skia.XYWHRect(thumbCenterX - glowExtent, GLOW_START_Y, glowExtent, GLOW_HEIGHT),
+      thumbRadius,
+      thumbRadius
     )
   })
+
+  const offGlowRect = useDerivedValue(() => {
+    const thumbCenterX = translateX.value + THUMB_TOTAL_INSET + thumbWidth / 2
+    if (glowExtent <= 0 || GLOW_HEIGHT <= 0 || trackSize.width <= 0) {
+      return rrect(Skia.XYWHRect(0, 0, 0, 0), 0, 0)
+    }
+    return rrect(
+      Skia.XYWHRect(thumbCenterX, GLOW_START_Y, glowExtent, GLOW_HEIGHT),
+      thumbRadius,
+      thumbRadius
+    )
+  })
+
+  // The visible label reflects the CURRENT state, shown on the exposed side of
+  // the track (opposite the thumb): ON sits left and shows when on (thumb right),
+  // OFF sits right and shows when off (thumb left). Each fades out while the thumb
+  // covers it, so it never peeks around the narrower thumbs.
+  const onLabelStyle = useAnimatedStyle(
+    () => ({ opacity: withTiming(value ? 1 : 0, { duration: DURATION.base }) }),
+    [value]
+  )
+  const offLabelStyle = useAnimatedStyle(
+    () => ({ opacity: withTiming(value ? 0 : 1, { duration: DURATION.base }) }),
+    [value]
+  )
 
   const handlePress = () => {
     if (disabled) return
@@ -142,27 +190,19 @@ const SoftSwitch = ({
       style={{
         width: WIDTH,
         height: HEIGHT,
-        opacity: disabled ? 0.5 : 1,
+        opacity: disabled ? DISABLED_OPACITY : 1,
       }}
     >
       {/* Track */}
       <View
+        onLayout={onTrackLayout}
         style={{
           width: WIDTH,
           height: HEIGHT,
           position: 'absolute',
         }}
       >
-        <Canvas
-          ref={trackRef}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-          }}
-        >
+        <Canvas style={StyleSheet.absoluteFill}>
           {/* Raised lip around the recessed channel (both variants) */}
           <OuterShadows
             lip={trackLip}
@@ -179,39 +219,49 @@ const SoftSwitch = ({
             lightFromDirection={lightFromDirection}
             pressed={true}
           />
-          {/* Glow effect beneath thumb */}
-          <Box box={glowRect} color={colorAccent} opacity={glowOpacity}>
-            <BlurMask blur={6} style="normal" />
-          </Box>
+          {/* Backlight glow beneath the thumb — clipped to the inset channel so
+              the light stops at the track walls (no bleed over the lip/outside). */}
+          <Group clip={trackSurface}>
+            <Box box={onGlowRect} color={onGlow} opacity={onGlowOpacity}>
+              <BlurMask blur={10} style="normal" />
+            </Box>
+            {offGlowColor ? (
+              <Box box={offGlowRect} color={offGlowColor} opacity={offGlowOpacity}>
+                <BlurMask blur={10} style="normal" />
+              </Box>
+            ) : null}
+          </Group>
         </Canvas>
 
         {showLabels && !isMinimal ? (
           <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-around',
-              paddingHorizontal: 12,
-            }}
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-around',
+                paddingHorizontal: 12,
+              },
+            ]}
             pointerEvents="none"
           >
-            <SoftText
-              maxFontSizeMultiplier={1}
-              style={{ fontSize: 10, fontWeight: '600' }}
-            >
-              OFF
-            </SoftText>
-            <SoftText
-              maxFontSizeMultiplier={1}
-              style={{ fontSize: 10, fontWeight: '600' }}
-            >
-              ON
-            </SoftText>
+            <Animated.View style={onLabelStyle}>
+              <SoftText
+                maxFontSizeMultiplier={1}
+                style={{ fontSize: 10, fontWeight: '600' }}
+              >
+                ON
+              </SoftText>
+            </Animated.View>
+            <Animated.View style={offLabelStyle}>
+              <SoftText
+                maxFontSizeMultiplier={1}
+                style={{ fontSize: 10, fontWeight: '600' }}
+              >
+                OFF
+              </SoftText>
+            </Animated.View>
           </View>
 
         ) : (
@@ -221,9 +271,10 @@ const SoftSwitch = ({
 
       {/* Thumb */}
       <Animated.View
+        onLayout={onThumbLayout}
         style={[
           {
-            width: THUMB_CANVAS_WIDTH,
+            width: thumbCanvasWidth,
             height: THUMB_CANVAS_HEIGHT,
             position: 'absolute',
             top: (isMinimal ? MINIMAL_THUMB_INSET : THUMB_INSET) - (isMinimal ? MINIMAL_THUMB_TOTAL_INSET : THUMB_TOTAL_INSET),
@@ -231,16 +282,7 @@ const SoftSwitch = ({
           animatedThumbStyle,
         ]}
       >
-        <Canvas
-          ref={thumbRef}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-          }}
-        >
+        <Canvas style={StyleSheet.absoluteFill}>
           {isMinimal ? null : (
             <SmallOuterShadows
               lip={thumbLip}
@@ -260,13 +302,24 @@ const SoftSwitch = ({
             lightFromDirection={lightFromDirection}
             pressed={false}
           />
-          <GripLines
-            cx={THUMB_CANVAS_WIDTH / 2}
-            cy={THUMB_CANVAS_HEIGHT / 2}
-            orientation="horizontal"
-            color={colorAccent}
-            spacing={4}
-          />
+          {isRectangular ? (
+            <GripDots
+              cx={THUMB_CANVAS_HEIGHT / 2}
+              cy={THUMB_CANVAS_HEIGHT / 2}
+              colorRoot={colorRoot}
+              colorLight={colorLight}
+              colorDark={colorDark}
+              lightFromDirection={lightFromDirection}
+            />
+          ) : (
+            <GripLines
+              cx={thumbCanvasWidth / 2}
+              cy={THUMB_CANVAS_HEIGHT / 2}
+              orientation="horizontal"
+              color={colorAccent}
+              spacing={4}
+            />
+          )}
         </Canvas>
       </Animated.View>
     </Pressable>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import DemoHeader from './components/DemoHeader/DemoHeader'
+import ScrollFade from './components/ScrollFade/ScrollFade'
 import SoftBackground from '../components/SoftBackground/SoftBackground'
 import SoftRadioGroup from '../components/SoftRadioGroup/SoftRadioGroup'
 import SoftRadioButton from '../components/SoftRadioButton/SoftRadioButton'
@@ -40,32 +41,34 @@ export default function DemoRadio() {
     <SoftBackground>
       <SafeAreaView style={{ flex: 1 }}>
         <DemoHeader title="RadioButton + RadioGroup" />
-        <ScrollView contentContainerStyle={styles.content}>
-            <View style={styles.radioContainer}>
-              <SoftRadioGroup 
-                value={selectedTheme} 
-                onValueChange={handleThemeChange}
-                gap={16}
-              >
-                <View style={styles.radioItem}>
-                  <SoftText style={styles.radioLabel}>Sierra 117</SoftText>
-                  <SoftRadioButton value="Sierra117" accessibilityLabel="Sierra 117 theme" />
-                </View>
-                <View style={styles.radioItem}>
-                  <SoftText style={styles.radioLabel}>Flume</SoftText>
-                  <SoftRadioButton value="Flume" accessibilityLabel="Flume theme" />
-                </View>
-                <View style={styles.radioItem}>
-                  <SoftText style={styles.radioLabel}>Deus Ex</SoftText>
-                  <SoftRadioButton value="DeusEx" accessibilityLabel="Deus Ex theme" />
-                </View>
-                <View style={styles.radioItem}>
-                  <SoftText style={styles.radioLabel}>Amped</SoftText>
-                  <SoftRadioButton value="Amped" accessibilityLabel="Amped theme" />
-                </View>
-              </SoftRadioGroup>
-          </View>
-        </ScrollView>
+        <ScrollFade>
+          <ScrollView contentContainerStyle={styles.content}>
+              <View style={styles.radioContainer}>
+                <SoftRadioGroup
+                  value={selectedTheme}
+                  onValueChange={handleThemeChange}
+                  gap={16}
+                >
+                  <View style={styles.radioItem}>
+                    <SoftText style={styles.radioLabel}>Sierra 117</SoftText>
+                    <SoftRadioButton value="Sierra117" accessibilityLabel="Sierra 117 theme" />
+                  </View>
+                  <View style={styles.radioItem}>
+                    <SoftText style={styles.radioLabel}>Flume</SoftText>
+                    <SoftRadioButton value="Flume" accessibilityLabel="Flume theme" />
+                  </View>
+                  <View style={styles.radioItem}>
+                    <SoftText style={styles.radioLabel}>Deus Ex</SoftText>
+                    <SoftRadioButton value="DeusEx" accessibilityLabel="Deus Ex theme" />
+                  </View>
+                  <View style={styles.radioItem}>
+                    <SoftText style={styles.radioLabel}>Amped</SoftText>
+                    <SoftRadioButton value="Amped" accessibilityLabel="Amped theme" />
+                  </View>
+                </SoftRadioGroup>
+            </View>
+          </ScrollView>
+        </ScrollFade>
       </SafeAreaView>
     </SoftBackground>
   )
@@ -75,6 +78,7 @@ const styles = StyleSheet.create({
   content: {
     padding: 20,
     gap: 24,
+    paddingTop: 32,
   },
   label: {
     fontSize: 16,

@@ -2,12 +2,14 @@ import { Canvas } from '@shopify/react-native-skia'
 import { useState } from 'react'
 import {
   LayoutChangeEvent,
+  StyleSheet,
   TextInput,
   TextInputProps,
   View,
 } from 'react-native'
 import {
   CORNER_RADIUS,
+  DISABLED_OPACITY,
   GAP_WIDTH,
   LIP_WIDTH,
   SHADOW_OFFSET,
@@ -62,14 +64,18 @@ const SoftInput = ({
 
   const { gap, surface } = useSoftLayers(size, borderRadius)
 
+  const disabled = textInputProps.editable === false
+
   return (
     <View
       onLayout={onLayout}
-      style={{ width: fullWidth ? '100%' : width, height }}
+      style={{
+        width: fullWidth ? '100%' : width,
+        height,
+        opacity: disabled ? DISABLED_OPACITY : 1,
+      }}
     >
-      <Canvas
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-      >
+      <Canvas style={StyleSheet.absoluteFill}>
         <Gap gap={gap} colorGap={focused ? colorAccent : colorGap} />
         <Surface
           surface={surface}

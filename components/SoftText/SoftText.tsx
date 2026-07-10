@@ -1,20 +1,20 @@
 import { Platform, Text, TextProps, TextStyle } from 'react-native'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
-export const enum SoftTextVariant {
+export enum SoftTextVariant {
   NORMAL = 'normal',
   BOLD = 'bold',
   ITALIC = 'italic',
   HEADING = 'heading',
   SUBTEXT = 'subtext',
-  CAPTION = 'caption',  
+  CAPTION = 'caption',
 }
 
 export interface SoftTextProps extends TextProps {
-  variant?: 'normal' | 'bold' | 'italic' | 'heading' | 'subtext' | 'caption'
+  variant?: `${SoftTextVariant}`
 }
 
-const fontSizeMap = {
+const fontSizeMap: Record<SoftTextVariant, number> = {
   [SoftTextVariant.NORMAL]: 16,
   [SoftTextVariant.BOLD]: 16,
   [SoftTextVariant.ITALIC]: 16,
@@ -23,6 +23,7 @@ const fontSizeMap = {
   [SoftTextVariant.CAPTION]: 12,
 }
 
+// Soft UI intentionally leans on thinner weights; callers can override via style.
 const fontWeightMap: Record<SoftTextVariant, TextStyle['fontWeight']> = {
   [SoftTextVariant.NORMAL]: '300',
   [SoftTextVariant.BOLD]: '500',
@@ -48,25 +49,26 @@ const SoftText = ({
   ...textProps
 }: SoftTextProps) => {
   const { colorFont: color } = useSoftTheme()
-  
-  const fontSize = fontSizeMap[variant]
-  const fontWeight = fontWeightMap[variant]
-  const fontStyle = fontStyleMap[variant]
 
-  // Don't specify fontFamily when using italic to allow proper font styling
-  const fontFamily = fontStyle === 'italic' ? undefined : Platform.select({
-    ios: 'System',
-    android: 'sans-serif',
-    default: 'sans-serif',
-  })
+  const fontSize = fontSizeMap[variant as SoftTextVariant]
+  const fontWeight = fontWeightMap[variant as SoftTextVariant]
+  const fontStyle = fontStyleMap[variant as SoftTextVariant]
+
+  // Don't specify fontFamily for italic so the system italic face is used.
+  const fontFamily =
+    fontStyle === 'italic'
+      ? undefined
+      : Platform.select({ ios: 'System', android: 'sans-serif', default: 'sans-serif' })
 
   return (
     <Text
       style={[
         { fontFamily, fontSize, fontWeight, fontStyle, color: color.toString() },
         style,
-      ]} 
-      maxFontSizeMultiplier={1.1}
+      ]}
+      // Default: don't upscale with Dynamic Type (soft-ui layouts are fixed). This
+      // sits before the spread so callers can opt back in via maxFontSizeMultiplier.
+      maxFontSizeMultiplier={1}
       {...textProps}
     >
       {children}

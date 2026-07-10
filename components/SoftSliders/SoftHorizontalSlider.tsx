@@ -1,17 +1,8 @@
-import SoftSlider from './SoftSlider'
+import { memo } from 'react'
+import SoftSlider, { SoftSliderPublicProps } from './SoftSlider'
 
-export interface SoftHorizontalSliderProps {
-  value?: number
-  onValueChange?: (value: number) => void
-  min?: number
-  max?: number
-  thumbVariant?: 'default' | 'long'
-  disabled?: boolean
-  accessibilityLabel: string
-}
-
-const SoftHorizontalSlider = (props: SoftHorizontalSliderProps) => {
+const SoftHorizontalSlider = (props: SoftSliderPublicProps) => {
   return <SoftSlider {...props} orientation="horizontal" />
 }
 
-export default SoftHorizontalSlider
+export default memo(SoftHorizontalSlider)
