@@ -7,35 +7,16 @@ import SoftBackground from '../components/SoftBackground/SoftBackground'
 import SoftRadioGroup from '../components/SoftRadioGroup/SoftRadioGroup'
 import SoftRadioButton from '../components/SoftRadioButton/SoftRadioButton'
 import SoftText from '../components/SoftText/SoftText'
-import { SoftThemeAmpedAccessible, SoftThemeDeusEx, SoftThemeFlumeAccessible, SoftThemeSierra117 } from '../theming/themes'
-import { useSoftTheme } from '../theming/hooks/useSoftTheme'
+
+const OPTIONS = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'express', label: 'Express' },
+  { value: 'overnight', label: 'Overnight' },
+  { value: 'sameDay', label: 'Same-day' },
+]
 
 export default function DemoRadio() {
-  const { updateTheme, name } = useSoftTheme()
-  const [selectedTheme, setSelectedTheme] = useState<string>(name)
-
-  const handleThemeChange = (value: string | number) => {
-    const theme = value as string
-    setSelectedTheme(theme)
-    
-    switch (theme) {
-      case 'Sierra117':
-        updateTheme(SoftThemeSierra117)
-        break
-      case 'Flume':
-        updateTheme(SoftThemeFlumeAccessible)
-        break
-      case 'DeusEx':
-        updateTheme(SoftThemeDeusEx)
-        break
-      case 'Amped':
-        updateTheme(SoftThemeAmpedAccessible)
-        break
-      default:
-        updateTheme(SoftThemeFlumeAccessible)
-        break
-    }
-  }
+  const [shipping, setShipping] = useState('standard')
 
   return (
     <SoftBackground>
@@ -43,29 +24,22 @@ export default function DemoRadio() {
         <DemoHeader title="RadioButton + RadioGroup" />
         <ScrollFade>
           <ScrollView contentContainerStyle={styles.content}>
-              <View style={styles.radioContainer}>
-                <SoftRadioGroup
-                  value={selectedTheme}
-                  onValueChange={handleThemeChange}
-                  gap={16}
-                >
-                  <View style={styles.radioItem}>
-                    <SoftText style={styles.radioLabel}>Sierra 117</SoftText>
-                    <SoftRadioButton value="Sierra117" accessibilityLabel="Sierra 117 theme" />
+            <SoftText variant="bold" style={styles.heading}>
+              Shipping speed
+            </SoftText>
+            <View style={styles.radioContainer}>
+              <SoftRadioGroup
+                value={shipping}
+                onValueChange={(v) => setShipping(String(v))}
+                gap={16}
+              >
+                {OPTIONS.map((o) => (
+                  <View key={o.value} style={styles.radioItem}>
+                    <SoftText style={styles.radioLabel}>{o.label}</SoftText>
+                    <SoftRadioButton value={o.value} accessibilityLabel={o.label} />
                   </View>
-                  <View style={styles.radioItem}>
-                    <SoftText style={styles.radioLabel}>Flume</SoftText>
-                    <SoftRadioButton value="Flume" accessibilityLabel="Flume theme" />
-                  </View>
-                  <View style={styles.radioItem}>
-                    <SoftText style={styles.radioLabel}>Deus Ex</SoftText>
-                    <SoftRadioButton value="DeusEx" accessibilityLabel="Deus Ex theme" />
-                  </View>
-                  <View style={styles.radioItem}>
-                    <SoftText style={styles.radioLabel}>Amped</SoftText>
-                    <SoftRadioButton value="Amped" accessibilityLabel="Amped theme" />
-                  </View>
-                </SoftRadioGroup>
+                ))}
+              </SoftRadioGroup>
             </View>
           </ScrollView>
         </ScrollFade>
@@ -80,9 +54,8 @@ const styles = StyleSheet.create({
     gap: 24,
     paddingTop: 32,
   },
-  label: {
-    fontSize: 16,
-    marginBottom: 8,
+  heading: {
+    alignSelf: 'flex-end',
   },
   radioContainer: {
     alignItems: 'flex-end',

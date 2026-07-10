@@ -25,7 +25,7 @@ theming/
   constants.ts                 all magic numbers (widths, shadow tiers, light multipliers)
   themes.ts                    6 predefined ISoftTheme palettes
   contexts/SoftThemeProvider   theme context + updateTheme
-  hooks/useSoftTheme           consume theme (dev fallback to Sierra117)
+  hooks/useSoftTheme           consume theme (dev fallback to DeusEx)
   hooks/useSoftLayers          lip/gap/surface geometry (variant: 'default' | 'small')
   util/colors.ts               getColorsFromRootAndAccent, getMinimallyCompliant, withOpacity
 components/
@@ -64,11 +64,11 @@ app/                           expo-router demo app (menu, per-component demos, 
 
 `SoftThemeProvider({ defaultTheme, children })` holds the theme in state. `updateTheme(input)` derives a palette from `input.colorRoot/colorAccent`, then overlays any explicit fields from `input` (input wins), and recomputes `isDark`. Runtime theme switching is a first-class feature (see radio-demo).
 
-`useSoftTheme()` returns `{ ...theme, updateTheme }`. In `__DEV__` it falls back to `SoftThemeSierra117` + no-op if used outside a provider (survives hot reload); in production it throws.
+`useSoftTheme()` returns `{ ...theme, updateTheme }`. In `__DEV__` it falls back to `SoftThemeDeusEx` + no-op if used outside a provider (survives hot reload); in production it throws.
 
 **`<SoftThemeScope override={Partial<ISoftThemeInput>}>`** — one-off colouring of a subtree without touching the global theme. It reads the parent theme from context, merges the partial override (re-deriving shadows/gap/font/slights via `getColorsFromRootAndAccent` when `colorRoot`/`colorAccent` change, re-running the accent 3:1 nudge and on-accent-font derivation, and re-resolving light only if the override touches it), and re-provides the merged theme. Because it works through context it **cascades to nested and composed components for free** (e.g. a `SoftChip` inside a red scope gets the red fill automatically) and the accessibility guardrails/resolution apply to the override too. `updateTheme` still targets the root theme. The shared resolution helpers `ensureAccentContrast`/`deriveOnAccentColor` (in `colors.ts`) are used by both the provider and the scope so they stay in sync.
 
-**Predefined themes** (`theming/themes.ts`), all `TOP_LEFT` + `lightAngle: -20`: `SoftThemeFlumeAccessible` (light), `SoftThemeSierra117` (dark green, also the dev fallback), `SoftThemeDeusEx` (dark/gold — the example app's default), `SoftThemeAmpedAccessible` (dark blue-gray). All are WCAG-compliant; the earlier low-contrast `SoftThemeFlume`/`SoftThemeAmped` demos were removed (July 2026). They're also exported as an ordered `softThemes[]` array, which the example's `DemoHeader` steps through via a top-right palette button (`updateTheme` to the next entry). These are hand-tuned constants, so they won't exactly match `getColorsFromRootAndAccent` output.
+**Predefined themes** (`theming/themes.ts`), all `TOP_LEFT` + `lightAngle: -20`. Each is now built by a `makeTheme(name, root, accent)` helper that spreads `getColorsFromRootAndAccent(root, accent)` — so a theme is defined by just its two meaningful colors and the whole neumorphic shadow/gap/font palette is derived (roots kept in a comfortable lightness range, accents ≥3:1 vs root). The set (6, alternating dark/light in cycle order): `SoftThemeDeusEx` (dark charcoal/gold — the example app's default + dev fallback), `SoftThemeFlume` (light airy blue), `SoftThemeAmped` (dark indigo/electric-cyan), `SoftThemeLinen` (light warm cream/amber), `SoftThemeNocturne` (dark navy/violet), `SoftThemeSage` (light sage/emerald). Exported as an ordered `softThemes[]` which `DemoHeader`/`amped-layout` cycle via the top-right palette button. (July 2026 overhaul: removed `Sierra117`; renamed `*Accessible`→clean names; retuned + added Linen/Nocturne/Sage.)
 
 ### 3.2 Color derivation — `theming/util/colors.ts`
 

@@ -1,73 +1,45 @@
 import { ISoftTheme, LightDirection } from './contexts/SoftThemeProvider'
+import { getColorsFromRootAndAccent } from './util/colors'
 
-export const SoftThemeFlumeAccessible: ISoftTheme = {
-  name: 'FlumeAccessible',
-  colorRoot: '#e8f0fc',
-  // Deepened from #759bff → #3069ff so the accent clears 3:1 vs the pale root AND
-  // white text/icons clear AA 4.5:1 on the fill (accent/root 3.99, white 4.57:1).
-  colorAccent: '#3069ff',
-  // White text/icons on accent fills (chip fill etc.) — AA on the deepened accent.
-  colorAccentFont: '#ffffff',
-  colorFont: '#000000',
-  colorLight: '#ffffff',
-  colorDark: '#d4e2f6',
-  colorSlightLight: '#f3f7fd',
-  colorSlightDark: '#dde9fb',
-  colorGap: '#758ed1',
+/**
+ * Build a complete theme from just a root + accent color. The neumorphic
+ * shadow/gap/font palette is derived (see `getColorsFromRootAndAccent`), so a
+ * theme is defined by the two colors that actually matter. Roots stay within a
+ * comfortable lightness range (not near-black/white) so shadows read; accents
+ * clear 3:1 against the root so fills stay perceivable.
+ */
+const makeTheme = (
+  name: string,
+  colorRoot: string,
+  colorAccent: string,
+  opts: { lightAngle?: number; colorAccentFont?: string } = {}
+): ISoftTheme => ({
+  name,
+  ...getColorsFromRootAndAccent(colorRoot, colorAccent),
   lightFromDirection: LightDirection.TOP_LEFT,
-  lightAngle: -20,
-  isDark: false,
-}
+  lightAngle: opts.lightAngle ?? -20,
+  ...(opts.colorAccentFont ? { colorAccentFont: opts.colorAccentFont } : {}),
+})
 
-export const SoftThemeSierra117: ISoftTheme = {
-  name: 'Sierra117',
-  colorRoot: '#3E5B46',
-  colorAccent: '#96d2ee',
-  colorFont: '#ffffff',
-  colorLight: '#596b5e',
-  colorDark: '#424f46',
-  colorSlightLight: '#4a6e54',
-  colorSlightDark: '#405e48',
-  colorGap: '#b4c7d0',
-  lightFromDirection: LightDirection.TOP_LEFT,
-  lightAngle: -20,
-  isDark: true,
-}
+// Dark — warm charcoal + gold.
+export const SoftThemeDeusEx = makeTheme('DeusEx', '#2b2826', '#d9ad57')
+// Light — airy cool blue.
+export const SoftThemeFlume = makeTheme('Flume', '#e7ecf3', '#4361ee')
+// Dark — indigo slate + electric cyan.
+export const SoftThemeAmped = makeTheme('Amped', '#26283b', '#22d3ee')
+// Light — warm cream + burnt amber.
+export const SoftThemeLinen = makeTheme('Linen', '#ece4d6', '#b45309')
+// Dark — deep navy + soft violet.
+export const SoftThemeNocturne = makeTheme('Nocturne', '#1e2233', '#a78bfa')
+// Light — pale sage + emerald.
+export const SoftThemeSage = makeTheme('Sage', '#e4eae1', '#1a7a4f')
 
-export const SoftThemeDeusEx: ISoftTheme = {
-  name: 'DeusEx',
-  colorRoot: '#282524',
-  colorAccent: '#dbaf57',
-  colorFont: '#ffffff',
-  colorLight: '#333333',
-  colorDark: '#191919',
-  colorSlightLight: '#2f2b2a',
-  colorSlightDark: '#211f1e',
-  colorGap: '#8b8374',
-  lightFromDirection: LightDirection.TOP_LEFT,
-  lightAngle: -20,
-  isDark: true,
-}
-
-export const SoftThemeAmpedAccessible: ISoftTheme = {
-  name: 'AmpedAccessible',
-  colorRoot: '#5c6a8d',
-  colorAccent: '#5dddfc',
-  colorFont: '#ffffff',
-  colorLight: '#737b8f',
-  colorDark: '#5c6373',
-  colorSlightLight: '#617095',
-  colorSlightDark: '#576485',
-  colorGap: '#c9e5eb',
-  lightFromDirection: LightDirection.TOP_LEFT,
-  lightAngle: -20,
-  isDark: true
-}
-
-/** Bundled themes in cycle order — all WCAG-compliant. */
+/** Bundled themes in cycle order (alternating dark/light) — all WCAG-compliant. */
 export const softThemes: ISoftTheme[] = [
   SoftThemeDeusEx,
-  SoftThemeFlumeAccessible,
-  SoftThemeSierra117,
-  SoftThemeAmpedAccessible,
+  SoftThemeFlume,
+  SoftThemeAmped,
+  SoftThemeLinen,
+  SoftThemeNocturne,
+  SoftThemeSage,
 ]

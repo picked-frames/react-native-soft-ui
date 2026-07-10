@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { ISoftThemeContext, SoftThemeContext } from '../contexts/SoftThemeProvider'
-import { SoftThemeSierra117 } from '../themes'
+import { SoftThemeDeusEx } from '../themes'
 
 export const useSoftTheme = (): ISoftThemeContext => {
   const context = useContext(SoftThemeContext)
@@ -11,8 +11,8 @@ export const useSoftTheme = (): ISoftThemeContext => {
         'useSoftTheme: Context not available, using default theme (hot reload?)'
       )
       return {
-        ...SoftThemeSierra117,
-        colorAccentFont: SoftThemeSierra117.colorAccentFont ?? '#000000',
+        ...SoftThemeDeusEx,
+        colorAccentFont: SoftThemeDeusEx.colorAccentFont ?? '#000000',
         updateTheme: () => {},
       }
     }
