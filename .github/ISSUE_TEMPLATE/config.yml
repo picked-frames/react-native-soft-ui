@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & discussion
+    url: https://github.com/picked-frames/react-native-soft-ui/discussions
+    about: Ask questions, share ideas, or show what you built. Please write posts yourself — AI may help with code, but descriptions should be human-written.

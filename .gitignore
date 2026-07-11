@@ -37,4 +37,7 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# library build output (generated on publish via `prepare`)
+packages/*/lib/
+
 app-example

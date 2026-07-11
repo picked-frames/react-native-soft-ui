@@ -1,0 +1,67 @@
+{
+  "name": "react-native-soft-ui",
+  "version": "0.0.0",
+  "description": "Neumorphic (soft UI) component library for React Native & Expo, rendered with Skia and animated with Reanimated.",
+  "main": "lib/index",
+  "module": "lib/index",
+  "types": "lib/index.d.ts",
+  "react-native": "src/index",
+  "source": "src/index",
+  "files": [
+    "src",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "typescript": "tsc",
+    "clean": "rm -rf lib tsconfig.tsbuildinfo",
+    "prepare": "npm run typescript"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "neumorphism",
+    "neumorphic",
+    "soft-ui",
+    "skia",
+    "reanimated",
+    "ui",
+    "components",
+    "design-system",
+    "theming"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/picked-frames/react-native-soft-ui.git"
+  },
+  "author": "Bryce McMath (https://github.com/picked-frames)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/picked-frames/react-native-soft-ui/issues"
+  },
+  "homepage": "https://github.com/picked-frames/react-native-soft-ui#readme",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "dependencies": {
+    "tinycolor2": "^1.6.0"
+  },
+  "peerDependencies": {
+    "@expo/vector-icons": "*",
+    "@shopify/react-native-skia": "*",
+    "expo-blur": "*",
+    "expo-linear-gradient": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-reanimated": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "@types/tinycolor2": "1.4.6",
+    "typescript": "~6.0.3"
+  }
+}

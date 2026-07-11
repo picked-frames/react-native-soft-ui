@@ -1,27 +1,32 @@
-# React Native Soft UI
+# react-native-soft-ui
 
-A neumorphic UI component library built with [`expo-router`](https://docs.expo.dev/router/introduction/) and [`@shopify/react-native-skia`](https://shopify.github.io/react-native-skia/) for iOS and Android.
+A neumorphic (soft UI) component library for **React Native & Expo**, rendered with [Skia](https://shopify.github.io/react-native-skia/) and animated with [Reanimated](https://docs.swmansion.com/react-native-reanimated/) — with live, runtime-switchable theming.
 
-## 🚀 How to use
+This is the monorepo. It contains:
+
+- **[`packages/react-native-soft-ui`](./packages/react-native-soft-ui)** — the published library. **[See its README](./packages/react-native-soft-ui/README.md)** for installation, usage, and the component list.
+- **[`example`](./example)** — an Expo showcase app (music player, EQ, Git-style dashboard, fitness tracker, form, and a screen per component), all re-theming live.
+
+## Install (in your app)
 
 ```sh
-npm install
-npx expo prebuild
-npx expo run:ios
-# or
-npx expo run:android
+npm install react-native-soft-ui
 ```
 
-## Components
+Then install the peer dependencies and follow the [package README](./packages/react-native-soft-ui/README.md#installation).
 
-- **SoftButton** - Neumorphic button with press animations
-- **SoftSlider** - Horizontal slider with neumorphic styling
-- **SoftCard** - Non-interactive neumorphic container
-- **SoftText** - Themed text component
-- **SoftBackground** - Neumorphic background with light direction
+## Develop
 
-## 📝 Notes
+```sh
+npm install            # install workspaces
+npm run build          # type-build the library (src → lib)
+npm run example ios    # run the example app (or: android)
+```
 
-- [Expo Router: Docs](https://docs.expo.dev/router/introduction/)
-- [React Native Skia: Docs](https://shopify.github.io/react-native-skia/)
+## Contributing
 
+See [CONTRIBUTING.md](./CONTRIBUTING.md). AI assistants may help write code changes, but **pull request and issue descriptions must be written by a human.**
+
+## License
+
+MIT © [Bryce McMath](https://github.com/picked-frames) — see [LICENSE](./LICENSE).
