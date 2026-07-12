@@ -47,7 +47,7 @@ const SoftText = ({
   children,
   ...textProps
 }: SoftTextProps) => {
-  const { colorFont: color } = useSoftTheme()
+  const { colorFont: color, maxFontSizeMultiplier } = useSoftTheme()
 
   const fontSize = fontSizeMap[variant as SoftTextVariant]
   const fontWeight = fontWeightMap[variant as SoftTextVariant]
@@ -75,7 +75,7 @@ const SoftText = ({
         },
         style,
       ]}
-      maxFontSizeMultiplier={1}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       {...textProps}
     >
       {children}

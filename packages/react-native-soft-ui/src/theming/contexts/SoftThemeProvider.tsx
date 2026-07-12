@@ -90,6 +90,7 @@ export interface ISoftThemeContext
   lightFromDirection: LightSource
   /** Resolved on-accent text/icon color (theme override or auto-derived). */
   colorAccentFont: string
+  maxFontSizeMultiplier: number
   updateTheme: (theme: ISoftThemeInput) => void
 }
 
@@ -99,9 +100,11 @@ export const SoftThemeContext = createContext<ISoftThemeContext>(
 
 export const SoftThemeProvider = ({
   defaultTheme,
+  maxFontSizeMultiplier = 0,
   children,
 }: {
   defaultTheme: ISoftTheme
+  maxFontSizeMultiplier?: number
   children: React.ReactNode
 }) => {
   const [theme, setTheme] = useState<ISoftTheme>(defaultTheme)
@@ -139,9 +142,10 @@ export const SoftThemeProvider = ({
       lightFromDirection,
       colorAccent,
       colorAccentFont,
+      maxFontSizeMultiplier,
       updateTheme,
     }
-  }, [theme, updateTheme])
+  }, [theme, maxFontSizeMultiplier, updateTheme])
 
   // Dev-only WCAG guardrails: warn if body text or the gap outline wouldn't meet contrast minimums.
   useEffect(() => {

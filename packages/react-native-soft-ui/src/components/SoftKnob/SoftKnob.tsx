@@ -109,7 +109,7 @@ const SoftKnob = ({
           Number(k),
           node,
         ])
-  
+
   const angleForTick = (i: number) => {
     'worklet'
     return startAngle + (i / (ticks - 1)) * sweep

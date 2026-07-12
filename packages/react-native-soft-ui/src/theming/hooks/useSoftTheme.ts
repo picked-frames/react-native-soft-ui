@@ -16,6 +16,7 @@ export const useSoftTheme = (): ISoftThemeContext => {
       return {
         ...SoftThemeDeusEx,
         colorAccentFont: SoftThemeDeusEx.colorAccentFont ?? '#000000',
+        maxFontSizeMultiplier: 0,
         updateTheme: () => {},
       }
     }
