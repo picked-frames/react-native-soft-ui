@@ -9,7 +9,11 @@ import {
   vec,
 } from '@shopify/react-native-skia'
 import { useCallback, useEffect, useState } from 'react'
-import { AccessibilityActionEvent, LayoutChangeEvent, View } from 'react-native'
+import {
+  type AccessibilityActionEvent,
+  type LayoutChangeEvent,
+  View,
+} from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   runOnJS,
@@ -17,15 +21,22 @@ import Animated, {
   useDerivedValue,
   useSharedValue,
 } from 'react-native-reanimated'
-import { DISABLED_OPACITY, GAP_WIDTH, LIP_WIDTH, MIN_TOUCH_TARGET, SHADOW_OFFSET, SMALL_SHADOW_OFFSET } from '../../theming/constants'
+import {
+  DISABLED_OPACITY,
+  GAP_WIDTH,
+  LIP_WIDTH,
+  MIN_TOUCH_TARGET,
+  SHADOW_OFFSET,
+  SMALL_SHADOW_OFFSET,
+} from '../../theming/constants'
 import { useMeasuredSize } from '../../theming/hooks/useMeasuredSize'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { withOpacity } from '../../theming/util/colors'
-import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
-import Surface from '../art-components/Surface/Surface'
 import Gap from '../art-components/Gap/Gap'
 import GripLines from '../art-components/GripLines/GripLines'
+import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
+import Surface from '../art-components/Surface/Surface'
 
 export interface SoftSliderProps {
   value?: number
@@ -44,7 +55,10 @@ export interface SoftSliderProps {
  * Public props for the orientation-specific slider wrappers. The wrappers fix
  * `orientation`/`split` themselves, so those are omitted from what callers pass.
  */
-export type SoftSliderPublicProps = Omit<SoftSliderProps, 'orientation' | 'split'>
+export type SoftSliderPublicProps = Omit<
+  SoftSliderProps,
+  'orientation' | 'split'
+>
 
 const THUMB_SIZE = 27
 const THUMB_WIDTH_LONG = 40
@@ -77,14 +91,20 @@ const SoftSlider = ({
   const isHorizontal = orientation === 'horizontal'
   const isSplit = split
 
-  // Calculate thumb dimensions based on variant
-  const thumbWidth = thumbVariant === 'long'
-    ? (isHorizontal ? THUMB_LENGTH_LONG : THUMB_WIDTH_LONG)
-    : THUMB_SIZE
-  const thumbHeight = thumbVariant === 'long'
-    ? (!isHorizontal ? THUMB_LENGTH_LONG : THUMB_WIDTH_LONG)
-    : THUMB_SIZE
-  const thumbRadius = thumbVariant === 'long' ? THUMB_WIDTH_LONG / 2 : THUMB_SIZE / 2
+  const thumbWidth =
+    thumbVariant === 'long'
+      ? isHorizontal
+        ? THUMB_LENGTH_LONG
+        : THUMB_WIDTH_LONG
+      : THUMB_SIZE
+  const thumbHeight =
+    thumbVariant === 'long'
+      ? !isHorizontal
+        ? THUMB_LENGTH_LONG
+        : THUMB_WIDTH_LONG
+      : THUMB_SIZE
+  const thumbRadius =
+    thumbVariant === 'long' ? THUMB_WIDTH_LONG / 2 : THUMB_SIZE / 2
 
   // Pad the track's cross-axis to the minimum touch target via gesture hitSlop
   // (the track is only TRACK_THICKNESS across) instead of growing the visuals.
@@ -107,6 +127,7 @@ const SoftSlider = ({
     : trackLayout.height - thumbHeight
 
   const layoutLengthSV = useSharedValue(0)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `layoutLengthSV` is a stable Reanimated shared value mirrored from layoutLength, not a reactive input.
   useEffect(() => {
     layoutLengthSV.value = layoutLength
   }, [layoutLength])
@@ -115,11 +136,13 @@ const SoftSlider = ({
   const isDragging = useSharedValue(false)
 
   // Sync thumb position when layout is ready or value/range changes (but not during a drag)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `isDragging`/`translateValue` are stable shared values (a run-time guard and the write target), not reactive inputs.
   useEffect(() => {
     if (layoutLength <= 0 || isDragging.value) return
     const range = max - min
     // Guard min === max so an empty range yields 0 (not NaN) thumb position.
-    const normalized = range === 0 ? 0 : Math.max(0, Math.min(1, (value - min) / range))
+    const normalized =
+      range === 0 ? 0 : Math.max(0, Math.min(1, (value - min) / range))
     const position = isHorizontal
       ? normalized * layoutLength
       : (1 - normalized) * layoutLength
@@ -127,11 +150,16 @@ const SoftSlider = ({
   }, [layoutLength, value, min, max, isHorizontal])
 
   const { size: thumbMeasuredSize, onLayout: onThumbLayout } = useMeasuredSize()
-  const { lip: thumbLip, surface: thumbSurface } = useSoftLayers(thumbMeasuredSize, THUMB_SIZE / 2, 'small')
-  const { surface: longThumbSurface, gap: longThumbGap, lip: longThumbLip } = useSoftLayers(
-    { width: thumbWidth, height: thumbHeight },
-    thumbRadius
+  const { lip: thumbLip, surface: thumbSurface } = useSoftLayers(
+    thumbMeasuredSize,
+    THUMB_SIZE / 2,
+    'small'
   )
+  const {
+    surface: longThumbSurface,
+    gap: longThumbGap,
+    lip: longThumbLip,
+  } = useSoftLayers({ width: thumbWidth, height: thumbHeight }, thumbRadius)
 
   // Snap an emitted value to the nearest step (min-relative), clamped to range.
   // With `step` undefined this only clamps, preserving continuous behavior.
@@ -142,9 +170,8 @@ const SoftSlider = ({
     return Math.max(min, Math.min(max, snapped))
   }
 
-  // Shared track→value math: place the thumb centre at `coord` (px along the
-  // track's main axis), then emit the resulting value. Used by tap-to-set and
-  // mirrors the normalized→value math the pan uses.
+  // Place the thumb centre at `coord` (px along the track's main axis), then
+  // emit the resulting value. Used by tap-to-set.
   const setFromCoord = (coord: number) => {
     'worklet'
     const len = layoutLengthSV.value
@@ -170,7 +197,10 @@ const SoftSlider = ({
       'worklet'
       const len = layoutLengthSV.value
       const change = isHorizontal ? event.changeX : event.changeY
-      translateValue.value = Math.max(0, Math.min(len, translateValue.value + change))
+      translateValue.value = Math.max(
+        0,
+        Math.min(len, translateValue.value + change)
+      )
 
       if (onValueChange && len > 0) {
         const normalized = translateValue.value / len
@@ -183,7 +213,6 @@ const SoftSlider = ({
       isDragging.value = false
     })
 
-  // Tap anywhere on the track to jump the thumb to that position.
   const tap = Gesture.Tap()
     .enabled(!disabled)
     .hitSlop(trackHitSlop)
@@ -201,12 +230,12 @@ const SoftSlider = ({
       : [{ translateY: translateValue.value }],
   }))
 
-  const thumbCenter = useDerivedValue(() => 
-    translateValue.value + (isHorizontal ? thumbWidth : thumbHeight) / 2
+  const thumbCenter = useDerivedValue(
+    () => translateValue.value + (isHorizontal ? thumbWidth : thumbHeight) / 2
   )
 
   const fillRect = useDerivedValue(() => {
-    let x, y, w, h
+    let x: number, y: number, w: number, h: number
 
     if (isHorizontal) {
       if (isSplit) {
@@ -214,11 +243,9 @@ const SoftSlider = ({
         h = Math.max(0, trackLayout.height - TRACK_SURFACE_INSET * 2)
         y = TRACK_SURFACE_INSET
         if (thumbCenter.value < midX) {
-          // Thumb left of center — fill from thumb to center
           x = thumbCenter.value
           w = midX - thumbCenter.value
         } else {
-          // Thumb right of center — fill from center to thumb
           x = midX
           w = thumbCenter.value - midX
         }
@@ -234,17 +261,18 @@ const SoftSlider = ({
         w = Math.max(0, trackLayout.width - TRACK_SURFACE_INSET * 2)
         x = TRACK_SURFACE_INSET
         if (thumbCenter.value < midY) {
-          // Thumb above center — fill from thumb to center
           y = thumbCenter.value
           h = midY - thumbCenter.value
         } else {
-          // Thumb below center — fill from center to thumb
           y = midY
           h = thumbCenter.value - midY
         }
       } else {
         w = Math.max(0, trackLayout.width - TRACK_SURFACE_INSET * 2)
-        h = Math.max(0, trackLayout.height - thumbCenter.value - TRACK_SURFACE_INSET)
+        h = Math.max(
+          0,
+          trackLayout.height - thumbCenter.value - TRACK_SURFACE_INSET
+        )
         x = TRACK_SURFACE_INSET
         y = thumbCenter.value
       }
@@ -260,6 +288,7 @@ const SoftSlider = ({
   // Step used for VoiceOver/TalkBack increment & decrement (controlled usage).
   // Prefer an explicit `step`; otherwise fall back to a tenth of the range.
   const accessibilityStep = step ?? ((max - min) / 10 || 0.1)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: deps track the range inputs (min/max/step) that feed snapToStep/accessibilityStep; the worklet itself is recreated per-render and stable across those.
   const onAccessibilityAction = useCallback(
     (event: AccessibilityActionEvent) => {
       if (disabled) return
@@ -292,16 +321,25 @@ const SoftSlider = ({
       <GestureDetector gesture={trackGesture}>
         <View
           onLayout={onTrackLayout}
-          style={!isHorizontal ? {
-            width: TRACK_THICKNESS,
-            flex: 1,
-          } : {
-            height: TRACK_THICKNESS,
-            width: '100%',
-            position: 'absolute',
-          }}
+          style={
+            !isHorizontal
+              ? {
+                  width: TRACK_THICKNESS,
+                  flex: 1,
+                }
+              : {
+                  height: TRACK_THICKNESS,
+                  width: '100%',
+                  position: 'absolute',
+                }
+          }
         >
-          <Canvas style={{ width: trackLayout.width || 1, height: trackLayout.height || 1 }}>
+          <Canvas
+            style={{
+              width: trackLayout.width || 1,
+              height: trackLayout.height || 1,
+            }}
+          >
             <Surface
               surface={trackSurface}
               colorRoot={colorRoot}
@@ -344,9 +382,15 @@ const SoftSlider = ({
         <Canvas
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         >
-            {thumbVariant === 'long' ? (
-              <>
-              <SmallOuterShadows lip={longThumbLip} colorDark={colorDark} colorLight={colorLight} colorRoot={colorRoot} lightFromDirection={lightFromDirection}/>
+          {thumbVariant === 'long' ? (
+            <>
+              <SmallOuterShadows
+                lip={longThumbLip}
+                colorDark={colorDark}
+                colorLight={colorLight}
+                colorRoot={colorRoot}
+                lightFromDirection={lightFromDirection}
+              />
               <Gap gap={longThumbGap} colorGap={colorGap} />
               <Surface
                 surface={longThumbSurface}
@@ -362,38 +406,40 @@ const SoftSlider = ({
                 orientation={!isHorizontal ? 'vertical' : 'horizontal'}
                 color={colorAccent}
               />
-              </>
-            ) : (
-              <>
-                <SmallOuterShadows
-                  lip={thumbLip}
-                  colorRoot={colorRoot}
-                  colorDark={colorDark}
-                  colorLight={colorLight}
-                  lightFromDirection={lightFromDirection}
-                />
-                <Surface
-                  surface={thumbSurface}
-                  colorRoot={colorRoot}
-                  colorLight={colorLight}
-                  colorDark={colorDark}
-                  lightFromDirection={lightFromDirection}
-                  pressed={true}
-                />
-                <Circle
-                  cx={THUMB_SIZE / 2}
-                  cy={THUMB_SIZE / 2}
-                  r={Math.round((THUMB_SIZE / 2 - SMALL_SHADOW_OFFSET - LIP_WIDTH) * 0.5)}
-                  color={colorAccent}
-                />
-                <Circle
-                  cx={THUMB_SIZE / 2}
-                  cy={THUMB_SIZE / 2}
-                  r={Math.round((THUMB_SIZE / 2 - SMALL_SHADOW_OFFSET) * 0.5)}
-                  color={colorAccent}
-                />
-              </>
-            )}
+            </>
+          ) : (
+            <>
+              <SmallOuterShadows
+                lip={thumbLip}
+                colorRoot={colorRoot}
+                colorDark={colorDark}
+                colorLight={colorLight}
+                lightFromDirection={lightFromDirection}
+              />
+              <Surface
+                surface={thumbSurface}
+                colorRoot={colorRoot}
+                colorLight={colorLight}
+                colorDark={colorDark}
+                lightFromDirection={lightFromDirection}
+                pressed={true}
+              />
+              <Circle
+                cx={THUMB_SIZE / 2}
+                cy={THUMB_SIZE / 2}
+                r={Math.round(
+                  (THUMB_SIZE / 2 - SMALL_SHADOW_OFFSET - LIP_WIDTH) * 0.5
+                )}
+                color={colorAccent}
+              />
+              <Circle
+                cx={THUMB_SIZE / 2}
+                cy={THUMB_SIZE / 2}
+                r={Math.round((THUMB_SIZE / 2 - SMALL_SHADOW_OFFSET) * 0.5)}
+                color={colorAccent}
+              />
+            </>
+          )}
         </Canvas>
       </Animated.View>
     </View>

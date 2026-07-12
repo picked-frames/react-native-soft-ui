@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SoftBackground,
+  SoftSplitHorizontalSlider,
+  SoftText,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftSplitHorizontalSlider } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
 
 export default function DemoSplitHorizontalSlider() {
   const [pitch, setPitch] = useState(0)
@@ -27,7 +29,8 @@ export default function DemoSplitHorizontalSlider() {
               />
             </View>
             <SoftText variant="subtext">
-              {pitch >= 0 ? '+' : ''}{pitch.toFixed(1)}
+              {pitch >= 0 ? '+' : ''}
+              {pitch.toFixed(1)}
             </SoftText>
           </View>
 
@@ -43,7 +46,8 @@ export default function DemoSplitHorizontalSlider() {
               />
             </View>
             <SoftText variant="subtext">
-              {pan >= 0 ? '+' : ''}{pan.toFixed(0)}
+              {pan >= 0 ? '+' : ''}
+              {pan.toFixed(0)}
             </SoftText>
           </View>
         </View>

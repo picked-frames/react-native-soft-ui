@@ -1,5 +1,8 @@
 import { useContext } from 'react'
-import { ISoftThemeContext, SoftThemeContext } from '../contexts/SoftThemeProvider'
+import {
+  type ISoftThemeContext,
+  SoftThemeContext,
+} from '../contexts/SoftThemeProvider'
 import { SoftThemeDeusEx } from '../themes'
 
 export const useSoftTheme = (): ISoftThemeContext => {

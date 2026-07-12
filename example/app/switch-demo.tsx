@@ -1,10 +1,9 @@
+import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { SoftBackground, SoftSwitch } from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftSwitch } from 'react-native-soft-ui'
-import { useState } from 'react'
 
 export default function DemoSwitch() {
   const [value, setValue] = useState(false)
@@ -15,14 +14,58 @@ export default function DemoSwitch() {
         <DemoHeader title="Switch" />
         <ScrollFade>
           <ScrollView contentContainerStyle={styles.content}>
-            <SoftSwitch accessibilityLabel="Sound enabled" value={value} onValueChange={() => setValue(prev => !prev)} />
-            <SoftSwitch accessibilityLabel="Sound enabled (disabled example)" disabled value={value} onValueChange={() => setValue(prev => !prev)} />
-            <SoftSwitch accessibilityLabel="Sound enabled (custom glow)" onGlowColor="#3ddc84" offGlowColor="#ff5a5a" value={value} onValueChange={() => setValue(prev => !prev)} />
-            <SoftSwitch accessibilityLabel="Sound enabled (minimal)" variant={'minimal'} value={value} onValueChange={() => setValue(prev => !prev)} />
-            <SoftSwitch accessibilityLabel="Sound enabled (minimal, disabled)" variant={'minimal'} disabled value={value} onValueChange={() => setValue(prev => !prev)} />
-            <SoftSwitch accessibilityLabel="Sound enabled (rectangular)" variant={'rectangular'} value={value} onValueChange={() => setValue(prev => !prev)} />
-            <SoftSwitch accessibilityLabel="Sound enabled (rectangular, disabled)" variant={'rectangular'} disabled value={value} onValueChange={() => setValue(prev => !prev)} />
-            <SoftSwitch accessibilityLabel="Sound enabled (custom glow)" variant={'rectangular'} onGlowColor="#3ddc84" offGlowColor="#ff5a5a" value={value} onValueChange={() => setValue(prev => !prev)} />
+            <SoftSwitch
+              accessibilityLabel="Sound enabled"
+              value={value}
+              onValueChange={() => setValue((prev) => !prev)}
+            />
+            <SoftSwitch
+              accessibilityLabel="Sound enabled (disabled example)"
+              disabled
+              value={value}
+              onValueChange={() => setValue((prev) => !prev)}
+            />
+            <SoftSwitch
+              accessibilityLabel="Sound enabled (custom glow)"
+              onGlowColor="#3ddc84"
+              offGlowColor="#ff5a5a"
+              value={value}
+              onValueChange={() => setValue((prev) => !prev)}
+            />
+            <SoftSwitch
+              accessibilityLabel="Sound enabled (minimal)"
+              variant={'minimal'}
+              value={value}
+              onValueChange={() => setValue((prev) => !prev)}
+            />
+            <SoftSwitch
+              accessibilityLabel="Sound enabled (minimal, disabled)"
+              variant={'minimal'}
+              disabled
+              value={value}
+              onValueChange={() => setValue((prev) => !prev)}
+            />
+            <SoftSwitch
+              accessibilityLabel="Sound enabled (rectangular)"
+              variant={'rectangular'}
+              value={value}
+              onValueChange={() => setValue((prev) => !prev)}
+            />
+            <SoftSwitch
+              accessibilityLabel="Sound enabled (rectangular, disabled)"
+              variant={'rectangular'}
+              disabled
+              value={value}
+              onValueChange={() => setValue((prev) => !prev)}
+            />
+            <SoftSwitch
+              accessibilityLabel="Sound enabled (custom glow)"
+              variant={'rectangular'}
+              onGlowColor="#3ddc84"
+              offGlowColor="#ff5a5a"
+              value={value}
+              onValueChange={() => setValue((prev) => !prev)}
+            />
           </ScrollView>
         </ScrollFade>
       </SafeAreaView>

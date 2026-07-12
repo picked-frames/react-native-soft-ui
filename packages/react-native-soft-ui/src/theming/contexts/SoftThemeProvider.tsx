@@ -36,9 +36,8 @@ export const LIGHT_DIRECTION_ANGLES: Record<LightDirection, number> = {
 }
 
 /**
- * Normalized light vector for an angle in degrees (0 = from straight top,
- * clockwise positive). Unlike the old corner multipliers (which were ±1 on each
- * axis and so √2 too long on the diagonals), this is always unit length.
+ * Normalized (unit-length) light vector for an angle in degrees (0 = from
+ * straight top, clockwise positive).
  */
 export const getLightVector = (angleDeg: number): LightVector => {
   const r = (angleDeg * Math.PI) / 180
@@ -97,7 +96,9 @@ export interface ISoftThemeContext
   updateTheme: (theme: ISoftThemeInput) => void
 }
 
-export const SoftThemeContext = createContext<ISoftThemeContext>(null as unknown as ISoftThemeContext)
+export const SoftThemeContext = createContext<ISoftThemeContext>(
+  null as unknown as ISoftThemeContext
+)
 
 export const SoftThemeProvider = ({
   defaultTheme,
@@ -140,7 +141,8 @@ export const SoftThemeProvider = ({
     // theme's accent already complies; a safety net for custom/updated themes.
     const colorAccent = ensureAccentContrast(theme.colorAccent, theme.colorRoot)
     // On-accent text/icons: the theme's override, or an auto-derived AA color.
-    const colorAccentFont = theme.colorAccentFont ?? deriveOnAccentColor(colorAccent)
+    const colorAccentFont =
+      theme.colorAccentFont ?? deriveOnAccentColor(colorAccent)
     return {
       ...theme,
       lightFromDirection,
@@ -177,7 +179,10 @@ export const SoftThemeProvider = ({
       )
     }
 
-    const resolvedAccent = ensureAccentContrast(theme.colorAccent, theme.colorRoot)
+    const resolvedAccent = ensureAccentContrast(
+      theme.colorAccent,
+      theme.colorRoot
+    )
     const accentRatio = getContrastRatio(theme.colorAccent, theme.colorRoot)
     if (accentRatio < NON_TEXT) {
       console.warn(
@@ -249,7 +254,9 @@ export const SoftThemeScope = ({
     // otherwise keep the parent's already-resolved on-accent color.
     merged.colorAccentFont =
       override.colorAccentFont ??
-      (accentChanged ? deriveOnAccentColor(merged.colorAccent) : parent.colorAccentFont)
+      (accentChanged
+        ? deriveOnAccentColor(merged.colorAccent)
+        : parent.colorAccentFont)
     // Light: re-resolve only if the override touches it; else keep the parent's.
     if (override.lightAngle != null && Number.isFinite(override.lightAngle)) {
       merged.lightFromDirection = getLightVector(override.lightAngle)

@@ -19,7 +19,6 @@ import {
   DURATION,
   GAP_WIDTH,
   LIP_WIDTH,
-  SHADOW_OFFSET,
   SMALL_SHADOW_OFFSET,
 } from '../../theming/constants'
 import { useMeasuredSize } from '../../theming/hooks/useMeasuredSize'
@@ -40,10 +39,8 @@ const TRACK_INSET = SMALL_SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 const THUMB_INSET = TRACK_INSET + (GAP_WIDTH + LIP_WIDTH + SMALL_SHADOW_OFFSET)
 const MINIMAL_THUMB_INSET = TRACK_INSET + LIP_WIDTH
 const THUMB_HEIGHT = HEIGHT - THUMB_INSET * 2
-const MINIMAL_THUMB_HEIGHT = HEIGHT - MINIMAL_THUMB_INSET * 2
 const THUMB_WIDTH = THUMB_HEIGHT * 1.5
 const THUMB_RADIUS = TRACK_RADIUS
-// 'rectangular' variant: same soft look, just lightly rounded (not pill) corners.
 const RECTANGULAR_TRACK_RADIUS = 8
 const RECTANGULAR_THUMB_RADIUS = 4
 const THUMB_TOTAL_INSET = SMALL_SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
@@ -52,13 +49,13 @@ const THUMB_CANVAS_HEIGHT = THUMB_HEIGHT + THUMB_TOTAL_INSET * 2
 const THUMB_OFF_POSITION = THUMB_INSET - THUMB_TOTAL_INSET
 const GLOW_START_Y = THUMB_INSET - 4
 const GLOW_HEIGHT = THUMB_HEIGHT + 8
-// Width is per-variant (rectangular is square) — resolved in the component.
 
 export interface SoftSwitchProps {
   value: boolean
   variant?: 'soft' | 'minimal' | 'rectangular'
   showLabels?: boolean
   onValueChange?: (value: boolean) => void
+  showGlow?: boolean
   disabled?: boolean
   /** Backlight color when on (defaults to the theme accent). */
   onGlowColor?: string
@@ -73,6 +70,7 @@ const SoftSwitch = ({
   disabled,
   variant = 'soft',
   showLabels = true,
+  showGlow = true,
   onGlowColor,
   offGlowColor,
   accessibilityLabel,
@@ -89,21 +87,17 @@ const SoftSwitch = ({
   const isRectangular = variant === 'rectangular'
   const trackRadius = isRectangular ? RECTANGULAR_TRACK_RADIUS : TRACK_RADIUS
   const thumbRadius = isRectangular ? RECTANGULAR_THUMB_RADIUS : THUMB_RADIUS
-  // Rectangular thumb is square (width = height); soft/minimal keep the wide rectangle.
   const thumbWidth = isRectangular ? THUMB_HEIGHT : THUMB_WIDTH
   const thumbCanvasWidth = thumbWidth + THUMB_TOTAL_INSET * 2
   const thumbOnPosition = WIDTH - thumbWidth - THUMB_INSET - THUMB_TOTAL_INSET
-  // Fixed reach (based on the default thumb width, not the per-variant one) so the
-  // glow trails the same distance for every variant regardless of thumb size.
-  const glowExtent = THUMB_WIDTH * 1.1
+  const glowExtent = THUMB_WIDTH * 0.6
 
   const { size: trackSize, onLayout: onTrackLayout } = useMeasuredSize()
-  const {
-    lip: trackLip,
-    surface: trackSurface,
-  } = useSoftLayers(trackSize, trackRadius)
+  const { lip: trackLip, surface: trackSurface } = useSoftLayers(
+    trackSize,
+    trackRadius
+  )
 
-  // Thumb canvas with small shadows
   const { size: thumbSize_, onLayout: onThumbLayout } = useMeasuredSize()
   const {
     lip: thumbLip,
@@ -111,19 +105,23 @@ const SoftSwitch = ({
     surface: thumbSurface,
   } = useSoftLayers(thumbSize_, thumbRadius, 'small')
 
-  const translateX = useSharedValue(value ? thumbOnPosition : THUMB_OFF_POSITION)
+  const translateX = useSharedValue(
+    value ? thumbOnPosition : THUMB_OFF_POSITION
+  )
 
   useEffect(() => {
-    translateX.value = withTiming(value ? thumbOnPosition : THUMB_OFF_POSITION, {
-      duration: DURATION.base,
-    })
-  }, [value, thumbOnPosition, THUMB_OFF_POSITION, translateX])
+    translateX.value = withTiming(
+      value ? thumbOnPosition : THUMB_OFF_POSITION,
+      {
+        duration: DURATION.base,
+      }
+    )
+  }, [value, thumbOnPosition, translateX])
 
   const animatedThumbStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value }],
   }))
 
-  // Backlight colors: on defaults to the accent; off is unset (no glow) unless given.
   const onGlow = onGlowColor ?? colorAccent.toString()
   const onGlowOpacity = useDerivedValue(() =>
     value
@@ -136,15 +134,18 @@ const SoftSwitch = ({
       : withTiming(0.9, { duration: DURATION.base })
   )
 
-  // The glow trails into the EXPOSED side of the channel (opposite the thumb):
-  // on = thumb right, glow trails left; off = thumb left, glow trails right.
   const onGlowRect = useDerivedValue(() => {
     const thumbCenterX = translateX.value + THUMB_TOTAL_INSET + thumbWidth / 2
     if (glowExtent <= 0 || GLOW_HEIGHT <= 0 || trackSize.width <= 0) {
       return rrect(Skia.XYWHRect(0, 0, 0, 0), 0, 0)
     }
     return rrect(
-      Skia.XYWHRect(thumbCenterX - glowExtent, GLOW_START_Y, glowExtent, GLOW_HEIGHT),
+      Skia.XYWHRect(
+        thumbCenterX - glowExtent,
+        GLOW_START_Y,
+        glowExtent,
+        GLOW_HEIGHT
+      ),
       thumbRadius,
       thumbRadius
     )
@@ -162,10 +163,6 @@ const SoftSwitch = ({
     )
   })
 
-  // The visible label reflects the CURRENT state, shown on the exposed side of
-  // the track (opposite the thumb): ON sits left and shows when on (thumb right),
-  // OFF sits right and shows when off (thumb left). Each fades out while the thumb
-  // covers it, so it never peeks around the narrower thumbs.
   const onLabelStyle = useAnimatedStyle(
     () => ({ opacity: withTiming(value ? 1 : 0, { duration: DURATION.base }) }),
     [value]
@@ -203,7 +200,7 @@ const SoftSwitch = ({
         }}
       >
         <Canvas style={StyleSheet.absoluteFill}>
-          {/* Raised lip around the recessed channel (both variants) */}
+          {/* Raised lip around the recessed channel */}
           <OuterShadows
             lip={trackLip}
             colorRoot={colorRoot}
@@ -213,26 +210,38 @@ const SoftSwitch = ({
           />
           <Surface
             surface={trackSurface}
-            colorRoot={isMinimal ? value ? colorAccent : colorDark : colorRoot}
-            colorLight={isMinimal ? value ? colorAccent : colorDark : colorLight}
-            colorDark={isMinimal ? value ? colorAccent : colorDark : colorDark}
+            colorRoot={
+              isMinimal ? (value ? colorAccent : colorDark) : colorRoot
+            }
+            colorLight={
+              isMinimal ? (value ? colorAccent : colorDark) : colorLight
+            }
+            colorDark={
+              isMinimal ? (value ? colorAccent : colorDark) : colorDark
+            }
             lightFromDirection={lightFromDirection}
             pressed={true}
           />
-          {/* Backlight glow beneath the thumb — clipped to the inset channel so
-              the light stops at the track walls (no bleed over the lip/outside). */}
+          {/* Off and on glows */}
           <Group clip={trackSurface}>
-            <Box box={onGlowRect} color={onGlow} opacity={onGlowOpacity}>
-              <BlurMask blur={10} style="normal" />
-            </Box>
-            {offGlowColor ? (
-              <Box box={offGlowRect} color={offGlowColor} opacity={offGlowOpacity}>
+            {showGlow ? (
+              <Box box={onGlowRect} color={onGlow} opacity={onGlowOpacity}>
+                <BlurMask blur={10} style="normal" />
+              </Box>
+            ) : null}
+            {showGlow && offGlowColor ? (
+              <Box
+                box={offGlowRect}
+                color={offGlowColor}
+                opacity={offGlowOpacity}
+              >
                 <BlurMask blur={10} style="normal" />
               </Box>
             ) : null}
           </Group>
         </Canvas>
 
+        {/* Labels */}
         {showLabels && !isMinimal ? (
           <View
             style={[
@@ -263,10 +272,7 @@ const SoftSwitch = ({
               </SoftText>
             </Animated.View>
           </View>
-
-        ) : (
-          null
-        )}
+        ) : null}
       </View>
 
       {/* Thumb */}
@@ -277,7 +283,9 @@ const SoftSwitch = ({
             width: thumbCanvasWidth,
             height: THUMB_CANVAS_HEIGHT,
             position: 'absolute',
-            top: (isMinimal ? MINIMAL_THUMB_INSET : THUMB_INSET) - (isMinimal ? MINIMAL_THUMB_TOTAL_INSET : THUMB_TOTAL_INSET),
+            top:
+              (isMinimal ? MINIMAL_THUMB_INSET : THUMB_INSET) -
+              (isMinimal ? MINIMAL_THUMB_TOTAL_INSET : THUMB_TOTAL_INSET),
           },
           animatedThumbStyle,
         ]}
@@ -292,7 +300,6 @@ const SoftSwitch = ({
               lightFromDirection={lightFromDirection}
             />
           )}
-          {/* Gap ring renders in both variants so the minimal thumb stays distinguishable when off */}
           <Gap gap={thumbGap} colorGap={colorGap} />
           <Surface
             surface={thumbSurface}

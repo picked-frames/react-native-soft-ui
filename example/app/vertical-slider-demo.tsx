@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SoftBackground,
+  SoftText,
+  SoftVerticalSlider,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftVerticalSlider } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
 
 export default function DemoVerticalSlider() {
   const [value1, setValue1] = useState(0)
@@ -16,19 +18,19 @@ export default function DemoVerticalSlider() {
         <DemoHeader title="Vertical Slider" />
         <View style={styles.content}>
           <View style={styles.example}>
-            <SoftText variant="bold">
-              Basic Slider
-            </SoftText>
+            <SoftText variant="bold">Basic Slider</SoftText>
             <View style={styles.sliderContainer}>
-              <SoftVerticalSlider accessibilityLabel="Basic slider" value={value1} onValueChange={setValue1} />
+              <SoftVerticalSlider
+                accessibilityLabel="Basic slider"
+                value={value1}
+                onValueChange={setValue1}
+              />
             </View>
             <SoftText variant={'subtext'}>Value: {value1.toFixed(2)}</SoftText>
           </View>
 
           <View style={styles.example}>
-            <SoftText variant="bold">
-              Range 0-100
-            </SoftText>
+            <SoftText variant="bold">Range 0-100</SoftText>
             <View style={styles.sliderContainer}>
               <SoftVerticalSlider
                 accessibilityLabel="Range 0 to 100"

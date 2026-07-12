@@ -1,9 +1,9 @@
 import { Canvas } from '@shopify/react-native-skia'
 import { memo, useMemo, useState } from 'react'
 import {
-  GestureResponderEvent,
+  type GestureResponderEvent,
   Pressable,
-  PressableProps,
+  type PressableProps,
   StyleSheet,
   View,
 } from 'react-native'
@@ -25,9 +25,9 @@ import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { getColorsFromRootAndAccent } from '../../theming/util/colors'
 import Gap from '../art-components/Gap/Gap'
-import LoadingProgress from './LoadingProgress'
 import OuterShadows from '../art-components/OuterShadows/OuterShadows'
 import Surface from '../art-components/Surface/Surface'
+import LoadingProgress from './LoadingProgress'
 
 export interface SoftButtonProps extends Omit<PressableProps, 'style'> {
   accessibilityLabel?: string
@@ -134,12 +134,7 @@ const SoftButton = ({
           lightFromDirection={lightFromDirection}
         />
         <Gap gap={gap} colorGap={customColors?.colorGap || colorGap} />
-        {pulse && (
-          <LoadingProgress
-            gap={gap}
-            colorAccent={colorAccent}
-          />
-        )}
+        {pulse && <LoadingProgress gap={gap} colorAccent={colorAccent} />}
         <Surface
           surface={surface}
           colorRoot={customColors?.colorRoot || colorRoot}

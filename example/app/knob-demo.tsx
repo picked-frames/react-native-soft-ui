@@ -2,11 +2,13 @@ import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SoftBackground,
+  SoftKnob,
+  SoftText,
+  useSoftTheme,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftKnob } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { useSoftTheme } from 'react-native-soft-ui'
 
 export default function DemoKnob() {
   const [brightness, setBrightness] = useState(6)
@@ -47,7 +49,9 @@ export default function DemoKnob() {
               ]}
               accessibilityLabel="Appearance mode"
             />
-            <SoftText variant="subtext">Mode: {mode === 0 ? 'Light' : 'Dark'}</SoftText>
+            <SoftText variant="subtext">
+              Mode: {mode === 0 ? 'Light' : 'Dark'}
+            </SoftText>
           </View>
           <View style={styles.example}>
             <SoftKnob
@@ -61,7 +65,6 @@ export default function DemoKnob() {
             />
             <SoftText variant="subtext">Volume: {volume} / 100</SoftText>
           </View>
-
         </View>
       </SafeAreaView>
     </SoftBackground>

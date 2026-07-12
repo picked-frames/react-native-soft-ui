@@ -9,8 +9,8 @@ import {
   Skia,
   vec,
 } from '@shopify/react-native-skia'
-import { ReactNode, useEffect, useMemo } from 'react'
-import { View, ViewProps } from 'react-native'
+import { type ReactNode, useEffect, useMemo } from 'react'
+import { View, type ViewProps } from 'react-native'
 import {
   cancelAnimation,
   Easing,
@@ -71,7 +71,12 @@ const SoftCircularProgress = ({
     () =>
       Skia.PathBuilder.Make()
         .addArc(
-          rect(center - ringRadius, center - ringRadius, ringRadius * 2, ringRadius * 2),
+          rect(
+            center - ringRadius,
+            center - ringRadius,
+            ringRadius * 2,
+            ringRadius * 2
+          ),
           -90,
           360
         )
@@ -81,14 +86,16 @@ const SoftCircularProgress = ({
 
   // Determinate: eased trim end.
   const end = useSharedValue(clamped)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `end` is a stable Reanimated shared value set inside the effect, not a reactive input.
   useEffect(() => {
-    if (!indeterminate) end.value = withTiming(clamped, { duration: DURATION.slow })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!indeterminate)
+      end.value = withTiming(clamped, { duration: DURATION.slow })
   }, [clamped, indeterminate])
 
   // Indeterminate: rotate a fixed quarter arc. Skip the loop under reduced motion
   // (a static arc is rendered instead) and cancel it when we leave indeterminate.
   const spin = useSharedValue(0)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `spin` is a stable Reanimated shared value driven inside the effect, not a reactive input.
   useEffect(() => {
     if (indeterminate && !reducedMotion) {
       spin.value = 0
@@ -101,7 +108,6 @@ const SoftCircularProgress = ({
       cancelAnimation(spin)
       spin.value = 0
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [indeterminate, reducedMotion])
   const spinTransform = useDerivedValue(() => [
     { rotate: spin.value * 2 * Math.PI },
@@ -113,7 +119,9 @@ const SoftCircularProgress = ({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ busy: indeterminate }}
       accessibilityValue={
-        indeterminate ? undefined : { min: 0, max: 100, now: Math.round(clamped * 100) }
+        indeterminate
+          ? undefined
+          : { min: 0, max: 100, now: Math.round(clamped * 100) }
       }
       style={{ width: size, height: size }}
       {...rest}

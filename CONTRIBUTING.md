@@ -48,7 +48,7 @@ Releases are automated with [Changesets](https://github.com/changesets/changeset
 
 ## Code style
 
-Formatting is handled by Prettier:
+Formatting is handled by Biome:
 
 ```sh
 npm run format

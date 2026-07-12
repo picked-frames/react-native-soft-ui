@@ -4,20 +4,17 @@ import {
   Rect,
   Shadow,
   Skia,
-  SkPath,
+  type SkPath,
 } from '@shopify/react-native-skia'
-import { memo, ReactNode, useMemo, useState } from 'react'
+import { memo, type ReactNode, useMemo, useState } from 'react'
 import {
-  LayoutChangeEvent,
+  type LayoutChangeEvent,
   Pressable,
   StyleSheet,
   View,
-  ViewProps,
+  type ViewProps,
 } from 'react-native'
-import Animated, {
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import tinycolor from 'tinycolor2'
 import {
   DISABLED_OPACITY,
@@ -30,9 +27,7 @@ import {
   PRESSED_SCALE,
   SHADOW_OFFSET,
 } from '../../theming/constants'
-import {
-  resolveLightVector,
-} from '../../theming/contexts/SoftThemeProvider'
+import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { withOpacity } from '../../theming/util/colors'
@@ -88,18 +83,20 @@ const makeSegmentPath = (
 ): SkPath => {
   const rl = roundLeft ? radius : 0
   const rr = roundRight ? radius : 0
-  const p = Skia.Path.Make()
-  p.moveTo(x0 + rl, top)
-  p.lineTo(x1 - rr, top)
-  p.arcToTangent(x1, top, x1, bottom, rr) // top-right
-  p.lineTo(x1, bottom - rr)
-  p.arcToTangent(x1, bottom, x0, bottom, rr) // bottom-right
-  p.lineTo(x0 + rl, bottom)
-  p.arcToTangent(x0, bottom, x0, top, rl) // bottom-left
-  p.lineTo(x0, top + rl)
-  p.arcToTangent(x0, top, x1, top, rl) // top-left
-  p.close()
-  return p
+  // Build via PathBuilder (the SkPath mutation API — moveTo/close/etc. — is
+  // deprecated in newer react-native-skia).
+  return Skia.PathBuilder.Make()
+    .moveTo(x0 + rl, top)
+    .lineTo(x1 - rr, top)
+    .arcToTangent(x1, top, x1, bottom, rr) // top-right
+    .lineTo(x1, bottom - rr)
+    .arcToTangent(x1, bottom, x0, bottom, rr) // bottom-right
+    .lineTo(x0 + rl, bottom)
+    .arcToTangent(x0, bottom, x0, top, rl) // bottom-left
+    .lineTo(x0, top + rl)
+    .arcToTangent(x0, top, x1, top, rl) // top-left
+    .close()
+    .build()
 }
 
 /**
@@ -164,16 +161,14 @@ const TabsCanvas = ({
       selectedIndex === 0,
       selectedIndex === count - 1
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedIndex, count, segWidth, left, top, bottom, surfaceRadius, size.width])
+  }, [selectedIndex, count, segWidth, bottom, surfaceRadius, size.width])
 
   // Internal seam lines (skip the boundary that the selected key covers anyway).
   const seams = useMemo(() => {
     const xs: number[] = []
     for (let i = 1; i < count; i += 1) xs.push(left + i * segWidth)
     return xs
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count, segWidth, left])
+  }, [count, segWidth])
 
   if (size.width === 0) return null
 
@@ -200,6 +195,7 @@ const TabsCanvas = ({
       {/* Thin gap-color seams between segments. */}
       {seams.map((x, i) => (
         <Rect
+          // biome-ignore lint/suspicious/noArrayIndexKey: seams are a fixed-length positional list that never reorders
           key={`seam-${i}`}
           x={x - GAP_WIDTH / 2}
           y={top}
@@ -251,7 +247,9 @@ const TabCell = ({
   const { colorAccent, colorAccentFont, colorFont } = useSoftTheme()
   // On an accent fill use the on-accent color; on a plain carve use the accent.
   const selectedColor = fillSelected ? colorAccentFont : colorAccent
-  const color = (selected ? selectedColor : withOpacity(colorFont, 0.5)).toString()
+  const color = (
+    selected ? selectedColor : withOpacity(colorFont, 0.5)
+  ).toString()
 
   const contentStyle = useAnimatedStyle(
     () => ({
@@ -332,7 +330,11 @@ const SoftTabs = ({
   return (
     <View
       style={[
-        { height, width: fullWidth ? '100%' : width, opacity: disabled ? DISABLED_OPACITY : 1 },
+        {
+          height,
+          width: fullWidth ? '100%' : width,
+          opacity: disabled ? DISABLED_OPACITY : 1,
+        },
         style,
       ]}
       onLayout={onLayout}

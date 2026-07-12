@@ -1,10 +1,8 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { SoftBackground, SoftDivider, SoftText } from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftDivider } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
 
 export default function DemoDivider() {
   return (

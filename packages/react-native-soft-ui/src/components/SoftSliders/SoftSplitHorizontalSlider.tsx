@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import SoftSlider, { SoftSliderPublicProps } from './SoftSlider'
+import SoftSlider, { type SoftSliderPublicProps } from './SoftSlider'
 
 const SoftSplitHorizontalSlider = (props: SoftSliderPublicProps) => {
   return <SoftSlider {...props} orientation="horizontal" split />

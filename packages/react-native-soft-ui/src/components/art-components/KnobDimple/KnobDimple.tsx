@@ -1,11 +1,16 @@
-import { Box, BoxShadow, Color, SkRRect } from '@shopify/react-native-skia'
-import { DerivedValue } from 'react-native-reanimated'
+import {
+  Box,
+  BoxShadow,
+  type Color,
+  type SkRRect,
+} from '@shopify/react-native-skia'
+import type { DerivedValue } from 'react-native-reanimated'
 import {
   KNOB_DIMPLE_BLUR,
   KNOB_DIMPLE_LENGTH,
 } from '../../../theming/constants'
 import {
-  LightSource,
+  type LightSource,
   resolveLightVector,
 } from '../../../theming/contexts/SoftThemeProvider'
 
@@ -33,7 +38,6 @@ const KnobDimple = ({
 
   return (
     <Box box={box} color={colorRoot}>
-      {/* Deep dark inner shadow (stacked for extra depth) */}
       <BoxShadow
         dx={-dx * KNOB_DIMPLE_LENGTH}
         dy={-dy * KNOB_DIMPLE_LENGTH}
@@ -48,7 +52,6 @@ const KnobDimple = ({
         color={colorDark}
         inner
       />
-      {/* Light catch on the far rim */}
       <BoxShadow
         dx={dx * KNOB_DIMPLE_LENGTH * 0.6}
         dy={dy * KNOB_DIMPLE_LENGTH * 0.6}

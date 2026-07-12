@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SoftBackground,
+  SoftRadioButton,
+  SoftRadioGroup,
+  SoftText,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftRadioGroup } from 'react-native-soft-ui'
-import { SoftRadioButton } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
 
 const OPTIONS = [
   { value: 'standard', label: 'Standard' },
@@ -36,7 +38,10 @@ export default function DemoRadio() {
                 {OPTIONS.map((o) => (
                   <View key={o.value} style={styles.radioItem}>
                     <SoftText style={styles.radioLabel}>{o.label}</SoftText>
-                    <SoftRadioButton value={o.value} accessibilityLabel={o.label} />
+                    <SoftRadioButton
+                      value={o.value}
+                      accessibilityLabel={o.label}
+                    />
                   </View>
                 ))}
               </SoftRadioGroup>

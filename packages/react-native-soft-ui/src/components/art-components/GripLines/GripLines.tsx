@@ -36,8 +36,12 @@ const GripLines = ({
   return (
     <>
       {[-1, 0, 1].map((i) => {
-        const x = isVertical ? cx - length / 2 : cx + i * spacing - thickness / 2
-        const y = isVertical ? cy + i * spacing - thickness / 2 : cy - length / 2
+        const x = isVertical
+          ? cx - length / 2
+          : cx + i * spacing - thickness / 2
+        const y = isVertical
+          ? cy + i * spacing - thickness / 2
+          : cy - length / 2
         const w = isVertical ? length : thickness
         const h = isVertical ? thickness : length
         return (

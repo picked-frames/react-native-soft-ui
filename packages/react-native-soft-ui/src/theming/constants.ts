@@ -30,7 +30,7 @@ export const KNOB_SHADOW_BLUR = 12
 export const KNOB_DIMPLE_LENGTH = 4
 export const KNOB_DIMPLE_BLUR = 5
 
-/* The padding around the component so shadows are not clipped. */ 
+/* The padding around the component so shadows are not clipped. */
 export const SHADOW_OFFSET = SHADOW_THREE_LENGTH + SHADOW_THREE_BLUR
 
 /* Smaller shadow offset for small elements (uses only first two shadow tiers) */
@@ -53,7 +53,6 @@ export const SMALL_CONTENT_SHADOW_MARGIN = SMALL_SHADOW_OFFSET + LIP_WIDTH
 export const PRESSED_SCALE = 0.95
 export const PRESSED_OPACITY = 0.85
 
-/* Disabled opacity */
 export const DISABLED_OPACITY = 0.4
 
 /* Shared animation timing tokens (ms). Use these instead of inline literals so

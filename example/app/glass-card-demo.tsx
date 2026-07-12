@@ -1,24 +1,40 @@
-import { Image, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { SoftGlassCard } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { useSoftTheme } from 'react-native-soft-ui'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
+import { useRef } from 'react'
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  BlurTargetView,
+  SoftGlassCard,
+  SoftText,
+  useSoftTheme,
+} from 'react-native-soft-ui'
 
 export default function GlassCardDemo() {
   const { colorFont } = useSoftTheme()
   const { width: windowWidth } = useWindowDimensions()
+  // The backdrop the glass cards blur. Wrapping it in a BlurTargetView and
+  // passing the ref makes the blur work on Android (no SoftBackground here).
+  const blurTarget = useRef<View>(null)
 
   return (
     <View style={{ flexGrow: 1 }}>
-      <Image
-        key={windowWidth}
-        source={require('../assets/img/example_flume.jpg')}
-        style={[StyleSheet.absoluteFill, { height: '100%', width: '100%' }]}
-        resizeMode="cover"
-        resizeMethod={'resize'}
-      />
+      <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
+        <Image
+          key={windowWidth}
+          source={require('../assets/img/example_flume.jpg')}
+          style={[StyleSheet.absoluteFill, { height: '100%', width: '100%' }]}
+          resizeMode="cover"
+          resizeMethod={'resize'}
+        />
+      </BlurTargetView>
       <SafeAreaView style={{ flex: 1 }}>
         <Pressable
           style={styles.back}
@@ -33,23 +49,27 @@ export default function GlassCardDemo() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <SoftGlassCard style={styles.card}>
+          <SoftGlassCard style={styles.card} blurTarget={blurTarget}>
             <SoftText variant="heading">Liquid Glass</SoftText>
             <SoftText variant="subtext">
-              A frosted glass card with subtle gradients and highlights, inspired
-              by Apple's design language.
+              A frosted glass card with subtle gradients and highlights,
+              inspired by Apple's design language.
             </SoftText>
           </SoftGlassCard>
 
-          <SoftGlassCard style={styles.smallCard}>
+          <SoftGlassCard style={styles.smallCard} blurTarget={blurTarget}>
             <SoftText variant="bold">Default</SoftText>
             <SoftText variant="subtext">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Laboriosam,
-              dolorem?
+              Lorem ipsum dolor sit amet consectetur adipisicing elit.
+              Laboriosam, dolorem?
             </SoftText>
           </SoftGlassCard>
 
-          <SoftGlassCard style={styles.smallCard} borderRadius={16}>
+          <SoftGlassCard
+            style={styles.smallCard}
+            borderRadius={16}
+            blurTarget={blurTarget}
+          >
             <SoftText variant="bold">Custom border radius</SoftText>
             <SoftText variant="subtext">
               Lorem ipsum, dolor sit amet consectetur adipisicing elit. Optio,

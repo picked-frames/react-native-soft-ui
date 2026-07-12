@@ -7,8 +7,8 @@ import {
   rrect,
   vec,
 } from '@shopify/react-native-skia'
-import { memo, ReactNode, useCallback, useEffect } from 'react'
-import { AccessibilityActionEvent, StyleSheet, View } from 'react-native'
+import { memo, type ReactNode, useCallback, useEffect } from 'react'
+import { type AccessibilityActionEvent, StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
   runOnJS,
@@ -16,7 +16,12 @@ import {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
-import { DISABLED_OPACITY, DURATION, LIP_WIDTH, SHADOW_OFFSET } from '../../theming/constants'
+import {
+  DISABLED_OPACITY,
+  DURATION,
+  LIP_WIDTH,
+  SHADOW_OFFSET,
+} from '../../theming/constants'
 import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { withOpacity } from '../../theming/util/colors'
@@ -88,7 +93,6 @@ const SoftKnob = ({
   const ticks = Math.max(2, Math.floor(ticksProp))
   const sweep = endAngle - startAngle
 
-  // Geometry
   const center = size / 2
   const tickOuter = size / 2 - 4
   const tickLength = 12
@@ -98,9 +102,7 @@ const SoftKnob = ({
   const faceC = faceBox / 2
   const dimpleDistance = faceRadius * 0.6
   const dimpleRadius = Math.max(5, faceRadius * 0.16)
-  // Accent value marker (dimple variant): a small dot on the flat face, midway
-  // between the dimple's outer edge and the surface edge — a redundant color cue
-  // for the knob's position.
+  // Accent value marker (dimple variant): a redundant color cue for the knob's position.
   const dotDistance = (dimpleRadius * 2 + faceRadius) / 2
   const dotRadius = Math.max(1.5, faceRadius * 0.02)
   const handleLength = faceRadius * 1.5
@@ -108,7 +110,12 @@ const SoftKnob = ({
 
   // Knob body circle in the full-size background canvas — the drop-shadow caster.
   const knobBody = rrect(
-    rect(center - faceRadius, center - faceRadius, faceRadius * 2, faceRadius * 2),
+    rect(
+      center - faceRadius,
+      center - faceRadius,
+      faceRadius * 2,
+      faceRadius * 2
+    ),
     faceRadius,
     faceRadius
   )
@@ -123,9 +130,10 @@ const SoftKnob = ({
     ? []
     : Array.isArray(tickContent)
       ? tickContent.map((node, i): [number, ReactNode] => [i, node])
-      : Object.entries(tickContent).map(
-          ([k, node]): [number, ReactNode] => [Number(k), node]
-        )
+      : Object.entries(tickContent).map(([k, node]): [number, ReactNode] => [
+          Number(k),
+          node,
+        ])
   // Marked 'worklet' so it can be called both from JS (init/effect) and from the
   // gesture worklets (snap/tap) on the UI thread.
   const angleForTick = (i: number) => {
@@ -140,16 +148,15 @@ const SoftKnob = ({
   const emittedTick = useSharedValue(currentTick)
 
   // Keep the knob in sync when the value/range changes externally (not mid-gesture)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: deps are the reactive inputs (currentTick + range); `angle`/`isInteracting` are stable shared values and `angleForTick` derives from the listed range.
   useEffect(() => {
     if (isInteracting.value) return
-    angle.value = withTiming(angleForTick(currentTick), { duration: DURATION.base })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    angle.value = withTiming(angleForTick(currentTick), {
+      duration: DURATION.base,
+    })
   }, [currentTick, ticks, startAngle, endAngle])
 
-  const commit = useCallback(
-    (t: number) => onValueChange?.(t),
-    [onValueChange]
-  )
+  const commit = useCallback((t: number) => onValueChange?.(t), [onValueChange])
 
   // --- worklet helpers (shared by all gestures) ---
   const angularDistance = (a: number, b: number) => {
@@ -257,7 +264,12 @@ const SoftKnob = ({
     const dx = faceC + dimpleDistance * Math.sin(rad)
     const dy = faceC - dimpleDistance * Math.cos(rad)
     return rrect(
-      rect(dx - dimpleRadius, dy - dimpleRadius, dimpleRadius * 2, dimpleRadius * 2),
+      rect(
+        dx - dimpleRadius,
+        dy - dimpleRadius,
+        dimpleRadius * 2,
+        dimpleRadius * 2
+      ),
       dimpleRadius,
       dimpleRadius
     )
@@ -281,7 +293,12 @@ const SoftKnob = ({
   // indicatorTransform. Constant rrects wrapped in derived values for the art-components.
   const handleLip = useDerivedValue(() =>
     rrect(
-      rect(faceC - handleWidth / 2, faceC - handleLength / 2, handleWidth, handleLength),
+      rect(
+        faceC - handleWidth / 2,
+        faceC - handleLength / 2,
+        handleWidth,
+        handleLength
+      ),
       handleWidth / 2,
       handleWidth / 2
     )
@@ -313,7 +330,11 @@ const SoftKnob = ({
         accessibilityValue={{ min: 0, max: ticks - 1, now: currentTick }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={onAccessibilityAction}
-        style={{ width: size, height: size, opacity: disabled ? DISABLED_OPACITY : 1 }}
+        style={{
+          width: size,
+          height: size,
+          opacity: disabled ? DISABLED_OPACITY : 1,
+        }}
       >
         {/* Drop shadow + ticks */}
         <Canvas style={{ position: 'absolute', width: size, height: size }}>
@@ -331,6 +352,7 @@ const SoftKnob = ({
               const passed = i <= currentTick
               return (
                 <Line
+                  // biome-ignore lint/suspicious/noArrayIndexKey: tick marks are a fixed-length positional list that never reorders
                   key={i}
                   p1={vec(center + tickInner * sinA, center - tickInner * cosA)}
                   p2={vec(center + tickOuter * sinA, center - tickOuter * cosA)}

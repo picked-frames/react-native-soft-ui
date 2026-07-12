@@ -2,13 +2,15 @@ import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SMALL_CONTENT_SHADOW_MARGIN,
+  SoftBackground,
+  SoftChip,
+  SoftText,
+  useSoftTheme,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftChip } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { useSoftTheme } from 'react-native-soft-ui'
-import { SMALL_CONTENT_SHADOW_MARGIN } from 'react-native-soft-ui'
 
 const FILTERS = ['React', 'Expo', 'Skia', 'Reanimated']
 
@@ -30,7 +32,9 @@ export default function DemoChip() {
         <DemoHeader title="Chip" />
         <ScrollFade>
           <ScrollView contentContainerStyle={styles.content}>
-            <SoftText variant="bold" style={styles.label}>Filter — fill (accent)</SoftText>
+            <SoftText variant="bold" style={styles.label}>
+              Filter — fill (accent)
+            </SoftText>
             <View style={styles.wrap}>
               {FILTERS.map((k) => (
                 <SoftChip
@@ -43,7 +47,9 @@ export default function DemoChip() {
               ))}
             </View>
 
-            <SoftText variant="bold" style={styles.label}>Filter — inset (soft)</SoftText>
+            <SoftText variant="bold" style={styles.label}>
+              Filter — inset (soft)
+            </SoftText>
             <View style={styles.wrap}>
               {FILTERS.map((k) => (
                 <SoftChip
@@ -56,7 +62,9 @@ export default function DemoChip() {
               ))}
             </View>
 
-            <SoftText variant="bold" style={styles.label}>With icon — fill (accent)</SoftText>
+            <SoftText variant="bold" style={styles.label}>
+              With icon — fill (accent)
+            </SoftText>
             <View style={styles.wrap}>
               <SoftChip
                 label="Starred"
@@ -70,11 +78,15 @@ export default function DemoChip() {
                 selected={iconSel.includes('Verified')}
                 onPress={() => toggleIcon('Verified')}
                 selectedVariant="fill"
-                icon={(c) => <Ionicons name="shield-checkmark" size={13} color={c} />}
+                icon={(c) => (
+                  <Ionicons name="shield-checkmark" size={13} color={c} />
+                )}
               />
             </View>
 
-            <SoftText variant="bold" style={styles.label}>With icon — inset (soft)</SoftText>
+            <SoftText variant="bold" style={styles.label}>
+              With icon — inset (soft)
+            </SoftText>
             <View style={styles.wrap}>
               <SoftChip
                 label="Starred"
@@ -88,11 +100,15 @@ export default function DemoChip() {
                 selected={iconSel.includes('Verified')}
                 onPress={() => toggleIcon('Verified')}
                 selectedVariant="inset"
-                icon={(c) => <Ionicons name="shield-checkmark" size={13} color={c} />}
+                icon={(c) => (
+                  <Ionicons name="shield-checkmark" size={13} color={c} />
+                )}
               />
             </View>
 
-            <SoftText variant="bold" style={styles.label}>Removable</SoftText>
+            <SoftText variant="bold" style={styles.label}>
+              Removable
+            </SoftText>
             <View style={styles.wrap}>
               {tags.map((t) => (
                 <SoftChip
@@ -102,7 +118,10 @@ export default function DemoChip() {
                 />
               ))}
               {tags.length === 0 && (
-                <SoftText variant="subtext" style={{ color: colorFont.toString() }}>
+                <SoftText
+                  variant="subtext"
+                  style={{ color: colorFont.toString() }}
+                >
                   All removed.
                 </SoftText>
               )}

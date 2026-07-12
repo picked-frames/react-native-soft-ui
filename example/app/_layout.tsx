@@ -1,21 +1,31 @@
-import { Stack } from 'expo-router'
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router'
+import { useMemo } from 'react'
 import { StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import {
-  SafeAreaProvider,
   initialWindowMetrics,
+  SafeAreaProvider,
 } from 'react-native-safe-area-context'
-import { SoftThemeProvider } from 'react-native-soft-ui'
-import { useSoftTheme } from 'react-native-soft-ui'
-import { useSoftUIPrewarm } from 'react-native-soft-ui'
-import { SoftThemeDeusEx } from 'react-native-soft-ui'
+import {
+  SoftThemeDeusEx,
+  SoftThemeProvider,
+  useSoftTheme,
+  useSoftUIPrewarm,
+} from 'react-native-soft-ui'
 
 function LayoutContent() {
-  const { isDark } = useSoftTheme()
+  const { isDark, colorRoot } = useSoftTheme()
   const prewarm = useSoftUIPrewarm()
+  const theme = useMemo(
+    () => ({
+      ...DefaultTheme,
+      colors: { ...DefaultTheme.colors, background: colorRoot.toString() },
+    }),
+    [colorRoot]
+  )
 
   return (
-    <>
+    <ThemeProvider value={theme}>
       {prewarm}
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <Stack
@@ -23,7 +33,7 @@ function LayoutContent() {
           headerShown: false,
         }}
       />
-    </>
+    </ThemeProvider>
   )
 }
 

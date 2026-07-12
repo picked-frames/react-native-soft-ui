@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  CONTENT_SHADOW_MARGIN,
+  SoftBackground,
+  SoftInput,
+  SoftText,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftInput } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { CONTENT_SHADOW_MARGIN } from 'react-native-soft-ui'
 
 export default function DemoInput() {
   const [name, setName] = useState('')

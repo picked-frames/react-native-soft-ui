@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SoftBackground,
+  SoftButton,
+  SoftCircularProgress,
+  SoftText,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftButton } from 'react-native-soft-ui'
-import { SoftCircularProgress } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
 
 export default function DemoCircularProgress() {
   const [p, setP] = useState(0.68)
@@ -27,7 +29,9 @@ export default function DemoCircularProgress() {
             <SoftButton
               fullWidth
               height={56}
-              onPress={() => setP((x) => (x >= 1 ? 0 : Math.round((x + 0.15) * 100) / 100))}
+              onPress={() =>
+                setP((x) => (x >= 1 ? 0 : Math.round((x + 0.15) * 100) / 100))
+              }
             >
               <SoftText>Advance</SoftText>
             </SoftButton>
@@ -36,7 +40,11 @@ export default function DemoCircularProgress() {
               Indeterminate
             </SoftText>
             <View style={styles.row}>
-              <SoftCircularProgress indeterminate size={90} accessibilityLabel="Loading" />
+              <SoftCircularProgress
+                indeterminate
+                size={90}
+                accessibilityLabel="Loading"
+              />
             </View>
           </ScrollView>
         </ScrollFade>

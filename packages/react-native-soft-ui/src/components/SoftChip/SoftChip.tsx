@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Canvas } from '@shopify/react-native-skia'
-import { ReactNode, useMemo, useState } from 'react'
-import { LayoutChangeEvent, Pressable, View } from 'react-native'
+import { type ReactNode, useMemo, useState } from 'react'
+import { type LayoutChangeEvent, Pressable, View } from 'react-native'
 import {
   DISABLED_OPACITY,
   GAP_WIDTH,
@@ -113,7 +113,11 @@ const SoftChip = ({
   return (
     <View
       onLayout={onLayout}
-      style={{ height, alignSelf: 'flex-start', opacity: disabled ? DISABLED_OPACITY : 1 }}
+      style={{
+        height,
+        alignSelf: 'flex-start',
+        opacity: disabled ? DISABLED_OPACITY : 1,
+      }}
     >
       <Canvas
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
@@ -169,7 +173,11 @@ const SoftChip = ({
         {/* Fill-selected always shows a trailing check — the non-color selection
             cue — whether or not a leading icon is present. */}
         {isFill ? (
-          <Ionicons name="checkmark" size={REMOVE_ICON_SIZE} color={labelColor} />
+          <Ionicons
+            name="checkmark"
+            size={REMOVE_ICON_SIZE}
+            color={labelColor}
+          />
         ) : null}
         {onRemove && (
           <Pressable

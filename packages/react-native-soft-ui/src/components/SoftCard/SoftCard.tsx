@@ -1,5 +1,5 @@
 import { Canvas } from '@shopify/react-native-skia'
-import { StyleSheet, View, ViewProps, ViewStyle } from 'react-native'
+import { StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native'
 import {
   CORNER_RADIUS,
   LIP_WIDTH,
@@ -41,7 +41,7 @@ const SoftCard = ({
         // When no height is given, size to content instead of filling the
         // parent, so a SoftCard behaves like a normal block-level container.
         height,
-        width: fullWidth ? '100%' : width ?? '100%',
+        width: fullWidth ? '100%' : (width ?? '100%'),
       }}
       {...rest}
     >

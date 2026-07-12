@@ -1,6 +1,6 @@
 import { Circle, Shadow } from '@shopify/react-native-skia'
 import {
-  LightSource,
+  type LightSource,
   resolveLightVector,
 } from '../../../theming/contexts/SoftThemeProvider'
 
@@ -58,8 +58,20 @@ const GripDots = ({
             color={colorRoot}
           >
             {/* Convex: highlight on the light side, shadow on the far side. */}
-            <Shadow dx={-dx * len} dy={-dy * len} blur={blur} color={colorLight} inner />
-            <Shadow dx={dx * len} dy={dy * len} blur={blur} color={colorDark} inner />
+            <Shadow
+              dx={-dx * len}
+              dy={-dy * len}
+              blur={blur}
+              color={colorLight}
+              inner
+            />
+            <Shadow
+              dx={dx * len}
+              dy={dy * len}
+              blur={blur}
+              color={colorDark}
+              inner
+            />
           </Circle>
         ))
       )}

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SoftBackground,
+  SoftHorizontalSlider,
+  SoftText,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftHorizontalSlider } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
 
 export default function DemoHorizontalSlider() {
   const [value1, setValue1] = useState(0)
@@ -18,19 +20,19 @@ export default function DemoHorizontalSlider() {
         <ScrollFade>
           <ScrollView contentContainerStyle={styles.content}>
             <View style={styles.example}>
-              <SoftText variant="bold">
-                Basic Slider
-              </SoftText>
+              <SoftText variant="bold">Basic Slider</SoftText>
               <SoftText variant="subtext">Value: {value1.toFixed(2)}</SoftText>
               <View style={styles.sliderContainer}>
-                <SoftHorizontalSlider accessibilityLabel="Basic slider" value={value1} onValueChange={setValue1} />
+                <SoftHorizontalSlider
+                  accessibilityLabel="Basic slider"
+                  value={value1}
+                  onValueChange={setValue1}
+                />
               </View>
             </View>
 
             <View style={styles.example}>
-              <SoftText variant="bold">
-                Range 0-100
-              </SoftText>
+              <SoftText variant="bold">Range 0-100</SoftText>
               <SoftText variant="subtext">Value: {value2.toFixed(0)}</SoftText>
               <View style={styles.sliderContainer}>
                 <SoftHorizontalSlider

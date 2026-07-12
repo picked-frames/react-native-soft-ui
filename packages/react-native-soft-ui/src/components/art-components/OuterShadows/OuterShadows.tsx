@@ -1,5 +1,10 @@
-import { Box, BoxShadow, Color, SkRRect } from '@shopify/react-native-skia'
-import { DerivedValue } from 'react-native-reanimated'
+import {
+  Box,
+  BoxShadow,
+  type Color,
+  type SkRRect,
+} from '@shopify/react-native-skia'
+import type { DerivedValue } from 'react-native-reanimated'
 import {
   SHADOW_ONE_BLUR,
   SHADOW_ONE_LENGTH,
@@ -10,7 +15,7 @@ import {
   SMALL_SHADOW_SCALE,
 } from '../../../theming/constants'
 import {
-  LightSource,
+  type LightSource,
   resolveLightVector,
 } from '../../../theming/contexts/SoftThemeProvider'
 
@@ -52,6 +57,7 @@ const OuterShadows = ({
       {/* Dark tiers — cast toward the light source. */}
       {tiers.map((t, i) => (
         <BoxShadow
+          // biome-ignore lint/suspicious/noArrayIndexKey: shadow tiers are a fixed-length positional list that never reorders
           key={`dark-${i}`}
           dx={-dx * t.length * scale}
           dy={-dy * t.length * scale}
@@ -62,6 +68,7 @@ const OuterShadows = ({
       {/* Light tiers — cast away from the light source. */}
       {tiers.map((t, i) => (
         <BoxShadow
+          // biome-ignore lint/suspicious/noArrayIndexKey: shadow tiers are a fixed-length positional list that never reorders
           key={`light-${i}`}
           dx={dx * t.length * scale}
           dy={dy * t.length * scale}

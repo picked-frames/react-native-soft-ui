@@ -2,13 +2,15 @@ import { FontAwesome5, Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SoftBackground,
+  SoftButton,
+  SoftHorizontalSlider,
+  SoftCard as SoftRoundedRect,
+  SoftText,
+  useSoftTheme,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftButton } from 'react-native-soft-ui'
-import { SoftCard as SoftRoundedRect } from 'react-native-soft-ui'
-import { SoftHorizontalSlider } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { useSoftTheme } from 'react-native-soft-ui'
 
 export default function FlumeLayout() {
   const { colorFont, colorAccent, colorAccentFont } = useSoftTheme()
@@ -19,14 +21,12 @@ export default function FlumeLayout() {
 
   // Shrink the artwork + transport controls in landscape so everything fits in
   // the short viewport.
-  const art = isLandscape ? 180 : 320
+  const art = isLandscape ? 200 : 320
   const btn = isLandscape ? 76 : 100
 
   const album = (
     <SoftRoundedRect width={art} height={art} borderRadius={art / 2}>
-      <View
-        style={{ margin: 5, overflow: 'hidden', borderRadius: art / 2 }}
-      >
+      <View style={{ margin: 5, overflow: 'hidden', borderRadius: art / 2 }}>
         <Image
           source={require('../assets/img/example_flume.jpg')}
           style={styles.albumArt}
@@ -69,7 +69,10 @@ export default function FlumeLayout() {
 
   const controls = (
     <View
-      style={[styles.controls, isLandscape && { paddingBottom: 0, marginTop: 20 }]}
+      style={[
+        styles.controls,
+        isLandscape && { paddingBottom: 0, marginTop: 20 },
+      ]}
     >
       <SoftButton
         accessibilityLabel="Previous track"
@@ -87,7 +90,11 @@ export default function FlumeLayout() {
         borderRadius={btn / 2}
         color={colorAccent}
       >
-        <Ionicons name={playing ? 'pause' : 'play'} size={20} color={colorAccentFont} />
+        <Ionicons
+          name={playing ? 'pause' : 'play'}
+          size={20}
+          color={colorAccentFont}
+        />
       </SoftButton>
       <SoftButton
         accessibilityLabel="Next track"
@@ -109,19 +116,23 @@ export default function FlumeLayout() {
           justifyContent: 'space-between',
         }}
       >
-        <DemoHeader title="PLAYING NOW" />
-
         {isLandscape ? (
-          <View style={styles.landscapeRow}>
-            <View style={styles.albumCol}>{album}</View>
-            <View style={styles.controlsCol}>
-              {info}
-              {progress}
-              {controls}
+          <>
+            <View style={{ paddingHorizontal: 32 }}>
+              <DemoHeader title="PLAYING NOW" />
             </View>
-          </View>
+            <View style={styles.landscapeRow}>
+              <View style={styles.albumCol}>{album}</View>
+              <View style={styles.controlsCol}>
+                {info}
+                {progress}
+                {controls}
+              </View>
+            </View>
+          </>
         ) : (
           <>
+            <DemoHeader title="PLAYING NOW" />
             <View style={styles.content}>
               {album}
               {info}
@@ -156,6 +167,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf: 'flex-start',
+    marginTop: '5%',
   },
   controlsCol: {
     flex: 2,

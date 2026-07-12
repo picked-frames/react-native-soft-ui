@@ -1,15 +1,17 @@
 import { Ionicons } from '@expo/vector-icons'
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftButton } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { useSoftTheme } from 'react-native-soft-ui'
-import { router } from 'expo-router'
-import { SoftSplitVerticalSlider } from 'react-native-soft-ui'
-import { SoftSwitch } from 'react-native-soft-ui'
-import { softThemes } from 'react-native-soft-ui'
+import {
+  SoftBackground,
+  SoftButton,
+  SoftSplitVerticalSlider,
+  SoftSwitch,
+  SoftText,
+  softThemes,
+  useSoftTheme,
+} from 'react-native-soft-ui'
 
 const fmt = (v: number, decimals: number) => {
   const s = v.toFixed(decimals)
@@ -33,14 +35,33 @@ export default function AmpedLayout() {
   }
 
   const bands = [
-    { label: 'PITCH', value: pitch, set: setPitch, min: -2, max: 2, decimals: 1 },
+    {
+      label: 'PITCH',
+      value: pitch,
+      set: setPitch,
+      min: -2,
+      max: 2,
+      decimals: 1,
+    },
     { label: 'LOW', value: low, set: setLow, min: -20, max: 20, decimals: 0 },
     { label: 'MID', value: mid, set: setMid, min: -20, max: 20, decimals: 0 },
-    { label: 'HIGH', value: high, set: setHigh, min: -20, max: 20, decimals: 0 },
+    {
+      label: 'HIGH',
+      value: high,
+      set: setHigh,
+      min: -20,
+      max: 20,
+      decimals: 0,
+    },
   ]
 
   const backButton = (
-    <SoftButton onPress={() => router.back()} height={60} width={60} borderRadius={8}>
+    <SoftButton
+      onPress={() => router.back()}
+      height={60}
+      width={60}
+      borderRadius={8}
+    >
       <Ionicons name={'chevron-back'} size={22} color={colorFont} />
     </SoftButton>
   )
@@ -88,7 +109,9 @@ export default function AmpedLayout() {
 
   const sliders = bands.map((band) => (
     <View key={band.label} style={{ flex: 1, gap: 8, alignItems: 'center' }}>
-      <SoftText style={{ color: colorAccent }}>{fmt(band.value, band.decimals)}</SoftText>
+      <SoftText style={{ color: colorAccent }}>
+        {fmt(band.value, band.decimals)}
+      </SoftText>
       <SoftSplitVerticalSlider
         accessibilityLabel={band.label}
         thumbVariant={'long'}
@@ -103,15 +126,19 @@ export default function AmpedLayout() {
 
   return (
     <SoftBackground>
-      {/* All edges (not just top/bottom): in landscape the notch / dynamic
-          island sits on a side, so the sidebar needs the horizontal insets. */}
       <SafeAreaView
         style={{ flex: 1, paddingHorizontal: 16 }}
         edges={['top', 'bottom', 'left', 'right']}
       >
         {isLandscape ? (
-          <View style={{ flex: 1, flexDirection: 'row', gap: 16, paddingVertical: 8 }}>
-            {/* Chrome sidebar frees the full height for the sliders. */}
+          <View
+            style={{
+              flex: 1,
+              flexDirection: 'row',
+              gap: 64,
+              paddingVertical: 8,
+            }}
+          >
             <View style={{ width: 150, justifyContent: 'space-between' }}>
               <View style={{ gap: 14 }}>
                 <View
@@ -119,6 +146,7 @@ export default function AmpedLayout() {
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    marginBottom: 32,
                   }}
                 >
                   {backButton}
@@ -135,7 +163,9 @@ export default function AmpedLayout() {
               </View>
             </View>
             {/* Sliders fill the remaining width + full height. */}
-            <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>{sliders}</View>
+            <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
+              {sliders}
+            </View>
           </View>
         ) : (
           <View style={{ flex: 1, justifyContent: 'flex-start', gap: 24 }}>

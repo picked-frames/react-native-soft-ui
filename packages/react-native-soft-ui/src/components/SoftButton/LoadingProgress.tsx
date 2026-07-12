@@ -1,11 +1,20 @@
 import {
   BlurMask,
   Box,
-  Color,
-  SkRRect,
+  type Color,
+  type SkRRect,
 } from '@shopify/react-native-skia'
-import { cancelAnimation, DerivedValue, useDerivedValue, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { useEffect } from 'react'
+import {
+  cancelAnimation,
+  type DerivedValue,
+  useDerivedValue,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated'
 
 // Intentional slow, deliberate pulse — distinct from the shared DURATION tokens.
 const PULSE_MS = 800
@@ -15,13 +24,11 @@ export interface LoadingProgressProps {
   colorAccent: Color
 }
 
-const LoadingProgress = ({
-  gap,
-  colorAccent,
-}: LoadingProgressProps) => {
+const LoadingProgress = ({ gap, colorAccent }: LoadingProgressProps) => {
   const pulseOpacity = useSharedValue(1)
   const reducedMotion = useReducedMotion()
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `pulseOpacity` is a stable Reanimated shared value driven inside the effect, not a reactive input.
   useEffect(() => {
     if (reducedMotion) {
       pulseOpacity.value = 1
@@ -46,11 +53,9 @@ const LoadingProgress = ({
 
   return (
     <>
-      {/* Glow layer */}
       <Box box={gap} color={colorAccent} opacity={glowOpacity}>
         <BlurMask blur={4} style="normal" />
       </Box>
-      {/* Solid layer */}
       <Box box={gap} color={colorAccent} opacity={solidOpacity} />
     </>
   )

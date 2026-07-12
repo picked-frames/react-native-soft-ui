@@ -1,12 +1,21 @@
-import { Box, BoxShadow, Color, SkRRect } from '@shopify/react-native-skia'
-import { DerivedValue, SharedValue, useDerivedValue } from 'react-native-reanimated'
+import {
+  Box,
+  BoxShadow,
+  type Color,
+  type SkRRect,
+} from '@shopify/react-native-skia'
+import {
+  type DerivedValue,
+  type SharedValue,
+  useDerivedValue,
+} from 'react-native-reanimated'
 import {
   INNER_SHADOW_BLUR,
   INNER_SHADOW_LENGTH,
   SHADOW_TWO_BLUR,
   SHADOW_TWO_LENGTH,
 } from '../../../theming/constants'
-import { LightVector } from '../../../theming/contexts/SoftThemeProvider'
+import type { LightVector } from '../../../theming/contexts/SoftThemeProvider'
 
 export interface KnobHandleProps {
   lip: DerivedValue<SkRRect>

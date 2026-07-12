@@ -1,10 +1,13 @@
 import { Canvas, Circle, useCanvasSize } from '@shopify/react-native-skia'
 import { memo, useMemo } from 'react'
 import { Pressable } from 'react-native'
-import { SMALL_SHADOW_OFFSET, LIP_WIDTH, GAP_WIDTH, MIN_TOUCH_TARGET } from '../../theming/constants'
+import { MIN_TOUCH_TARGET } from '../../theming/constants'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
-import { getColorsFromRootAndAccent, getMinimallyCompliant } from '../../theming/util/colors'
+import {
+  getColorsFromRootAndAccent,
+  getMinimallyCompliant,
+} from '../../theming/util/colors'
 import Gap from '../art-components/Gap/Gap'
 import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
 import Surface from '../art-components/Surface/Surface'

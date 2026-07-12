@@ -1,6 +1,15 @@
-import { ReactElement, ReactNode, Children, cloneElement, isValidElement, memo } from 'react'
-import { View, ViewStyle } from 'react-native'
-import SoftRadioButton, { SoftRadioButtonProps } from '../SoftRadioButton/SoftRadioButton'
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  memo,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
+import { View, type ViewStyle } from 'react-native'
+import SoftRadioButton, {
+  type SoftRadioButtonProps,
+} from '../SoftRadioButton/SoftRadioButton'
 
 export interface SoftRadioGroupProps {
   value: string | number
@@ -27,7 +36,6 @@ const SoftRadioGroup = ({
       return child
     }
 
-    // Only treat a child as a radio when it is an actual SoftRadioButton
     if (child.type === SoftRadioButton) {
       const radio = child as ReactElement<SoftRadioButtonProps>
       const childValue = radio.props.value
@@ -46,7 +54,7 @@ const SoftRadioGroup = ({
 
     // Recurse into non-radio wrapper elements to find nested radios
     const childProps = child.props as { children?: ReactNode }
-    if (childProps && childProps.children) {
+    if (childProps?.children) {
       return cloneElement(child as ReactElement<{ children?: ReactNode }>, {
         children: Children.map(childProps.children, injectProps),
       })

@@ -1,6 +1,11 @@
 import { Box, BoxShadow, Canvas, rect, rrect } from '@shopify/react-native-skia'
 import { useEffect, useState } from 'react'
-import { DimensionValue, LayoutChangeEvent, View, ViewProps } from 'react-native'
+import {
+  type DimensionValue,
+  type LayoutChangeEvent,
+  View,
+  type ViewProps,
+} from 'react-native'
 import {
   cancelAnimation,
   Easing,
@@ -67,28 +72,35 @@ const SoftProgress = ({
   const innerRadius = Math.max(0, radius - LIP_WIDTH - GAP_WIDTH)
 
   // Inset the fill by the same amount useSoftLayers insets the track surface,
-  // clamped so a thin bar doesn't collapse the fill to zero. Mirrors the clamp
-  // in useSoftLayers so the fill stays aligned inside the recessed track.
+  // clamped so a thin bar doesn't collapse the fill to zero.
   const cross = isHorizontal ? size.height : size.width
   const trackInset =
-    Math.min(SMALL_SHADOW_OFFSET, Math.max(0, cross / 2 - LIP_WIDTH - GAP_WIDTH - 1)) +
+    Math.min(
+      SMALL_SHADOW_OFFSET,
+      Math.max(0, cross / 2 - LIP_WIDTH - GAP_WIDTH - 1)
+    ) +
     LIP_WIDTH +
     GAP_WIDTH
 
   const clamped = Math.max(0, Math.min(1, value))
 
   const progress = useSharedValue(clamped)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `progress` is a stable Reanimated shared value set inside the effect, not a reactive input.
   useEffect(() => {
-    if (!indeterminate) progress.value = withTiming(clamped, { duration: DURATION.slow })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!indeterminate)
+      progress.value = withTiming(clamped, { duration: DURATION.slow })
   }, [clamped, indeterminate])
 
   const sweep = useSharedValue(0)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `sweep` is a stable Reanimated shared value driven inside the effect, not a reactive input.
   useEffect(() => {
     if (indeterminate && !reducedMotion) {
       sweep.value = 0
       sweep.value = withRepeat(
-        withTiming(1, { duration: DURATION.loop, easing: Easing.inOut(Easing.cubic) }),
+        withTiming(1, {
+          duration: DURATION.loop,
+          easing: Easing.inOut(Easing.cubic),
+        }),
         -1,
         false
       )
@@ -96,7 +108,6 @@ const SoftProgress = ({
       cancelAnimation(sweep)
       sweep.value = 0
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [indeterminate, reducedMotion])
 
   const fill = useDerivedValue(() => {
@@ -110,10 +121,18 @@ const SoftProgress = ({
         const left = Math.max(trackInset, start)
         const right = Math.min(trackInset + innerW, start + segW)
         const w = Math.max(0, right - left)
-        return rrect(rect(left, trackInset, w, innerH), innerRadius, innerRadius)
+        return rrect(
+          rect(left, trackInset, w, innerH),
+          innerRadius,
+          innerRadius
+        )
       }
       const w = innerW * progress.value
-      return rrect(rect(trackInset, trackInset, w, innerH), innerRadius, innerRadius)
+      return rrect(
+        rect(trackInset, trackInset, w, innerH),
+        innerRadius,
+        innerRadius
+      )
     }
 
     // Vertical — anchored at the bottom; indeterminate sweeps bottom→up.
@@ -147,7 +166,9 @@ const SoftProgress = ({
       }}
       {...rest}
     >
-      <Canvas style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+      <Canvas
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      >
         <Surface
           surface={surface}
           pressed
@@ -157,7 +178,13 @@ const SoftProgress = ({
           lightFromDirection={lightFromDirection}
         />
         <Box box={fill} color={colorAccent}>
-          <BoxShadow dx={0} dy={-1} blur={2} color={withOpacity(colorLight, 0.5)} inner />
+          <BoxShadow
+            dx={0}
+            dy={-1}
+            blur={2}
+            color={withOpacity(colorLight, 0.5)}
+            inner
+          />
         </Box>
       </Canvas>
     </View>

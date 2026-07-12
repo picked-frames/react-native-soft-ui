@@ -3,7 +3,7 @@
 // `source`/`react-native` field points at src/, so Metro loads TS directly),
 // and pins module resolution to the two node_modules folders.
 const { getDefaultConfig } = require('expo/metro-config')
-const path = require('path')
+const path = require('node:path')
 
 const projectRoot = __dirname
 const monorepoRoot = path.resolve(projectRoot, '..')

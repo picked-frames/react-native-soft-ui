@@ -1,9 +1,9 @@
 import { Canvas } from '@shopify/react-native-skia'
-import { DimensionValue, View, ViewProps } from 'react-native'
+import { type DimensionValue, View, type ViewProps } from 'react-native'
 import { SMALL_SHADOW_OFFSET } from '../../theming/constants'
 import { useMeasuredSize } from '../../theming/hooks/useMeasuredSize'
-import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
+import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
 import Surface from '../art-components/Surface/Surface'
 
@@ -33,7 +33,8 @@ const SoftDivider = ({
   borderRadius,
   ...rest
 }: SoftDividerProps) => {
-  const { lightFromDirection, colorRoot, colorLight, colorDark } = useSoftTheme()
+  const { lightFromDirection, colorRoot, colorLight, colorDark } =
+    useSoftTheme()
   const { size, onLayout } = useMeasuredSize()
 
   // The small-shadow layers inset SMALL_SHADOW_OFFSET per side, so anything below

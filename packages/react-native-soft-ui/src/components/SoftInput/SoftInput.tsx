@@ -1,10 +1,10 @@
 import { Canvas } from '@shopify/react-native-skia'
 import { useState } from 'react'
 import {
-  LayoutChangeEvent,
+  type LayoutChangeEvent,
   StyleSheet,
   TextInput,
-  TextInputProps,
+  type TextInputProps,
   View,
 } from 'react-native'
 import {

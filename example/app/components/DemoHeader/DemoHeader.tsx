@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
-import { SoftButton } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { useSoftTheme } from 'react-native-soft-ui'
-import { softThemes } from 'react-native-soft-ui'
+import {
+  SoftButton,
+  SoftText,
+  softThemes,
+  useSoftTheme,
+} from 'react-native-soft-ui'
 
 interface DemoHeaderProps {
   title: string

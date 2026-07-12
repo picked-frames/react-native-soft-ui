@@ -1,5 +1,5 @@
 import tinycolor from 'tinycolor2'
-import { ISoftTheme } from '../contexts/SoftThemeProvider'
+import type { ISoftTheme } from '../contexts/SoftThemeProvider'
 
 /**
  * Parse any color string to normalized [r, g, b] in 0–1, for Skia shader
@@ -27,15 +27,13 @@ export const getMinimallyCompliant = (
   const bg = tinycolor(backgroundColor)
   const target = tinycolor(targetColor)
 
-  // Check if target already meets contrast
   if (tinycolor.readability(bg, target) >= minContrast) {
     return target.toHexString()
   }
 
   const hsl = target.toHsl()
-  const step = 0.01 // Adjust lightness in 1% increments
+  const step = 0.01
 
-  // Try darkening first
   let darkerColor = tinycolor(target)
   for (let l = hsl.l; l >= 0; l -= step) {
     darkerColor = tinycolor({ h: hsl.h, s: hsl.s, l, a: hsl.a })
@@ -44,7 +42,6 @@ export const getMinimallyCompliant = (
     }
   }
 
-  // Try lightening
   let lighterColor = tinycolor(target)
   for (let l = hsl.l; l <= 1; l += step) {
     lighterColor = tinycolor({ h: hsl.h, s: hsl.s, l, a: hsl.a })
@@ -53,7 +50,6 @@ export const getMinimallyCompliant = (
     }
   }
 
-  // Fallback: use mostReadable
   console.warn(
     `Could not adjust color ${targetColor} to meet contrast ratio of ${minContrast} against background ${backgroundColor}\n Falling back to mostReadable`
   )
@@ -164,12 +160,16 @@ export const withOpacity = (color: string, opacity: number): string => {
 /**
  * WCAG contrast ratio (1–21) between a foreground and background color.
  */
-export const getContrastRatio = (foreground: string, background: string): number =>
-  tinycolor.readability(foreground, background)
+export const getContrastRatio = (
+  foreground: string,
+  background: string
+): number => tinycolor.readability(foreground, background)
 
 /** Ensure an accent clears 3:1 (WCAG 1.4.11) against a background so fills stay perceivable. */
-export const ensureAccentContrast = (accent: string, background: string): string =>
-  getMinimallyCompliant(accent, background, 3)
+export const ensureAccentContrast = (
+  accent: string,
+  background: string
+): string => getMinimallyCompliant(accent, background, 3)
 
 /** Auto-derive an AA (4.5:1) text/icon color to sit on an accent fill. */
 export const deriveOnAccentColor = (accent: string): string =>

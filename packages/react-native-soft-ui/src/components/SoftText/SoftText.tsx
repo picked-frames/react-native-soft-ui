@@ -1,4 +1,4 @@
-import { Platform, Text, TextProps, TextStyle } from 'react-native'
+import { Platform, Text, type TextProps, type TextStyle } from 'react-native'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
 export enum SoftTextVariant {
@@ -58,12 +58,22 @@ const SoftText = ({
   const fontFamily =
     fontStyle === 'italic'
       ? undefined
-      : Platform.select({ ios: 'System', android: 'sans-serif', default: 'sans-serif' })
+      : Platform.select({
+          ios: 'System',
+          android: 'sans-serif',
+          default: 'sans-serif',
+        })
 
   return (
     <Text
       style={[
-        { fontFamily, fontSize, fontWeight, fontStyle, color: color.toString() },
+        {
+          fontFamily,
+          fontSize,
+          fontWeight,
+          fontStyle,
+          color: color.toString(),
+        },
         style,
       ]}
       // Default: don't upscale with Dynamic Type (soft-ui layouts are fixed). This

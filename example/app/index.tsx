@@ -1,11 +1,13 @@
-import { router } from 'expo-router'
+import { type Href, router } from 'expo-router'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SHADOW_OFFSET,
+  SoftBackground,
+  SoftButton,
+  SoftText,
+} from 'react-native-soft-ui'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftButton } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { SHADOW_OFFSET } from 'react-native-soft-ui'
 
 function MenuSection({
   title,
@@ -23,7 +25,7 @@ function MenuSection({
         <View key={item.route} style={styles.menuItem}>
           <SoftButton
             accessibilityLabel={`Go to ${item.label} demo`}
-            onPress={() => router.push(item.route as any)}
+            onPress={() => router.push(item.route as Href)}
             fullWidth
             height={80}
             borderRadius={16}
@@ -41,9 +43,7 @@ export default function Index() {
     <SoftBackground>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.header}>
-          <SoftText variant={'heading'}>
-            Soft UI Demo
-          </SoftText>
+          <SoftText variant={'heading'}>Soft UI Demo</SoftText>
         </View>
         <ScrollFade fade={32}>
           <ScrollView
@@ -69,9 +69,18 @@ export default function Index() {
                 { label: 'SoftCard', route: '/card-demo' },
                 { label: 'SoftGlassCard', route: '/glass-card-demo' },
                 { label: 'SoftVerticalSlider', route: '/vertical-slider-demo' },
-                { label: 'SoftSplitVerticalSlider', route: '/split-vertical-slider-demo' },
-                { label: 'SoftHorizontalSlider', route: '/horizontal-slider-demo' },
-                { label: 'SoftSplitHorizontalSlider', route: '/split-horizontal-slider-demo' },
+                {
+                  label: 'SoftSplitVerticalSlider',
+                  route: '/split-vertical-slider-demo',
+                },
+                {
+                  label: 'SoftHorizontalSlider',
+                  route: '/horizontal-slider-demo',
+                },
+                {
+                  label: 'SoftSplitHorizontalSlider',
+                  route: '/split-horizontal-slider-demo',
+                },
                 { label: 'SoftSwitch', route: '/switch-demo' },
                 { label: 'SoftCheckbox', route: '/checkbox-demo' },
                 { label: 'SoftRadio', route: '/radio-demo' },
@@ -79,7 +88,10 @@ export default function Index() {
                 { label: 'SoftChip', route: '/chip-demo' },
                 { label: 'SoftDivider', route: '/divider-demo' },
                 { label: 'SoftProgress', route: '/progress-demo' },
-                { label: 'SoftCircularProgress', route: '/circular-progress-demo' },
+                {
+                  label: 'SoftCircularProgress',
+                  route: '/circular-progress-demo',
+                },
                 { label: 'SoftTabs', route: '/tabs-demo' },
                 { label: 'SoftInput', route: '/input-demo' },
                 { label: 'SoftSelect', route: '/select-demo' },

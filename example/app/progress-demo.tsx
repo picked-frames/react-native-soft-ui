@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  SMALL_CONTENT_SHADOW_MARGIN,
+  SoftBackground,
+  SoftButton,
+  SoftProgress,
+  SoftText,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftButton } from 'react-native-soft-ui'
-import { SoftProgress } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { SMALL_CONTENT_SHADOW_MARGIN } from 'react-native-soft-ui'
 
 export default function DemoProgress() {
   const [p, setP] = useState(0.4)
@@ -32,7 +34,9 @@ export default function DemoProgress() {
             <SoftButton
               fullWidth
               height={56}
-              onPress={() => setP((x) => (x >= 1 ? 0 : Math.round((x + 0.2) * 10) / 10))}
+              onPress={() =>
+                setP((x) => (x >= 1 ? 0 : Math.round((x + 0.2) * 10) / 10))
+              }
             >
               <SoftText>Advance</SoftText>
             </SoftButton>
@@ -46,9 +50,21 @@ export default function DemoProgress() {
               Vertical
             </SoftText>
             <View style={styles.verticalRow}>
-              <SoftProgress orientation="vertical" value={0.7} accessibilityLabel="Vertical A" />
-              <SoftProgress orientation="vertical" value={0.35} accessibilityLabel="Vertical B" />
-              <SoftProgress orientation="vertical" indeterminate accessibilityLabel="Vertical loading" />
+              <SoftProgress
+                orientation="vertical"
+                value={0.7}
+                accessibilityLabel="Vertical A"
+              />
+              <SoftProgress
+                orientation="vertical"
+                value={0.35}
+                accessibilityLabel="Vertical B"
+              />
+              <SoftProgress
+                orientation="vertical"
+                indeterminate
+                accessibilityLabel="Vertical loading"
+              />
             </View>
           </ScrollView>
         </ScrollFade>

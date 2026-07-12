@@ -1,13 +1,15 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  CONTENT_SHADOW_MARGIN,
+  SoftBackground,
+  SoftTabs,
+  SoftText,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftTabs } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { CONTENT_SHADOW_MARGIN } from 'react-native-soft-ui'
 
 export default function DemoTabs() {
   const [main, setMain] = useState('home')
@@ -28,9 +30,21 @@ export default function DemoTabs() {
               onValueChange={setMain}
               fillSelected
               tabs={[
-                { key: 'home', label: 'Home', icon: (c) => <Ionicons name="home" size={17} color={c} /> },
-                { key: 'activity', label: 'Activity', icon: (c) => <Ionicons name="pulse" size={17} color={c} /> },
-                { key: 'profile', label: 'Profile', icon: (c) => <Ionicons name="person" size={17} color={c} /> },
+                {
+                  key: 'home',
+                  label: 'Home',
+                  icon: (c) => <Ionicons name="home" size={17} color={c} />,
+                },
+                {
+                  key: 'activity',
+                  label: 'Activity',
+                  icon: (c) => <Ionicons name="pulse" size={17} color={c} />,
+                },
+                {
+                  key: 'profile',
+                  label: 'Profile',
+                  icon: (c) => <Ionicons name="person" size={17} color={c} />,
+                },
               ]}
             />
 
@@ -41,9 +55,21 @@ export default function DemoTabs() {
               value={view}
               onValueChange={setView}
               tabs={[
-                { key: 'grid', accessibilityLabel: 'Grid', icon: (c) => <Ionicons name="grid" size={18} color={c} /> },
-                { key: 'list', accessibilityLabel: 'List', icon: (c) => <Ionicons name="list" size={18} color={c} /> },
-                { key: 'map', accessibilityLabel: 'Map', icon: (c) => <Ionicons name="map" size={18} color={c} /> },
+                {
+                  key: 'grid',
+                  accessibilityLabel: 'Grid',
+                  icon: (c) => <Ionicons name="grid" size={18} color={c} />,
+                },
+                {
+                  key: 'list',
+                  accessibilityLabel: 'List',
+                  icon: (c) => <Ionicons name="list" size={18} color={c} />,
+                },
+                {
+                  key: 'map',
+                  accessibilityLabel: 'Map',
+                  icon: (c) => <Ionicons name="map" size={18} color={c} />,
+                },
               ]}
             />
 

@@ -1,10 +1,15 @@
-import { Box, BoxShadow, Color, SkRRect } from '@shopify/react-native-skia'
+import {
+  Box,
+  BoxShadow,
+  type Color,
+  type SkRRect,
+} from '@shopify/react-native-skia'
 import {
   KNOB_SHADOW_BLUR,
   KNOB_SHADOW_LENGTH,
 } from '../../../theming/constants'
 import {
-  LightSource,
+  type LightSource,
   resolveLightVector,
 } from '../../../theming/contexts/SoftThemeProvider'
 
@@ -33,14 +38,12 @@ const KnobShadow = ({
 
   return (
     <Box box={box} color={colorRoot}>
-      {/* Soft ambient cast shadow */}
       <BoxShadow
         dx={-dx * KNOB_SHADOW_LENGTH}
         dy={-dy * KNOB_SHADOW_LENGTH}
         blur={KNOB_SHADOW_BLUR}
         color={colorDark}
       />
-      {/* Tighter contact shadow near the base */}
       <BoxShadow
         dx={-dx * KNOB_SHADOW_LENGTH * 0.5}
         dy={-dy * KNOB_SHADOW_LENGTH * 0.5}

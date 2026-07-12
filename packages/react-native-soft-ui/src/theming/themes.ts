@@ -1,4 +1,4 @@
-import { ISoftTheme, LightDirection } from './contexts/SoftThemeProvider'
+import { type ISoftTheme, LightDirection } from './contexts/SoftThemeProvider'
 import { getColorsFromRootAndAccent } from './util/colors'
 
 /**

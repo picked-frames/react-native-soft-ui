@@ -1,39 +1,74 @@
 import { Ionicons, Octicons } from '@expo/vector-icons'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  BlurTargetView,
+  CONTENT_SHADOW_MARGIN,
+  SoftBackground,
+  SoftButton,
+  SoftCard,
+  SoftChip,
+  SoftDivider,
+  SoftGlassCard,
+  SoftProgress,
+  SoftText,
+  SoftThemeScope,
+  useSoftTheme,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { CONTENT_SHADOW_MARGIN, SoftBackground, SoftButton } from 'react-native-soft-ui'
-import { SoftCard } from 'react-native-soft-ui'
-import { SoftChip } from 'react-native-soft-ui'
-import { SoftDivider } from 'react-native-soft-ui'
-import { SoftGlassCard } from 'react-native-soft-ui'
-import { SoftProgress } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { SoftThemeScope } from 'react-native-soft-ui'
-import { useSoftTheme } from 'react-native-soft-ui'
 
 const ADDITIONS = '#22c55e'
 const DELETIONS = '#ef4444'
 
 const PULLS = [
-  { id: 152, title: 'Draw SoftBackground with Skia to sync theme repaints', additions: 96, deletions: 20 },
-  { id: 149, title: 'Content-size SoftCard when height is undefined', additions: 41, deletions: 9 },
-  { id: 146, title: 'Add Form, Fitness, and Git Project demos', additions: 812, deletions: 5 },
+  {
+    id: 152,
+    title: 'Draw SoftBackground with Skia to sync theme repaints',
+    additions: 96,
+    deletions: 20,
+  },
+  {
+    id: 149,
+    title: 'Content-size SoftCard when height is undefined',
+    additions: 41,
+    deletions: 9,
+  },
+  {
+    id: 146,
+    title: 'Add Form, Fitness, and Git Project demos',
+    additions: 812,
+    deletions: 5,
+  },
 ]
 
 const ISSUES = [
-  { id: 142, title: 'Glass card renders gray after rotation', labels: ['bug', 'ios'] },
-  { id: 138, title: 'Add prewarm hook to reduce first-mount jank', labels: ['enhancement'] },
-  { id: 131, title: 'Document theming + SoftThemeScope', labels: ['docs', 'good first issue'] },
-  { id: 128, title: 'Landscape layout for player screens', labels: ['enhancement', 'ui'] },
+  {
+    id: 142,
+    title: 'Glass card renders gray after rotation',
+    labels: ['bug', 'ios'],
+  },
+  {
+    id: 138,
+    title: 'Add prewarm hook to reduce first-mount jank',
+    labels: ['enhancement'],
+  },
+  {
+    id: 131,
+    title: 'Document theming + SoftThemeScope',
+    labels: ['docs', 'good first issue'],
+  },
+  {
+    id: 128,
+    title: 'Landscape layout for player screens',
+    labels: ['enhancement', 'ui'],
+  },
 ]
 
 const FILTERS = ['Open', 'Closed', 'Assigned to me', 'Has label']
 
-// ── Bespoke flat components ──────────────────────────────────────────────────
 // Neumorphic Soft components only read as neumorphic on a SoftBackground, so for
 // this demo anything inside the GlassCard drawer (except SoftText) and any
 // floating element is plain flat design instead.
@@ -134,28 +169,48 @@ export default function GitProjLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [drawerHeight, setDrawerHeight] = useState(0)
   const [filters, setFilters] = useState<string[]>(['Open'])
+  // The content the glass drawer blurs. A sibling of the drawer (not an
+  // ancestor), so it's a valid Android blur target.
+  const blurTarget = useRef<View>(null)
 
   const toggleFilter = (f: string) =>
     setFilters((s) => (s.includes(f) ? s.filter((x) => x !== f) : [...s, f]))
 
   return (
-    <SoftBackground>
-      <View style={{ flex: 1 }}>
-        <SafeAreaView style={{ flex: 1 }}>
-          <DemoHeader title="Git Project" />
-          <ScrollFade>
-            <ScrollView
-              contentContainerStyle={styles.content}
-              showsVerticalScrollIndicator={false}
-            >
-              {/* Repo card */}
+    <View style={{ flex: 1 }}>
+      {/* The drawer blurs this target (a sibling of the drawer). SoftBackground
+          lives INSIDE the target so the blur's backing is the themed gradient —
+          otherwise Android fills the transparent gaps with white. */}
+      <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
+        <SoftBackground>
+          <SafeAreaView style={{ flex: 1 }}>
+            <DemoHeader title="Git Project" />
+            <ScrollFade>
+              <ScrollView
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+              >
                 <View style={styles.cardInner}>
                   <View style={styles.repoTitleRow}>
-                    <Octicons name="repo" size={18} color={colorAccent.toString()} />
-                    <SoftText variant="bold" style={{ textDecorationLine: 'underline' }}>picked-frames / react-native-soft-ui</SoftText>
+                    <Octicons
+                      name="repo"
+                      size={18}
+                      color={colorAccent.toString()}
+                    />
+                    <SoftText
+                      variant="bold"
+                      style={{ textDecorationLine: 'underline' }}
+                    >
+                      picked-frames / react-native-soft-ui
+                    </SoftText>
                   </View>
-                  <SoftText variant="subtext" style={styles.muted} numberOfLines={2}>
-                    A neumorphic component library for React Native, built on Skia.
+                  <SoftText
+                    variant="subtext"
+                    style={styles.muted}
+                    numberOfLines={2}
+                  >
+                    A neumorphic component library for React Native, built on
+                    Skia.
                   </SoftText>
                   <View style={styles.chipRow}>
                     <SoftChip label="TypeScript" />
@@ -167,134 +222,187 @@ export default function GitProjLayout() {
                   </View>
                 </View>
 
-              {/* Milestone progress */}
                 <View style={styles.cardInner}>
                   <View style={styles.spaceBetween}>
                     <SoftText>Milestone · v0.1.0</SoftText>
-                    <SoftText variant="subtext" style={styles.muted}>14 / 20 closed</SoftText>
+                    <SoftText variant="subtext" style={styles.muted}>
+                      14 / 20 closed
+                    </SoftText>
                   </View>
-                  <SoftProgress accessibilityLabel="Milestone progress" value={0.7} />
+                  <SoftProgress
+                    accessibilityLabel="Milestone progress"
+                    value={0.7}
+                  />
                 </View>
 
-              <SoftDivider />
+                <SoftDivider />
 
-              <View style={[styles.spaceBetween, styles.shadowPadding]}>
-                <SoftText variant="bold" style={styles.sectionTitle}>Pull requests</SoftText>
-                <SoftText variant="subtext" style={styles.muted}>{PULLS.length}</SoftText>
-              </View>
+                <View style={[styles.spaceBetween, styles.shadowPadding]}>
+                  <SoftText variant="bold" style={styles.sectionTitle}>
+                    Pull requests
+                  </SoftText>
+                  <SoftText variant="subtext" style={styles.muted}>
+                    {PULLS.length}
+                  </SoftText>
+                </View>
 
-              {/* PR list — same card as issues, but the meta chips are two
-                  SoftThemeScope-recolored chips: green additions, red deletions. */}
-              {PULLS.map((pr) => (
-                <SoftCard key={pr.id} fullWidth borderRadius={16}>
-                  <View style={styles.cardInner}>
-                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-                      <View style={{ flex: 4, gap: 4 }}>
-                        <View style={[styles.idRow, styles.muted]}>
-                          <Octicons name="git-pull-request" size={13} color={colorFont.toString()} />
-                          <SoftText variant="subtext">#{pr.id}</SoftText>
+                {PULLS.map((pr) => (
+                  <SoftCard key={pr.id} fullWidth borderRadius={16}>
+                    <View style={styles.cardInner}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'flex-start',
+                          gap: 8,
+                        }}
+                      >
+                        <View style={{ flex: 4, gap: 4 }}>
+                          <View style={[styles.idRow, styles.muted]}>
+                            <Octicons
+                              name="git-pull-request"
+                              size={13}
+                              color={colorAccent.toString()}
+                            />
+                            <SoftText variant="subtext">#{pr.id}</SoftText>
+                          </View>
+                          <SoftText style={styles.issueTitle}>
+                            {pr.title}
+                          </SoftText>
                         </View>
-                        <SoftText style={styles.issueTitle}>{pr.title}</SoftText>
-                      </View>
-                      <View style={{ flexShrink: 1 }}>
-                        <SoftButton
-                          accessibilityLabel="Open pull request"
-                          borderRadius={8}
-                          onPress={() => {}}
-                        >
-                          <Ionicons name="git-pull-request-outline" size={16} color={colorFont.toString()} />
-                        </SoftButton>
-                      </View>
-                    </View>
-                    <SoftDivider inset thickness={2} />
-                    <View style={styles.issueMetaRow}>
-                      <View style={styles.issueNumberCol} />
-                      <View style={styles.chipCol}>
-                        <SoftThemeScope override={{ colorAccent: ADDITIONS }}>
-                          <SoftChip label={`+${pr.additions}`} selected selectedVariant="inset" />
-                        </SoftThemeScope>
-                        <SoftThemeScope override={{ colorAccent: DELETIONS }}>
-                          <SoftChip label={`-${pr.deletions}`} selected selectedVariant="inset" />
-                        </SoftThemeScope>
-                      </View>
-                    </View>
-                  </View>
-                </SoftCard>
-              ))}
-
-              <SoftDivider />
-
-              <View style={[styles.spaceBetween, styles.shadowPadding]}>
-                <SoftText variant="bold" style={styles.sectionTitle}>Open issues</SoftText>
-                <SoftText variant="subtext" style={styles.muted}>{ISSUES.length}</SoftText>
-              </View>
-
-              {/* Issue list */}
-              {ISSUES.map((issue) => (
-                <SoftCard key={issue.id} fullWidth borderRadius={16}>
-                  <View style={styles.cardInner}>
-                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-                      <View style={{ flex: 4 }}>
-                        <View style={[styles.idRow, styles.muted]}>
-                          <Octicons name="issue-opened" size={13} color={colorFont.toString()} />
-                          <SoftText variant="subtext">#{issue.id}</SoftText>
+                        <View style={{ flexShrink: 1 }}>
+                          <SoftButton
+                            accessibilityLabel="Open pull request"
+                            borderRadius={8}
+                            onPress={() => {}}
+                          >
+                            <Ionicons
+                              name="logo-octocat"
+                              size={16}
+                              color={colorFont.toString()}
+                            />
+                          </SoftButton>
                         </View>
-                        <SoftText style={styles.issueTitle}>{issue.title}</SoftText>
                       </View>
-                      <View style={{ flexShrink: 1 }}>
-                        <SoftButton
-                          accessibilityLabel="Open issue"
-                          borderRadius={8}
-                          onPress={() => {}}
-                        >
-                          <Ionicons name="logo-octocat" size={16} color={colorFont.toString()} />
-                        </SoftButton>
+                      <SoftDivider inset thickness={2} />
+                      <View style={styles.issueMetaRow}>
+                        <View style={styles.issueNumberCol} />
+                        <View style={styles.chipCol}>
+                          <SoftThemeScope override={{ colorAccent: ADDITIONS }}>
+                            <SoftChip
+                              label={`+${pr.additions}`}
+                              selected
+                              selectedVariant="inset"
+                            />
+                          </SoftThemeScope>
+                          <SoftThemeScope override={{ colorAccent: DELETIONS }}>
+                            <SoftChip
+                              label={`-${pr.deletions}`}
+                              selected
+                              selectedVariant="inset"
+                            />
+                          </SoftThemeScope>
+                        </View>
                       </View>
                     </View>
-                    <SoftDivider inset thickness={2} />
-                    <View style={styles.issueMetaRow}>
-                      <View style={styles.issueNumberCol}>
+                  </SoftCard>
+                ))}
+
+                <SoftDivider />
+
+                <View style={[styles.spaceBetween, styles.shadowPadding]}>
+                  <SoftText variant="bold" style={styles.sectionTitle}>
+                    Open issues
+                  </SoftText>
+                  <SoftText variant="subtext" style={styles.muted}>
+                    {ISSUES.length}
+                  </SoftText>
+                </View>
+
+                {ISSUES.map((issue) => (
+                  <SoftCard key={issue.id} fullWidth borderRadius={16}>
+                    <View style={styles.cardInner}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'flex-start',
+                          gap: 8,
+                        }}
+                      >
+                        <View style={{ flex: 4 }}>
+                          <View style={[styles.idRow, styles.muted]}>
+                            <Octicons
+                              name="issue-opened"
+                              size={13}
+                              color={colorAccent.toString()}
+                            />
+                            <SoftText variant="subtext">#{issue.id}</SoftText>
+                          </View>
+                          <SoftText style={styles.issueTitle}>
+                            {issue.title}
+                          </SoftText>
+                        </View>
+                        <View style={{ flexShrink: 1 }}>
+                          <SoftButton
+                            accessibilityLabel="Open issue"
+                            borderRadius={8}
+                            onPress={() => {}}
+                          >
+                            <Ionicons
+                              name="logo-octocat"
+                              size={16}
+                              color={colorFont.toString()}
+                            />
+                          </SoftButton>
+                        </View>
                       </View>
-                      <View style={styles.chipCol}>
-                        {issue.labels.map((l) => (
-                          <SoftChip key={l} label={l} />
-                        ))}
+                      <SoftDivider inset thickness={2} />
+                      <View style={styles.issueMetaRow}>
+                        <View style={styles.issueNumberCol}></View>
+                        <View style={styles.chipCol}>
+                          {issue.labels.map((l) => (
+                            <SoftChip key={l} label={l} />
+                          ))}
+                        </View>
                       </View>
                     </View>
-                  </View>
-                </SoftCard>
-              ))}
-            </ScrollView>
-          </ScrollFade>
+                  </SoftCard>
+                ))}
+              </ScrollView>
+            </ScrollFade>
 
-          {/* Floating filter button */}
-          <View style={styles.fab} pointerEvents="box-none">
-            <FlatFab
-              color={colorAccent.toString()}
-              iconColor={colorAccentFont.toString()}
-              onPress={() => setDrawerOpen(true)}
-            />
-          </View>
-        </SafeAreaView>
+            <View style={styles.fab} pointerEvents="box-none">
+              <FlatFab
+                color={colorAccent.toString()}
+                iconColor={colorAccentFont.toString()}
+                onPress={() => setDrawerOpen(true)}
+              />
+            </View>
+          </SafeAreaView>
+        </SoftBackground>
+      </BlurTargetView>
 
-        {/* Glass bottom drawer */}
-        {drawerOpen && (
-          <>
-            <Pressable
-              style={[styles.backdrop, { bottom: drawerHeight }]}
-              onPress={() => setDrawerOpen(false)}
-              accessibilityRole="button"
-              accessibilityLabel="Close filters"
-            />
-            <Animated.View
-              entering={SlideInDown}
-              exiting={SlideOutDown}
-              style={styles.drawerWrap}
-              onLayout={(e) => setDrawerHeight(e.nativeEvent.layout.height)}
+      {drawerOpen && (
+        <>
+          <Pressable
+            style={[styles.backdrop, { bottom: drawerHeight }]}
+            onPress={() => setDrawerOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Close filters"
+          />
+          <Animated.View
+            entering={SlideInDown}
+            exiting={SlideOutDown}
+            style={styles.drawerWrap}
+            onLayout={(e) => setDrawerHeight(e.nativeEvent.layout.height)}
+          >
+            <SoftGlassCard
+              fullWidth
+              borderRadius={28}
+              style={styles.drawer}
+              blurTarget={blurTarget}
             >
-              <SoftGlassCard fullWidth borderRadius={28} style={styles.drawer}>
-                <View style={styles.drawerBody}>
-                  <View style={styles.handle} />
+              <View style={styles.drawerBody}>
+                <View style={styles.handle} />
                 <SoftText variant="heading">Filter issues</SoftText>
                 <View style={styles.drawerChips}>
                   {FILTERS.map((f) => (
@@ -309,19 +417,18 @@ export default function GitProjLayout() {
                     />
                   ))}
                 </View>
-                  <FlatButton
-                    label="Apply"
-                    onPress={() => setDrawerOpen(false)}
-                    color={colorAccent.toString()}
-                    labelColor={colorAccentFont.toString()}
-                  />
-                </View>
-              </SoftGlassCard>
-            </Animated.View>
-          </>
-        )}
-      </View>
-    </SoftBackground>
+                <FlatButton
+                  label="Apply"
+                  onPress={() => setDrawerOpen(false)}
+                  color={colorAccent.toString()}
+                  labelColor={colorAccentFont.toString()}
+                />
+              </View>
+            </SoftGlassCard>
+          </Animated.View>
+        </>
+      )}
+    </View>
   )
 }
 

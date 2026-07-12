@@ -1,6 +1,11 @@
-import { Circle, Color, LinearGradient, vec } from '@shopify/react-native-skia'
 import {
-  LightSource,
+  Circle,
+  type Color,
+  LinearGradient,
+  vec,
+} from '@shopify/react-native-skia'
+import {
+  type LightSource,
   resolveLightVector,
 } from '../../../theming/contexts/SoftThemeProvider'
 
@@ -43,10 +48,15 @@ const KnobFace = ({
 
   return (
     <>
-      {/* Flat top face — solid, no dome */}
       <Circle cx={cx} cy={cy} r={radius} color={colorSurface} />
       {/* Beveled rim: lightens toward the light source, darkens on the far side */}
-      <Circle cx={cx} cy={cy} r={bevelRadius} style="stroke" strokeWidth={bevelWidth}>
+      <Circle
+        cx={cx}
+        cy={cy}
+        r={bevelRadius}
+        style="stroke"
+        strokeWidth={bevelWidth}
+      >
         <LinearGradient
           start={vec(cx + dx * radius, cy + dy * radius)}
           end={vec(cx - dx * radius, cy - dy * radius)}

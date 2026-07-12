@@ -1,7 +1,12 @@
 import MaskedView from '@react-native-masked-view/masked-view'
 import { LinearGradient } from 'expo-linear-gradient'
-import { ReactNode, useState } from 'react'
-import { LayoutChangeEvent, StyleSheet, View, ViewStyle } from 'react-native'
+import { type ReactNode, useState } from 'react'
+import {
+  type LayoutChangeEvent,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native'
 
 export interface ScrollFadeProps {
   children: ReactNode
@@ -13,14 +18,9 @@ export interface ScrollFadeProps {
 }
 
 /**
- * Fades scroll content to transparent at the top/bottom edges by masking it with
- * a vertical gradient — the content dissolves to reveal the background as it
- * scrolls off (no blur/glass). Wrap a ScrollView (or FlatList); scrolling and
- * touches pass straight through the mask.
- *
- * Uses `@react-native-masked-view/masked-view` (already bundled via expo-router /
- * React Navigation, so it works in Expo Go). The mask reads the gradient's alpha:
- * `transparent` hides, `black` shows.
+ * Fades scroll content to transparent at the top/bottom edges via a vertical
+ * gradient mask. Wrap a ScrollView (or FlatList); scrolling and touches pass
+ * through. Uses masked-view (bundled via expo-router, so it works in Expo Go).
  */
 export default function ScrollFade({
   children,

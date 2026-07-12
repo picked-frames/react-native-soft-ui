@@ -1,12 +1,17 @@
-import { Box, BoxShadow, Color, SkRRect } from '@shopify/react-native-skia'
-import { DerivedValue } from 'react-native-reanimated'
+import {
+  Box,
+  BoxShadow,
+  type Color,
+  type SkRRect,
+} from '@shopify/react-native-skia'
+import type { DerivedValue } from 'react-native-reanimated'
 import {
   INNER_SHADOW_BLUR,
   INNER_SHADOW_LENGTH,
   SHINE_WIDTH,
 } from '../../../theming/constants'
 import {
-  LightSource,
+  type LightSource,
   resolveLightVector,
 } from '../../../theming/contexts/SoftThemeProvider'
 
@@ -31,7 +36,6 @@ const Surface = ({
 
   return (
     <Box box={surface} color={colorRoot}>
-      {/* Inner shadow - creates concave/convex effect */}
       <BoxShadow
         dx={-dx * INNER_SHADOW_LENGTH}
         dy={-dy * INNER_SHADOW_LENGTH}
@@ -47,7 +51,6 @@ const Surface = ({
         inner
       />
 
-      {/* Inner shine - edge highlights */}
       {pressed ? null : (
         <>
           <BoxShadow

@@ -1,5 +1,10 @@
-import { rect, rrect, SkRRect, SkSize } from '@shopify/react-native-skia'
-import { DerivedValue, useDerivedValue } from 'react-native-reanimated'
+import {
+  rect,
+  rrect,
+  type SkRRect,
+  type SkSize,
+} from '@shopify/react-native-skia'
+import { type DerivedValue, useDerivedValue } from 'react-native-reanimated'
 import {
   CORNER_RADIUS,
   GAP_WIDTH,
@@ -36,7 +41,6 @@ export const useSoftLayers = (
     Math.max(0, minSide / 2 - LIP_WIDTH - GAP_WIDTH - 1)
   )
 
-  // Layer 1: Lip (base layer with outer shadows)
   const lip = useDerivedValue(
     () =>
       rrect(
@@ -67,7 +71,6 @@ export const useSoftLayers = (
     [size, effectiveRadius, offset]
   )
 
-  // Layer 3: Main surface (with inner shines)
   const surface = useDerivedValue(
     () =>
       rrect(

@@ -1,27 +1,60 @@
 # react-native-soft-ui
 
-A neumorphic (soft UI) component library for **React Native & Expo**, rendered with [Skia](https://shopify.github.io/react-native-skia/) and animated with [Reanimated](https://docs.swmansion.com/react-native-reanimated/) — with live, runtime-switchable theming.
+![Really Really Ridiculously Good Looking](https://img.shields.io/badge/%E2%9C%93-Really%20Really%20Ridiculously%20Good%20Looking-cyan)
 
-This is the monorepo. It contains:
+Neumorphism UI library made with accessibility in mind.
 
-- **[`packages/react-native-soft-ui`](./packages/react-native-soft-ui)** — the published library. **[See its README](./packages/react-native-soft-ui/README.md)** for installation, usage, and the component list.
-- **[`example`](./example)** — an Expo showcase app (music player, EQ, Git-style dashboard, fitness tracker, form, and a screen per component), all re-theming live.
+## Gallery
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/picked-frames/react-native-soft-ui/main/docs/zoolander/flume-layout.png" alt="Flume layout demo" width="240"><br>
+      <sub><b>Flume</b></sub>
+    </td>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/picked-frames/react-native-soft-ui/main/docs/zoolander/amped-layout.png" alt="Amped layout demo" width="240"><br>
+      <sub><b>Amped</b></sub>
+    </td>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/picked-frames/react-native-soft-ui/main/docs/zoolander/form-layout.png" alt="Form layout demo" width="240"><br>
+      <sub><b>Form</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/picked-frames/react-native-soft-ui/main/docs/zoolander/git-project-layout.png" alt="Git Project layout demo" width="240"><br>
+      <sub><b>Git Project</b></sub>
+    </td>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/picked-frames/react-native-soft-ui/main/docs/zoolander/fitness-layout.png" alt="Fitness layout demo" width="240"><br>
+      <sub><b>Fitness</b></sub>
+    </td>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/picked-frames/react-native-soft-ui/main/docs/zoolander/knobs.png" alt="Knobs demo" width="240"><br>
+      <sub><b>Knobs</b></sub>
+    </td>
+  </tr>
+</table>
+
+## Requirements
+
+Tested on iOS 18+ devices and Android 16 devices. If you're using a lot of components, you may find performance issues on older devices and lower OS versions.
 
 ## Install (in your app)
 
-```sh
-npm install react-native-soft-ui
-```
+`npm install react-native-soft-ui` — just don't forget to *also install the peer dependencies.*
 
-Then install the peer dependencies and follow the [package README](./packages/react-native-soft-ui/README.md#installation).
-
-## Develop
+## Develop (in this repo)
 
 ```sh
 npm install            # install workspaces
 npm run build          # type-build the library (src → lib)
-npm run example ios    # run the example app (or: android)
+cd example
+npm run start
 ```
+
+Tip: Use Argent from swmansion for quick agent feedback loops, this repo is set up for it.
 
 ## Contributing
 

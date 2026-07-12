@@ -1,7 +1,25 @@
-import { Canvas, Fill, RoundedRect, Shader, Skia } from '@shopify/react-native-skia'
+import {
+  Canvas,
+  Fill,
+  RoundedRect,
+  Shader,
+  Skia,
+} from '@shopify/react-native-skia'
 import { BlurView } from 'expo-blur'
-import { PropsWithChildren, useMemo, useState } from 'react'
-import { LayoutChangeEvent, StyleSheet, View, ViewProps, ViewStyle } from 'react-native'
+import {
+  type PropsWithChildren,
+  type RefObject,
+  useMemo,
+  useState,
+} from 'react'
+import {
+  type LayoutChangeEvent,
+  Platform,
+  StyleSheet,
+  View,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { hexToRgb, withOpacity } from '../../theming/util/colors'
 import { glsl } from '../../utils/shader'
@@ -13,10 +31,19 @@ export interface SoftGlassCardProps extends PropsWithChildren, ViewProps {
   fullWidth?: boolean
   borderRadius?: number
   intensity?: number
+  /**
+   * A ref to a `BlurTargetView` (exported from this library) that wraps the
+   * content this card should blur — i.e. the backdrop behind it. Required
+   * because expo-blur can't blur an arbitrary backdrop on Android without an
+   * explicit target. The BlurTargetView must NOT be an ancestor of this card
+   * (that recurses and crashes on Android) — wrap the backdrop separately.
+   */
+  blurTarget: RefObject<View | null>
 }
 
 // Liquid glass shader — procedural glass highlights/fresnel/refraction overlay.
 // Exported so other glass surfaces (e.g. the SoftSelect dropdown) can reuse it.
+// biome-ignore lint/style/noNonNullAssertion: Make() only returns null on a compile error, and this shader source is a static, known-valid string.
 export const liquidGlassSource = Skia.RuntimeEffect.Make(glsl`
 uniform vec2 resolution;
 uniform float borderRadius;
@@ -107,6 +134,7 @@ const SoftGlassCard = ({
   fullWidth,
   borderRadius = 24,
   intensity = 40,
+  blurTarget,
   ...rest
 }: SoftGlassCardProps) => {
   const { colorLight, isDark } = useSoftTheme()
@@ -119,7 +147,6 @@ const SoftGlassCard = ({
 
   const { width: measuredWidth, height: measuredHeight } = dimensions
 
-  // Parse lightColor hex to normalized RGB for the shader
   const lightRGB = useMemo(() => hexToRgb(colorLight), [colorLight])
 
   return (
@@ -132,14 +159,16 @@ const SoftGlassCard = ({
       onLayout={onLayout}
       {...rest}
     >
-      {/* Native blur — captures real content behind the card */}
+      {/* Native blur of the backdrop. On Android a real blur needs an explicit
+          target view (from a SoftBackground ancestor or the blurTarget prop);
+          without one it falls back to a translucent tint. iOS blurs implicitly. */}
       <BlurView
-        intensity={intensity}
         tint={isDark ? 'dark' : 'light'}
+        blurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
+        blurReductionFactor={Platform.OS === 'android' ? 3 : undefined}
+        blurTarget={Platform.OS === 'android' ? blurTarget : undefined}
         style={[StyleSheet.absoluteFill, { borderRadius, overflow: 'hidden' }]}
       />
-
-      {/* Shader overlay — liquid glass highlights & fresnel */}
       {measuredWidth > 0 && measuredHeight > 0 && (
         <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
           <Fill>
@@ -153,7 +182,6 @@ const SoftGlassCard = ({
             />
           </Fill>
 
-          {/* Border highlight */}
           <RoundedRect
             x={0.5}
             y={0.5}
@@ -166,7 +194,6 @@ const SoftGlassCard = ({
           />
         </Canvas>
       )}
-
       <View style={styles.content}>{children}</View>
     </View>
   )

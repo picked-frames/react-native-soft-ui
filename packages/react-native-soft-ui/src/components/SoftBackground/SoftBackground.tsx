@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient'
-import { ReactNode, useMemo } from 'react'
-import { ColorValue, View } from 'react-native'
+import { type ReactNode, useMemo } from 'react'
+import { type ColorValue, View } from 'react-native'
 import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 

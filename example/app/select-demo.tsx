@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  CONTENT_SHADOW_MARGIN,
+  SoftBackground,
+  SoftSelect,
+  SoftText,
+} from 'react-native-soft-ui'
 import DemoHeader from './components/DemoHeader/DemoHeader'
 import ScrollFade from './components/ScrollFade/ScrollFade'
-import { SoftBackground } from 'react-native-soft-ui'
-import { SoftSelect } from 'react-native-soft-ui'
-import { SoftText } from 'react-native-soft-ui'
-import { CONTENT_SHADOW_MARGIN } from 'react-native-soft-ui'
 
 const FRUITS = [
   { label: 'Apple', value: 'apple' },
@@ -59,7 +61,6 @@ export default function DemoSelect() {
               {LOREM_LONG}
             </SoftText>
 
-            {/* Near the bottom of the screen: the panel should flip above. */}
             <SoftText variant="bold" style={styles.label}>
               Vegetable (bottom — panel flips up)
             </SoftText>
@@ -80,5 +81,9 @@ export default function DemoSelect() {
 const styles = StyleSheet.create({
   content: { padding: 24, gap: 16, paddingTop: 32 },
   label: { marginLeft: CONTENT_SHADOW_MARGIN },
-  paragraph: { marginHorizontal: CONTENT_SHADOW_MARGIN, marginTop: 8, lineHeight: 22 },
+  paragraph: {
+    marginHorizontal: CONTENT_SHADOW_MARGIN,
+    marginTop: 8,
+    lineHeight: 22,
+  },
 })

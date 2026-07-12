@@ -1,9 +1,7 @@
 {
   "expo": {
     "scheme": "skia",
-    "plugins": [
-      "expo-router"
-    ],
+    "plugins": ["expo-router"],
     "name": "react-native-soft-ui",
     "slug": "react-native-soft-ui",
     "android": {

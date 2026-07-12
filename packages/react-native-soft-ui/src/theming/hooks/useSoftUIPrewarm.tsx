@@ -1,9 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { InteractionManager, StyleSheet, View } from 'react-native'
+import { type ReactNode, useEffect, useState } from 'react'
+import { StyleSheet, View } from 'react-native'
+
+// requestIdleCallback / cancelIdleCallback are React Native runtime globals but
+// aren't in RN's type definitions, so declare their signatures here.
+declare function requestIdleCallback(
+  callback: () => void,
+  options?: { timeout: number }
+): number
+declare function cancelIdleCallback(handle: number): void
+
 import SoftButton from '../../components/SoftButton/SoftButton'
 import SoftCard from '../../components/SoftCard/SoftCard'
 import SoftCircularProgress from '../../components/SoftCircularProgress/SoftCircularProgress'
-import SoftGlassCard from '../../components/SoftGlassCard/SoftGlassCard'
 import SoftHorizontalSlider from '../../components/SoftSliders/SoftHorizontalSlider'
 import SoftSwitch from '../../components/SoftSwitch/SoftSwitch'
 
@@ -33,7 +41,6 @@ const DefaultPrewarmSet = () => (
     </SoftButton>
     <SoftCard width={40} height={40} />
     <SoftCard width={40} height={40} inset />
-    <SoftGlassCard width={40} height={40} />
     <SoftSwitch value={false} accessibilityLabel="prewarm" />
     <SoftCircularProgress value={0.5} accessibilityLabel="prewarm" />
     <SoftHorizontalSlider value={0.5} accessibilityLabel="prewarm" />
@@ -66,7 +73,9 @@ const DefaultPrewarmSet = () => (
  * is dev-bundle overhead that largely disappears in a release build. Measure a
  * production build before deciding you need this.
  */
-export function useSoftUIPrewarm(options: SoftUIPrewarmOptions = {}): ReactNode {
+export function useSoftUIPrewarm(
+  options: SoftUIPrewarmOptions = {}
+): ReactNode {
   const { enabled = true, delayMs = 0, holdMs = 4000, content } = options
   const [warming, setWarming] = useState(false)
 
@@ -76,17 +85,21 @@ export function useSoftUIPrewarm(options: SoftUIPrewarmOptions = {}): ReactNode 
     let delayTimer: ReturnType<typeof setTimeout> | undefined
     let holdTimer: ReturnType<typeof setTimeout> | undefined
 
-    // Wait for the app's initial mount / navigation to settle so prewarming
-    // never competes with the work the user is actually waiting on.
-    const task = InteractionManager.runAfterInteractions(() => {
-      delayTimer = setTimeout(() => {
-        setWarming(true)
-        holdTimer = setTimeout(() => setWarming(false), holdMs)
-      }, delayMs)
-    })
+    // Warm once the JS thread goes idle after the app's initial mount, so
+    // prewarming never competes with the work the user is actually waiting on.
+    // The timeout guarantees it still fires on a perpetually busy thread.
+    const idle = requestIdleCallback(
+      () => {
+        delayTimer = setTimeout(() => {
+          setWarming(true)
+          holdTimer = setTimeout(() => setWarming(false), holdMs)
+        }, delayMs)
+      },
+      { timeout: 1000 }
+    )
 
     return () => {
-      task.cancel()
+      cancelIdleCallback(idle)
       if (delayTimer) clearTimeout(delayTimer)
       if (holdTimer) clearTimeout(holdTimer)
     }
