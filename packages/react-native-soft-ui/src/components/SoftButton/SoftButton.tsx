@@ -69,8 +69,6 @@ const SoftButton = ({
   const { size, onLayout } = useMeasuredSize()
   const { lip, gap, surface } = useSoftLayers(size, borderRadius)
 
-  // Combined inset applied between the outer container and interactive content
-  // (outer shadow + raised lip + gap ring).
   const CONTENT_INSET = SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 
   const customColors = useMemo(() => {

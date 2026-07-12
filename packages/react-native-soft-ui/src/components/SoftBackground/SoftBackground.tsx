@@ -13,7 +13,6 @@ const SoftBackground = ({ children }: SoftBackgroundProps) => {
     useSoftTheme()
 
   const { start, end } = useMemo(() => {
-    // Gradient runs from the lit corner (colorSlightLight) toward the shadow.
     const { dx, dy } = resolveLightVector(lightFromDirection)
     return {
       start: { x: 0.5 + 0.5 * dx, y: 0.5 + 0.5 * dy },

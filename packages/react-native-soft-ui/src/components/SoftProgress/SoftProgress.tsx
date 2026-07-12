@@ -27,25 +27,15 @@ import { withOpacity } from '../../theming/util/colors'
 import Surface from '../art-components/Surface/Surface'
 
 export interface SoftProgressProps extends ViewProps {
-  /** 0–1. Ignored when `indeterminate`. */
   value?: number
-  /** Loop an animated sweep instead of showing a fixed value. */
   indeterminate?: boolean
-  /** 'horizontal' fills left→right; 'vertical' fills bottom→up. */
   orientation?: 'horizontal' | 'vertical'
-  /** Cross-axis size of the bar. */
   thickness?: number
-  /** Main-axis length. Defaults to filling the parent along the bar's run. */
   length?: DimensionValue
   borderRadius?: number
   accessibilityLabel?: string
 }
 
-/**
- * A neumorphic progress bar: an inset (recessed) track with an accent fill.
- * `indeterminate` runs a looping sweep for unknown-duration work. Horizontal
- * fills from the left; vertical fills from the bottom.
- */
 const SoftProgress = ({
   value = 0,
   indeterminate = false,
@@ -71,8 +61,6 @@ const SoftProgress = ({
   const { surface } = useSoftLayers(size, radius, 'small')
   const innerRadius = Math.max(0, radius - LIP_WIDTH - GAP_WIDTH)
 
-  // Inset the fill by the same amount useSoftLayers insets the track surface,
-  // clamped so a thin bar doesn't collapse the fill to zero.
   const cross = isHorizontal ? size.height : size.width
   const trackInset =
     Math.min(
@@ -135,7 +123,6 @@ const SoftProgress = ({
       )
     }
 
-    // Vertical — anchored at the bottom; indeterminate sweeps bottom→up.
     if (indeterminate) {
       const segH = innerH * 0.35
       const start = trackInset - segH + (1 - sweep.value) * (innerH + segH)

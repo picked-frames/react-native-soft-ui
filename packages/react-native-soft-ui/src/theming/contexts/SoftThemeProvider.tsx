@@ -21,13 +21,10 @@ export enum LightDirection {
   BOTTOM_RIGHT = 'bottomright',
 }
 
-/** A normalized light vector, pointing from the surface toward the light source. */
 export type LightVector = { dx: number; dy: number }
 
-/** Either a named corner preset or a raw normalized vector (from an angle). */
 export type LightSource = LightDirection | LightVector
 
-/** Corner presets expressed as angles (degrees, 0 = from top, clockwise positive). */
 export const LIGHT_DIRECTION_ANGLES: Record<LightDirection, number> = {
   [LightDirection.TOP_LEFT]: -45,
   [LightDirection.TOP_RIGHT]: 45,
@@ -118,8 +115,6 @@ export const SoftThemeProvider = ({
       )
       Object.assign(newTheme, newColors)
       Object.assign(newTheme, themeInput)
-      // Reset the (optional) on-accent font from the input so a partial
-      // Object.assign can't leave a stale value carried over from the prior theme.
       newTheme.colorAccentFont = themeInput.colorAccentFont
       newTheme.isDark = tinycolor(newTheme.colorRoot as string).isDark()
       setTheme(newTheme)
@@ -128,10 +123,6 @@ export const SoftThemeProvider = ({
   )
 
   const value = useMemo(() => {
-    // When a theme specifies an arbitrary angle, resolve it to a vector here so
-    // every downstream consumer gets the same normalized light source.
-    // Use lightAngle only when it's a finite number; otherwise fall back to the
-    // corner preset so a bad value (NaN/Infinity) can't silently kill all shadows.
     const lightFromDirection: LightSource =
       theme.lightAngle != null && Number.isFinite(theme.lightAngle)
         ? getLightVector(theme.lightAngle)
@@ -208,7 +199,6 @@ export const SoftThemeProvider = ({
   )
 }
 
-/** A partial theme patch for `SoftThemeScope` — any subset of the theme colors. */
 export type SoftThemeOverride = Partial<ISoftThemeInput>
 
 /**
@@ -234,7 +224,6 @@ export const SoftThemeScope = ({
     const colorRoot = override.colorRoot ?? parent.colorRoot
     const accentRaw = override.colorAccent ?? parent.colorAccent
 
-    // Re-derive shadows/gap/font/slights only when root or accent changed.
     const derived =
       rootChanged || accentChanged
         ? getColorsFromRootAndAccent(colorRoot, accentRaw)
@@ -248,16 +237,12 @@ export const SoftThemeScope = ({
       isDark: tinycolor(colorRoot).isDark(),
     } as ISoftThemeContext
 
-    // Keep the accent ≥3:1 vs the (possibly new) root.
     merged.colorAccent = ensureAccentContrast(accentRaw, colorRoot)
-    // On-accent text: explicit override → re-derive if the accent changed →
-    // otherwise keep the parent's already-resolved on-accent color.
     merged.colorAccentFont =
       override.colorAccentFont ??
       (accentChanged
         ? deriveOnAccentColor(merged.colorAccent)
         : parent.colorAccentFont)
-    // Light: re-resolve only if the override touches it; else keep the parent's.
     if (override.lightAngle != null && Number.isFinite(override.lightAngle)) {
       merged.lightFromDirection = getLightVector(override.lightAngle)
     } else if (override.lightFromDirection != null) {

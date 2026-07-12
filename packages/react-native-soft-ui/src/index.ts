@@ -57,7 +57,7 @@ export {
   SoftTextVariant,
 } from './components/SoftText/SoftText'
 export * from './theming/constants'
-// ─── Theming ─────────────────────────────────────────────────────────────────
+// ─── Theming & Hooks ─────────────────────────────────────────────────────────────────
 export * from './theming/contexts/SoftThemeProvider'
 export * from './theming/hooks/useMeasuredSize'
 export * from './theming/hooks/useSoftLayers'

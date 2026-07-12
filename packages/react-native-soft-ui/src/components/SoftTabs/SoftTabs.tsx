@@ -39,7 +39,6 @@ import SoftText from '../SoftText/SoftText'
 export interface SoftTab {
   key: string
   label?: string
-  /** Render prop so the icon can recolor with the tab's active/inactive state. */
   icon?: (color: string) => ReactNode
   accessibilityLabel?: string
 }
@@ -49,29 +48,15 @@ export interface SoftTabsProps extends ViewProps {
   value: string
   onValueChange: (key: string) => void
   height?: number
-  /** Explicit width. Ignored when `fullWidth` (the default) is true. */
   width?: number
-  /** Stretch to the parent's width (default). Set false to size to `width`. */
   fullWidth?: boolean
   borderRadius?: number
-  /** Fill the selected tab with the accent color (on-accent label). Default
-   *  false = a plain pressed (root-colored) key with an accent label. */
   fillSelected?: boolean
-  /** Dim and disable interaction for the whole tab bar. */
   disabled?: boolean
 }
 
-// The surface (inner face) sits this far inside the canvas — the same inset the
-// neumorphic onion uses (drop-shadow offset + lip + gap). Every segment lives in
-// this region, so the content row is inset by the same amount to line up.
 const SURFACE_INSET = SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 
-/**
- * Build a rounded-rect path with per-corner control, so an end segment can round
- * its outer corners (to match the container) while its inner edge stays square —
- * the "joined at the sides" look. `arcToTangent` with radius 0 yields a sharp
- * corner, so square edges just pass 0.
- */
 const makeSegmentPath = (
   x0: number,
   x1: number,
@@ -83,8 +68,7 @@ const makeSegmentPath = (
 ): SkPath => {
   const rl = roundLeft ? radius : 0
   const rr = roundRight ? radius : 0
-  // Build via PathBuilder (the SkPath mutation API — moveTo/close/etc. — is
-  // deprecated in newer react-native-skia).
+
   return Skia.PathBuilder.Make()
     .moveTo(x0 + rl, top)
     .lineTo(x1 - rr, top)
@@ -99,11 +83,6 @@ const makeSegmentPath = (
     .build()
 }
 
-/**
- * The Skia layer: an extruded pill (outer shadows + gap + raised surface), thin
- * gap-color seams dividing it into equal segments, and — for the selected tab —
- * an accent-filled segment pressed into the surface with inner shadows.
- */
 const TabsCanvas = ({
   size,
   count,
@@ -128,7 +107,6 @@ const TabsCanvas = ({
   const { lip, gap, surface } = useSoftLayers(size, borderRadius)
   const { dx, dy } = resolveLightVector(lightFromDirection)
 
-  // Inner-face geometry (matches the surface rrect from useSoftLayers).
   const left = SURFACE_INSET
   const right = size.width - SURFACE_INSET
   const top = SURFACE_INSET
@@ -136,11 +114,7 @@ const TabsCanvas = ({
   const surfaceRadius = Math.max(0, borderRadius - LIP_WIDTH - GAP_WIDTH)
   const segWidth = count > 0 ? (right - left) / count : 0
 
-  // The selected key: an accent fill (on-accent shadows) when `fillSelected`, else
-  // a plain root-colored carve using the theme's own light/dark inset shadows.
   const keyColor = fillSelected ? colorAccent : colorRoot
-  // Only derive the accent-tinted inset shadows when the selected key is actually
-  // accent-filled; otherwise the theme's own light/dark are used as-is.
   const keyDark = fillSelected
     ? tinycolor(colorAccent.toString()).darken(9).toString()
     : colorDark
@@ -163,7 +137,6 @@ const TabsCanvas = ({
     )
   }, [selectedIndex, count, segWidth, bottom, surfaceRadius, size.width])
 
-  // Internal seam lines (skip the boundary that the selected key covers anyway).
   const seams = useMemo(() => {
     const xs: number[] = []
     for (let i = 1; i < count; i += 1) xs.push(left + i * segWidth)
@@ -174,7 +147,7 @@ const TabsCanvas = ({
 
   return (
     <Canvas style={StyleSheet.absoluteFill}>
-      {/* Extruded pill: raised base the unselected tabs read against. */}
+      {/* Extruded pill */}
       <OuterShadows
         lip={lip}
         colorRoot={colorRoot}
@@ -192,7 +165,7 @@ const TabsCanvas = ({
         lightFromDirection={lightFromDirection}
       />
 
-      {/* Thin gap-color seams between segments. */}
+      {/* Thin gap-color seams between segments */}
       {seams.map((x, i) => (
         <Rect
           // biome-ignore lint/suspicious/noArrayIndexKey: seams are a fixed-length positional list that never reorders
@@ -205,8 +178,6 @@ const TabsCanvas = ({
         />
       ))}
 
-      {/* Selected: accent key pressed into the surface. Drawn last so it covers
-          its own adjoining seams — its edges become the division. */}
       {selectedPath && (
         <Path path={selectedPath} color={keyColor}>
           <Shadow
@@ -229,8 +200,6 @@ const TabsCanvas = ({
   )
 }
 
-/** One tab cell's content. Shrinks slightly when selected — the same depth cue
- *  as a pressed SoftButton — so it reads as pushed into the accent key. */
 const TabCell = ({
   tab,
   selected,
@@ -245,7 +214,6 @@ const TabCell = ({
   disabled?: boolean
 }) => {
   const { colorAccent, colorAccentFont, colorFont } = useSoftTheme()
-  // On an accent fill use the on-accent color; on a plain carve use the accent.
   const selectedColor = fillSelected ? colorAccentFont : colorAccent
   const color = (
     selected ? selectedColor : withOpacity(colorFont, 0.5)
@@ -288,11 +256,6 @@ const TabCell = ({
   )
 }
 
-/**
- * A segmented tab bar: one extruded pill divided into equal segments that meet at
- * thin gap-color seams (SoftButtons joined at the sides). The active segment is an
- * accent-filled key pressed into the surface; its label/icon use the on-accent color.
- */
 // Dev-only guard so the a11y warning fires at most once, not every render.
 let warnedMissingTabLabel = false
 

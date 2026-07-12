@@ -69,5 +69,5 @@ export const DURATION = {
 } as const
 
 /* Minimum interactive touch target (pt) per WCAG / platform HIG. Small controls
- * pad to this via hitSlop rather than growing their visual size. */
+ * pad to this via hitSlop */
 export const MIN_TOUCH_TARGET = 44

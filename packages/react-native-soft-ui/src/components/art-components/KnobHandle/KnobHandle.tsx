@@ -23,24 +23,10 @@ export interface KnobHandleProps {
   colorRoot: Color
   colorLight: Color
   colorDark: Color
-  /** Fixed world light vector (points toward the light source). */
   lightVector: LightVector
-  /** Handle rotation in degrees (0 = up, clockwise +), matching the enclosing Group transform. */
   angle: SharedValue<number>
 }
 
-/**
- * The raised capsule indicator for SoftKnob's `handle` variant.
- *
- * A rotating raised bar can't reuse the flat `OuterShadows`/`Surface` art-
- * components: those bake their highlight/shadow offsets from the global light,
- * but the handle is drawn inside a rotated `Group`, so that shading would spin
- * with the bar and end up lit from the wrong side once it points away from the
- * light. Here we counter-rotate the world light into the handle's local frame
- * (rotate by -angle) as a Reanimated derived value, so after the Group applies
- * +angle the neumorphic shading lands back on the real, fixed light direction —
- * and it updates smoothly on the UI thread as the knob turns.
- */
 const KnobHandle = ({
   lip,
   surface,
@@ -52,7 +38,7 @@ const KnobHandle = ({
 }: KnobHandleProps) => {
   const { dx: Dx, dy: Dy } = lightVector
 
-  // World light expressed in the handle's own (rotated) coordinate frame.
+  // Adapt ight direction based on current rotation
   const local = useDerivedValue(() => {
     const t = (angle.value * Math.PI) / 180
     const c = Math.cos(t)
@@ -61,13 +47,11 @@ const KnobHandle = ({
     return { dx: Dx * c + Dy * s, dy: -Dx * s + Dy * c }
   })
 
-  // Outer drop shadow (dark away from light, light toward it).
   const outerDarkDx = useDerivedValue(() => -local.value.dx * SHADOW_TWO_LENGTH)
   const outerDarkDy = useDerivedValue(() => -local.value.dy * SHADOW_TWO_LENGTH)
   const outerLightDx = useDerivedValue(() => local.value.dx * SHADOW_TWO_LENGTH)
   const outerLightDy = useDerivedValue(() => local.value.dy * SHADOW_TWO_LENGTH)
 
-  // Inner shadows that give the bar its raised (convex) pillow.
   const innerHiDx = useDerivedValue(() => -local.value.dx * INNER_SHADOW_LENGTH)
   const innerHiDy = useDerivedValue(() => -local.value.dy * INNER_SHADOW_LENGTH)
   const innerLoDx = useDerivedValue(() => local.value.dx * INNER_SHADOW_LENGTH)

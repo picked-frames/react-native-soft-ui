@@ -16,7 +16,6 @@ import {
   withTiming,
 } from 'react-native-reanimated'
 
-// Intentional slow, deliberate pulse — distinct from the shared DURATION tokens.
 const PULSE_MS = 800
 
 export interface LoadingProgressProps {

@@ -1,8 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-// requestIdleCallback / cancelIdleCallback are React Native runtime globals but
-// aren't in RN's type definitions, so declare their signatures here.
 declare function requestIdleCallback(
   callback: () => void,
   options?: { timeout: number }
@@ -16,7 +14,6 @@ import SoftHorizontalSlider from '../../components/SoftSliders/SoftHorizontalSli
 import SoftSwitch from '../../components/SoftSwitch/SoftSwitch'
 
 export interface SoftUIPrewarmOptions {
-  /** Set false to skip prewarming (e.g. behind a feature flag). Default true. */
   enabled?: boolean
   /** Extra delay (ms) after interactions settle before warming. Default 0. */
   delayMs?: number
@@ -33,7 +30,6 @@ export interface SoftUIPrewarmOptions {
   content?: ReactNode
 }
 
-/** Representative set that warms the shared Skia / Reanimated machinery. */
 const DefaultPrewarmSet = () => (
   <>
     <SoftButton>

@@ -87,37 +87,30 @@ half4 main(vec2 fragCoord) {
 
   float d = sdRoundedBox(p, center, vec4(borderRadius));
 
-  // Outside the rounded rect — fully transparent
   if (d > 0.5) {
     return vec4(0.0);
   }
 
-  // Soft anti-aliased edge
   float edgeAlpha = 1.0 - smoothstep(-0.5, 0.5, d);
 
-  // Glass parameters
   float thickness = 5.0;
 
   vec2  grad   = calculateGradient(fragCoord);
   vec3  normal = getNormal(d, grad, thickness);
   vec3  incident = vec3(0.0, 0.0, -1.0);
 
-  // Fresnel — stronger reflection at edges
   float fresnel = pow(1.0 - abs(dot(incident, normal)), 4.0);
 
-  // Specular highlight — top-left light source
   vec3  lightDir = normalize(vec3(-0.4, -0.6, 1.0));
   vec3  halfVec  = normalize(lightDir - incident);
   float specular = pow(max(dot(normal, halfVec), 0.0), 64.0);
 
-  // Edge glow — brighter near the rounded-rect border
   float edgeDist = 1.0 - smoothstep(0.0, 6.0, abs(d));
 
-  // Combine: base tint + fresnel rim + specular highlight + edge glow
-  vec3 baseTint = lightColor * 0.04;                     // subtle fill tint
-  vec3 rim      = lightColor * fresnel * 0.25;           // fresnel rim light
-  vec3 spec     = vec3(1.0) * specular * 0.4;            // specular dot
-  vec3 edge     = lightColor * edgeDist * 0.12;          // inner edge glow
+  vec3 baseTint = lightColor * 0.04;                     
+  vec3 rim      = lightColor * fresnel * 0.25;           
+  vec3 spec     = vec3(1.0) * specular * 0.4;            
+  vec3 edge     = lightColor * edgeDist * 0.12;         
 
   vec3 color = baseTint + rim + spec + edge;
   float alpha = (0.04 + fresnel * 0.2 + specular * 0.35 + edgeDist * 0.1) * edgeAlpha;

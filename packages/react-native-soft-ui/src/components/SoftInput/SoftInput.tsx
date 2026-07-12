@@ -30,10 +30,6 @@ export interface SoftInputProps extends Omit<TextInputProps, 'style'> {
   accessibilityLabel?: string
 }
 
-/**
- * A neumorphic text field: the surface is inset (recessed, like a pressed
- * SoftButton) and the gap ring switches to the accent color while focused.
- */
 const SoftInput = ({
   height = 52,
   fullWidth = true,

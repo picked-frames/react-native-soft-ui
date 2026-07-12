@@ -30,7 +30,6 @@ const SoftRadioGroup = ({
   disabled,
   style,
 }: SoftRadioGroupProps) => {
-  // Recursively inject props into SoftRadioButton components
   const injectProps = (child: ReactNode): ReactNode => {
     if (!isValidElement(child)) {
       return child
@@ -52,7 +51,6 @@ const SoftRadioGroup = ({
       return cloneElement(radio, injected)
     }
 
-    // Recurse into non-radio wrapper elements to find nested radios
     const childProps = child.props as { children?: ReactNode }
     if (childProps?.children) {
       return cloneElement(child as ReactElement<{ children?: ReactNode }>, {

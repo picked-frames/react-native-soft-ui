@@ -29,24 +29,14 @@ import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
 export interface SoftCircularProgressProps extends ViewProps {
-  /** 0–1. Ignored when `indeterminate`. */
   value?: number
-  /** Loop a rotating arc instead of showing a fixed value. */
   indeterminate?: boolean
-  /** Overall diameter in px. */
   size?: number
-  /** Ring thickness in px. */
   thickness?: number
-  /** Centered content (e.g. a percentage label). */
   children?: ReactNode
   accessibilityLabel?: string
 }
 
-/**
- * A circular neumorphic progress ring — a recessed track with an accent arc that
- * sweeps clockwise from the top. Borrows the knob's arc geometry. `indeterminate`
- * spins a fixed arc for unknown-duration work.
- */
 const SoftCircularProgress = ({
   value = 0,
   indeterminate = false,
@@ -65,8 +55,6 @@ const SoftCircularProgress = ({
   const ringRadius = Math.max(1, size / 2 - thickness / 2 - 2)
   const clamped = Math.max(0, Math.min(1, value))
 
-  // A full circle, starting at the top (12 o'clock) and running clockwise, so the
-  // Path `start`/`end` trim (0–1) maps to a progress sweep from the top.
   const ring = useMemo(
     () =>
       Skia.PathBuilder.Make()
@@ -84,7 +72,6 @@ const SoftCircularProgress = ({
     [center, ringRadius]
   )
 
-  // Determinate: eased trim end.
   const end = useSharedValue(clamped)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `end` is a stable Reanimated shared value set inside the effect, not a reactive input.
   useEffect(() => {
@@ -92,8 +79,6 @@ const SoftCircularProgress = ({
       end.value = withTiming(clamped, { duration: DURATION.slow })
   }, [clamped, indeterminate])
 
-  // Indeterminate: rotate a fixed quarter arc. Skip the loop under reduced motion
-  // (a static arc is rendered instead) and cancel it when we leave indeterminate.
   const spin = useSharedValue(0)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `spin` is a stable Reanimated shared value driven inside the effect, not a reactive input.
   useEffect(() => {
@@ -127,7 +112,7 @@ const SoftCircularProgress = ({
       {...rest}
     >
       <Canvas style={{ width: size, height: size }}>
-        {/* Recessed track — colorRoot band carved with opposing inner shadows */}
+        {/* Recessed track */}
         <Circle
           cx={center}
           cy={center}

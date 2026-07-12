@@ -57,9 +57,7 @@ export interface SoftSwitchProps {
   onValueChange?: (value: boolean) => void
   showGlow?: boolean
   disabled?: boolean
-  /** Backlight color when on (defaults to the theme accent). */
   onGlowColor?: string
-  /** Backlight color when off. Omit for no glow while off (the default). */
   offGlowColor?: string
   accessibilityLabel: string
 }

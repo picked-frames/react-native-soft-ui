@@ -28,13 +28,8 @@ export const useSoftLayers = (
   gap: DerivedValue<SkRRect>
   surface: DerivedValue<SkRRect>
 } => {
-  // Use ?? not || so an explicit cornerRadius of 0 (square corners) is honored.
   const effectiveRadius = cornerRadius ?? CORNER_RADIUS
   const baseOffset = variant === 'small' ? SMALL_SHADOW_OFFSET : SHADOW_OFFSET
-  // On a very small control (e.g. a thin SoftProgress), the full
-  // shadow + lip + gap inset can exceed half the cross-axis and collapse the
-  // surface to nothing. Shrink the offset so a visible surface always remains.
-  // No-op at normal sizes, where baseOffset already fits.
   const minSide = Math.min(size.width, size.height)
   const offset = Math.min(
     baseOffset,

@@ -38,8 +38,6 @@ const SoftCard = ({
     <View
       onLayout={onLayout}
       style={{
-        // When no height is given, size to content instead of filling the
-        // parent, so a SoftCard behaves like a normal block-level container.
         height,
         width: fullWidth ? '100%' : (width ?? '100%'),
       }}
@@ -68,8 +66,6 @@ const SoftCard = ({
       <View
         style={{
           margin: SHADOW_OFFSET + LIP_WIDTH,
-          // Fill the card when it has a fixed height; size to content when the
-          // height is auto (flex:1's zero basis would otherwise collapse it).
           flex: height != null ? 1 : undefined,
           borderRadius: borderRadius - LIP_WIDTH,
           overflow: 'hidden',

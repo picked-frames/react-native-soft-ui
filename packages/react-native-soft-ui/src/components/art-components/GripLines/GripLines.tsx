@@ -5,10 +5,8 @@ const DEFAULT_SPACING = 6
 const DEFAULT_LENGTH = 9
 
 export interface GripLinesProps {
-  /** Center of the thumb, in canvas coordinates */
   cx: number
   cy: number
-  /** The thumb's long-axis orientation; ridges render perpendicular to it */
   orientation: 'vertical' | 'horizontal'
   color: string
   thickness?: number
@@ -16,12 +14,6 @@ export interface GripLinesProps {
   length?: number
 }
 
-/**
- * Three short parallel "grip" ridges — like the knurling on a physical fader or
- * toggle — drawn perpendicular to the thumb's long edge as a tactile affordance.
- * A vertical (tall) thumb gets horizontal ridges; a horizontal (wide) thumb gets
- * vertical ridges.
- */
 const GripLines = ({
   cx,
   cy,

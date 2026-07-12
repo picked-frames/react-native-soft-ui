@@ -48,11 +48,6 @@ export interface SoftSelectProps {
 
 type Anchor = { x: number; y: number; width: number; height: number }
 
-/**
- * A neumorphic select. The trigger is a raised soft control; the options open in
- * a frosted-glass panel anchored just below it (in a Modal so it escapes any
- * parent clipping).
- */
 const SoftSelect = ({
   options,
   value,
@@ -80,14 +75,8 @@ const SoftSelect = ({
   const [open, setOpen] = useState(false)
   const [anchor, setAnchor] = useState<Anchor | null>(null)
 
-  // Reactive so the panel re-positions when the device rotates. A plain
-  // Dimensions.get() snapshot would stay stale until some unrelated re-render.
   const { width: screenW, height: screenH } = useWindowDimensions()
 
-  // The open panel is anchored to a one-time measurement of the trigger. Once
-  // the window reflows (rotation / split-view resize) that anchor is stale, so
-  // dismiss the menu — reopening re-measures against the new layout. Runs a
-  // harmless no-op on mount and whenever the menu is already closed.
   // biome-ignore lint/correctness/useExhaustiveDependencies: screenW/screenH are listed only to re-run this effect on rotation/resize; the body intentionally doesn't read them.
   useEffect(() => {
     setOpen(false)
@@ -118,13 +107,8 @@ const SoftSelect = ({
     setOpen(false)
   }
 
-  // Anchor to the trigger's outer visible edge (the shadow-padded lip, so the
-  // panel fully covers the control). Open below by default; if the list doesn't
-  // fit, use whichever side has more room, and cap the panel's height to the
-  // space actually available there so options never run off-screen (it scrolls
-  // internally). This matters most in landscape, where vertical room is tight.
   const GAP = 6
-  const MARGIN = 24 // stay clear of the very screen edges / insets
+  const MARGIN = 24
   const contentHeight = options.length * 52 + 8
 
   const visibleBottom = anchor ? anchor.y + anchor.height - SHADOW_OFFSET : 0
@@ -135,13 +119,10 @@ const SoftSelect = ({
   const spaceAbove = visibleTop - GAP - MARGIN
   const fitsBelow = spaceBelow >= contentHeight
   const fitsAbove = spaceAbove >= contentHeight
-  // Prefer below when it fits; otherwise above if it fits; otherwise whichever
-  // side has more room.
   const flip = !fitsBelow && (fitsAbove || spaceAbove > spaceBelow)
   const available = flip ? spaceAbove : spaceBelow
   const panelMax = Math.max(48, Math.min(contentHeight, available))
 
-  // Clamp the panel horizontally so it can't run off either screen edge.
   const panelWidth = anchor ? anchor.width - SHADOW_OFFSET * 2 : 0
   const panelLeft = anchor
     ? Math.min(Math.max(8, anchor.x + SHADOW_OFFSET), screenW - panelWidth - 8)
@@ -193,7 +174,6 @@ const SoftSelect = ({
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            // Match SoftInput's text padding (same inset + 12) so the two align.
             paddingHorizontal: 12,
             opacity: pressed && !disabled ? PRESSED_OPACITY : 1,
           })}
@@ -240,9 +220,6 @@ const SoftSelect = ({
               position: 'absolute',
               left: panelLeft,
               width: panelWidth,
-              // Anchor the flipped panel by its BOTTOM edge so the 6px gap above
-              // the trigger matches the 6px gap below — independent of the panel's
-              // actual height.
               ...(flip
                 ? { bottom: screenH - visibleTop + GAP }
                 : { top: below }),

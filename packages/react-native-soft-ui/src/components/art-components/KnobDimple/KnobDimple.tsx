@@ -22,11 +22,6 @@ export interface KnobDimpleProps {
   lightFromDirection: LightSource
 }
 
-/**
- * A deeply recessed dimple for the knob indicator. Same concave direction as a
- * pressed `Surface`, but with stronger, stacked inner dark shadows so the indent
- * reads as a pronounced physical recess rather than a subtle press.
- */
 const KnobDimple = ({
   box,
   colorRoot,

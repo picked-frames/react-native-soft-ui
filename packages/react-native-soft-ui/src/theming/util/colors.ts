@@ -81,7 +81,6 @@ export const getColorsFromRootAndAccent = (
   // Font color with WCAG AA compliance (4.5:1 contrast)
   const colorFont = getMinimallyCompliant(fontBase, colorRoot, 4.5)
 
-  // Light shadow - lighter version for the highlight side
   const colorLight = tinycolor({
     h: hsl.h,
     s: Math.max(0, hsl.s - 0.1),
@@ -89,7 +88,6 @@ export const getColorsFromRootAndAccent = (
     a: alpha,
   }).toHexString()
 
-  // Dark shadow - darker version for the shadow side
   const colorDark = tinycolor({
     h: hsl.h,
     s: Math.max(0, hsl.s - 0.1),
@@ -99,7 +97,7 @@ export const getColorsFromRootAndAccent = (
 
   // Guardrail: the neumorphic shadows are ±0.05 lightness around the root. A
   // near-black root makes colorDark clamp at black, and a near-white root makes
-  // colorLight clamp at white — that shadow side then can't reach full strength.
+  // colorLight clamp at white
   if (__DEV__) {
     const STEP = 0.05
     if (hsl.l < STEP) {
@@ -113,7 +111,6 @@ export const getColorsFromRootAndAccent = (
     }
   }
 
-  // Slight light - subtle lighter version for gradients
   const colorSlightLight = tinycolor({
     h: hsl.h,
     s: hsl.s,
@@ -121,7 +118,6 @@ export const getColorsFromRootAndAccent = (
     a: alpha,
   }).toHexString()
 
-  // Slight dark - subtle darker version for gradients
   const colorSlightDark = tinycolor({
     h: hsl.h,
     s: hsl.s,
@@ -129,8 +125,6 @@ export const getColorsFromRootAndAccent = (
     a: alpha,
   }).toHexString()
 
-  // Gap color — a soft, desaturated accent tint forming the decorative edge ring.
-  // Kept just above the 3:1 non-text minimum so it reads as a gentle seam, not a hard outline.
   const colorGap = softenToContrast(colorAccent, colorLight, 3.2)
 
   return {

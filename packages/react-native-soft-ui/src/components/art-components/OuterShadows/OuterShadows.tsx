@@ -31,14 +31,9 @@ export interface OuterShadowsProps {
   colorDark: Color
   colorLight: Color
   lightFromDirection: LightSource
-  /** 'small' drops the 3rd tier and scales the shadows down for small controls. */
   variant?: 'default' | 'small'
 }
 
-/**
- * Tiered outer drop shadows (dark toward the light source, light away) that make
- * an element read as raised. `variant='small'` uses 2 tighter tiers.
- */
 const OuterShadows = ({
   lip,
   colorRoot,
@@ -54,7 +49,7 @@ const OuterShadows = ({
 
   return (
     <Box box={lip} color={colorRoot}>
-      {/* Dark tiers — cast toward the light source. */}
+      {/* Dark tiers toward the light source */}
       {tiers.map((t, i) => (
         <BoxShadow
           // biome-ignore lint/suspicious/noArrayIndexKey: shadow tiers are a fixed-length positional list that never reorders
@@ -65,7 +60,7 @@ const OuterShadows = ({
           color={colorDark}
         />
       ))}
-      {/* Light tiers — cast away from the light source. */}
+      {/* Light tiers away from the light source */}
       {tiers.map((t, i) => (
         <BoxShadow
           // biome-ignore lint/suspicious/noArrayIndexKey: shadow tiers are a fixed-length positional list that never reorders

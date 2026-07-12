@@ -20,14 +20,6 @@ export interface KnobShadowProps {
   lightFromDirection: LightSource
 }
 
-/**
- * Drop shadow for a raised knob body. Unlike the button's neumorphic
- * `OuterShadows` (which casts both a dark and a light-side shadow so the element
- * looks pushed *out of* the surface), a knob is a physical object sitting proud
- * of the surface: it casts a single, larger, softer DARK shadow with no light
- * halo, giving it real z-axis height. Rendered in the background canvas so the
- * shadow isn't clipped by the face.
- */
 const KnobShadow = ({
   box,
   colorRoot,

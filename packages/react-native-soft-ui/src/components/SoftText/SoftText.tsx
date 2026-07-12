@@ -23,7 +23,6 @@ const fontSizeMap: Record<SoftTextVariant, number> = {
   [SoftTextVariant.CAPTION]: 12,
 }
 
-// Soft UI intentionally leans on thinner weights; callers can override via style.
 const fontWeightMap: Record<SoftTextVariant, TextStyle['fontWeight']> = {
   [SoftTextVariant.NORMAL]: '300',
   [SoftTextVariant.BOLD]: '500',
@@ -76,8 +75,6 @@ const SoftText = ({
         },
         style,
       ]}
-      // Default: don't upscale with Dynamic Type (soft-ui layouts are fixed). This
-      // sits before the spread so callers can opt back in via maxFontSizeMultiplier.
       maxFontSizeMultiplier={1}
       {...textProps}
     >

@@ -48,8 +48,8 @@ Tested on iOS 18+ devices and Android 16 devices. If you're using a lot of compo
 ## Develop (in this repo)
 
 ```sh
-npm install            # install workspaces
-npm run build          # type-build the library (src → lib)
+npm install
+npm run build
 cd example
 npm run start
 ```

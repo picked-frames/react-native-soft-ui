@@ -106,15 +106,11 @@ const SoftSlider = ({
   const thumbRadius =
     thumbVariant === 'long' ? THUMB_WIDTH_LONG / 2 : THUMB_SIZE / 2
 
-  // Pad the track's cross-axis to the minimum touch target via gesture hitSlop
-  // (the track is only TRACK_THICKNESS across) instead of growing the visuals.
   const crossPad = Math.max(0, (MIN_TOUCH_TARGET - TRACK_THICKNESS) / 2)
   const trackHitSlop = isHorizontal
     ? { top: crossPad, bottom: crossPad }
     : { left: crossPad, right: crossPad }
 
-  // Use onLayout for reliable dimensions — Skia's useCanvasSize uses
-  // useLayoutEffect(measure, []) which fires once and goes stale after navigation
   const [trackLayout, setTrackLayout] = useState({ width: 0, height: 0 })
   const { surface: trackSurface } = useSoftLayers(trackLayout, TRACK_RADIUS)
   const onTrackLayout = useCallback((e: LayoutChangeEvent) => {
@@ -135,12 +131,10 @@ const SoftSlider = ({
   const translateValue = useSharedValue(0)
   const isDragging = useSharedValue(false)
 
-  // Sync thumb position when layout is ready or value/range changes (but not during a drag)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `isDragging`/`translateValue` are stable shared values (a run-time guard and the write target), not reactive inputs.
   useEffect(() => {
     if (layoutLength <= 0 || isDragging.value) return
     const range = max - min
-    // Guard min === max so an empty range yields 0 (not NaN) thumb position.
     const normalized =
       range === 0 ? 0 : Math.max(0, Math.min(1, (value - min) / range))
     const position = isHorizontal
@@ -161,8 +155,6 @@ const SoftSlider = ({
     lip: longThumbLip,
   } = useSoftLayers({ width: thumbWidth, height: thumbHeight }, thumbRadius)
 
-  // Snap an emitted value to the nearest step (min-relative), clamped to range.
-  // With `step` undefined this only clamps, preserving continuous behavior.
   const snapToStep = (v: number) => {
     'worklet'
     if (step === undefined || step <= 0) return Math.max(min, Math.min(max, v))
@@ -170,8 +162,6 @@ const SoftSlider = ({
     return Math.max(min, Math.min(max, snapped))
   }
 
-  // Place the thumb centre at `coord` (px along the track's main axis), then
-  // emit the resulting value. Used by tap-to-set.
   const setFromCoord = (coord: number) => {
     'worklet'
     const len = layoutLengthSV.value
@@ -285,8 +275,6 @@ const SoftSlider = ({
     return rrect(Skia.XYWHRect(x, y, w, h), RECT_RADIUS, RECT_RADIUS)
   })
 
-  // Step used for VoiceOver/TalkBack increment & decrement (controlled usage).
-  // Prefer an explicit `step`; otherwise fall back to a tenth of the range.
   const accessibilityStep = step ?? ((max - min) / 10 || 0.1)
   // biome-ignore lint/correctness/useExhaustiveDependencies: deps track the range inputs (min/max/step) that feed snapToStep/accessibilityStep; the worklet itself is recreated per-render and stable across those.
   const onAccessibilityAction = useCallback(
