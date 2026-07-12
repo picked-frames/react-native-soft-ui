@@ -22,17 +22,48 @@ const CHIP_INSET = SMALL_SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 const REMOVE_ICON_SIZE = 14
 
 export interface SoftChipProps {
+  /** Text label. */
   label: string
+  /** Icon renderer, called with the current label color. */
   icon?: (color: string) => ReactNode
+  /** Whether the chip is in its selected state. @default false */
   selected?: boolean
+  /** How selection is rendered: recessed inset or accent fill. @default 'fill' */
   selectedVariant?: 'inset' | 'fill'
+  /** Called when the chip body is pressed. Omit for a non-interactive chip. */
   onPress?: () => void
+  /** Shows a trailing remove (×) button, called when it's pressed. */
   onRemove?: () => void
+  /** Chip height (px); also drives the pill's corner radius. @default 40 */
   height?: number
+  /** Disables press handlers and dims the chip. @default false */
   disabled?: boolean
+  /** Accessibility label for the chip's press target; falls back to `label`. */
   accessibilityLabel?: string
 }
 
+/**
+ * Small neumorphic pill for filter/tag selection, with an optional leading
+ * icon and trailing remove button. Selection can render as a recessed inset
+ * or an accent-filled key via `selectedVariant`.
+ *
+ * @example
+ * ```tsx
+ * import { useState } from 'react'
+ * import { SoftChip } from 'react-native-soft-ui'
+ *
+ * const TagChip = () => {
+ *   const [selected, setSelected] = useState(false)
+ *   return (
+ *     <SoftChip
+ *       label="Vegan"
+ *       selected={selected}
+ *       onPress={() => setSelected((s) => !s)}
+ *     />
+ *   )
+ * }
+ * ```
+ */
 const SoftChip = ({
   label,
   icon,

@@ -28,26 +28,61 @@ import SoftText from '../SoftText/SoftText'
 
 const TRIGGER_INSET = SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 
+/** A single selectable choice in a {@link SoftSelect}. */
 export interface SoftSelectOption {
+  /** Text shown in the trigger and in the options list. */
   label: string
+  /** Value passed to `onValueChange` when this option is chosen. */
   value: string | number
 }
 
+/** Props for {@link SoftSelect}. */
 export interface SoftSelectProps {
+  /** Choices shown in the dropdown menu. */
   options: SoftSelectOption[]
+  /** Currently selected value. Matched against `options[].value`. */
   value?: string | number
+  /** Called with the chosen option's value when the user picks one. */
   onValueChange?: (value: string | number) => void
+  /** Text shown in the trigger when nothing is selected. @default 'Select…' */
   placeholder?: string
+  /** Height of the trigger in px. @default 52 */
   height?: number
+  /** Stretches the trigger to 100% of the parent's width. @default true */
   fullWidth?: boolean
+  /** Fixed width in px. Only applied when `fullWidth` is `false`. */
   width?: number
+  /** Corner radius of the trigger in px. @default 12 */
   borderRadius?: number
+  /** Accessible label for the trigger. Falls back to the selected label or placeholder. */
   accessibilityLabel?: string
+  /** Disables opening the menu and dims the trigger. @default false */
   disabled?: boolean
 }
 
 type Anchor = { x: number; y: number; width: number; height: number }
 
+/**
+ * Soft-UI styled dropdown select. Renders a themed trigger and opens a
+ * modal menu of options, flipping above the trigger when there isn't room
+ * below. Use for choosing one value from a short-to-medium list of options.
+ *
+ * @example
+ * ```tsx
+ * import { SoftSelect } from 'react-native-soft-ui'
+ *
+ * <SoftSelect
+ *   options={[
+ *     { label: 'Small', value: 'sm' },
+ *     { label: 'Medium', value: 'md' },
+ *     { label: 'Large', value: 'lg' },
+ *   ]}
+ *   value={size}
+ *   onValueChange={setSize}
+ *   accessibilityLabel="Size"
+ * />
+ * ```
+ */
 const SoftSelect = ({
   options,
   value,

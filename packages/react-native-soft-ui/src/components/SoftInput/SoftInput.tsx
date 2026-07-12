@@ -22,14 +22,37 @@ import Surface from '../art-components/Surface/Surface'
 
 const INPUT_INSET = SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 
+/** Props for {@link SoftInput}. Extends `TextInputProps` (minus `style`). */
 export interface SoftInputProps extends Omit<TextInputProps, 'style'> {
+  /** Height of the input in px. @default 52 */
   height?: number
+  /** Stretches the input to 100% of the parent's width. @default true */
   fullWidth?: boolean
+  /** Fixed width in px. Only applied when `fullWidth` is `false`. */
   width?: number
+  /** Corner radius in px. @default 12 */
   borderRadius?: number
+  /** Accessible label for screen readers. */
   accessibilityLabel?: string
 }
 
+/**
+ * Soft-UI text input with a recessed, neumorphic surface. Drop-in replacement
+ * for React Native's `TextInput` wherever a themed single- or multi-line
+ * text field is needed.
+ *
+ * @example
+ * ```tsx
+ * import { SoftInput } from 'react-native-soft-ui'
+ *
+ * <SoftInput
+ *   placeholder="Email"
+ *   value={email}
+ *   onChangeText={setEmail}
+ *   accessibilityLabel="Email"
+ * />
+ * ```
+ */
 const SoftInput = ({
   height = 52,
   fullWidth = true,

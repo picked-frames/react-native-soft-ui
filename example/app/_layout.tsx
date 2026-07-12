@@ -41,7 +41,10 @@ export default function Layout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <SoftThemeProvider defaultTheme={SoftThemeDeusEx} maxFontSizeMultiplier={1}>
+        <SoftThemeProvider
+          defaultTheme={SoftThemeDeusEx}
+          maxFontSizeMultiplier={1}
+        >
           <LayoutContent />
         </SoftThemeProvider>
       </SafeAreaProvider>

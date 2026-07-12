@@ -26,11 +26,14 @@ import { glsl } from '../../utils/shader'
 
 export interface SoftGlassCardProps extends PropsWithChildren, ViewProps {
   style?: ViewStyle
+  /** Width, in any `ViewStyle['width']` unit. */
   width?: ViewStyle['width']
+  /** Height, in any `ViewStyle['height']` unit. Omit to size to content. */
   height?: ViewStyle['height']
+  /** Stretch to 100% of the parent's width, overriding `width`. */
   fullWidth?: boolean
+  /** Corner radius in px, shared by the blur mask and the glass shader. @default 24 */
   borderRadius?: number
-  intensity?: number
   /**
    * A ref to a `BlurTargetView` (exported from this library) that wraps the
    * content this card should blur — i.e. the backdrop behind it. Required
@@ -119,6 +122,33 @@ half4 main(vec2 fragCoord) {
 }
 `)!
 
+/**
+ * Frosted "liquid glass" card: a native blur of whatever's behind it plus a
+ * procedural Skia shader for refraction/fresnel highlights. Use over a
+ * `SoftBackground` or other backdrop you want visible-but-blurred through
+ * the card, e.g. a floating panel over content.
+ *
+ * @example
+ * ```tsx
+ * import { useRef } from 'react'
+ * import { StyleSheet, View } from 'react-native'
+ * import { BlurTargetView, SoftGlassCard, SoftText } from 'react-native-soft-ui'
+ *
+ * const Overlay = () => {
+ *   const backdropRef = useRef<View>(null)
+ *   return (
+ *     <View style={{ flex: 1 }}>
+ *       <BlurTargetView ref={backdropRef} style={StyleSheet.absoluteFill}>
+ *         <Backdrop />
+ *       </BlurTargetView>
+ *       <SoftGlassCard blurTarget={backdropRef} fullWidth>
+ *         <SoftText>Glass panel</SoftText>
+ *       </SoftGlassCard>
+ *     </View>
+ *   )
+ * }
+ * ```
+ */
 const SoftGlassCard = ({
   children,
   style,
@@ -126,7 +156,6 @@ const SoftGlassCard = ({
   height,
   fullWidth,
   borderRadius = 24,
-  intensity = 40,
   blurTarget,
   ...rest
 }: SoftGlassCardProps) => {

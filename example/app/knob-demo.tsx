@@ -27,7 +27,6 @@ export default function DemoKnob() {
               value={brightness}
               onValueChange={setBrightness}
               ticks={13}
-              litTicks
               accessibilityLabel="Brightness"
             />
             <SoftText variant="subtext">Brightness: {brightness} / 12</SoftText>

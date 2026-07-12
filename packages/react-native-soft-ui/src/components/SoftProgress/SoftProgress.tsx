@@ -27,15 +27,35 @@ import { withOpacity } from '../../theming/util/colors'
 import Surface from '../art-components/Surface/Surface'
 
 export interface SoftProgressProps extends ViewProps {
+  /** Fill amount, 0–1. Ignored when `indeterminate` is true. @default 0 */
   value?: number
+  /** Shows a looping sweep animation instead of a fixed fill. @default false */
   indeterminate?: boolean
+  /** Bar direction. @default 'horizontal' */
   orientation?: 'horizontal' | 'vertical'
+  /** Bar thickness (px) — width if vertical, height if horizontal. @default 22 */
   thickness?: number
+  /** Bar length along its main axis. @default '100%' */
   length?: DimensionValue
+  /** Corner radius (px). Defaults to `thickness / 2` (pill shape). */
   borderRadius?: number
+  /** Accessibility label for the progressbar. */
   accessibilityLabel?: string
 }
 
+/**
+ * Linear neumorphic progress bar with a recessed track and a raised fill.
+ * Supports determinate (`value`) and indeterminate (looping sweep) modes.
+ *
+ * @example
+ * ```tsx
+ * import { SoftProgress } from 'react-native-soft-ui'
+ *
+ * const Loader = () => (
+ *   <SoftProgress value={0.6} thickness={16} accessibilityLabel="Upload progress" />
+ * )
+ * ```
+ */
 const SoftProgress = ({
   value = 0,
   indeterminate = false,

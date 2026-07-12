@@ -8,13 +8,31 @@ import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterSha
 import Surface from '../art-components/Surface/Surface'
 
 export interface SoftDividerProps extends ViewProps {
+  /** Divider direction. @default 'horizontal' */
   orientation?: 'horizontal' | 'vertical'
+  /** Divider thickness (px), clamped to a sensible minimum. @default 14 */
   thickness?: number
+  /** Divider length along its main axis. @default '100%' */
   length?: DimensionValue
+  /** Renders as a recessed groove instead of a raised bar. @default false */
   inset?: boolean
+  /** Corner radius (px). Defaults to `thickness / 2` (pill shape). */
   borderRadius?: number
 }
 
+/**
+ * Thin neumorphic separator line, rendered as either a raised bar or a
+ * recessed groove (`inset`).
+ *
+ * @example
+ * ```tsx
+ * import { SoftDivider } from 'react-native-soft-ui'
+ *
+ * const Section = () => (
+ *   <SoftDivider orientation="horizontal" inset />
+ * )
+ * ```
+ */
 const SoftDivider = ({
   orientation = 'horizontal',
   thickness = 14,

@@ -50,18 +50,47 @@ const THUMB_OFF_POSITION = THUMB_INSET - THUMB_TOTAL_INSET
 const GLOW_START_Y = THUMB_INSET - 4
 const GLOW_HEIGHT = THUMB_HEIGHT + 8
 
+/** Props for {@link SoftSwitch}. */
 export interface SoftSwitchProps {
+  /** Whether the switch is on. */
   value: boolean
+  /**
+   * Visual style: `'soft'` (full neumorphic pill), `'minimal'` (flat track
+   * tinted with the accent color), or `'rectangular'` (grip-dot thumb).
+   * @default 'soft'
+   */
   variant?: 'soft' | 'minimal' | 'rectangular'
+  /** Shows "ON"/"OFF" text labels on the track. Ignored for `variant="minimal"`. @default true */
   showLabels?: boolean
+  /** Called with the new value when the switch is toggled. */
   onValueChange?: (value: boolean) => void
+  /** Shows a soft glow behind the thumb on the active side. @default true */
   showGlow?: boolean
+  /** Disables toggling and dims the switch. */
   disabled?: boolean
+  /** Glow color used when `value` is `true`. @default theme accent color */
   onGlowColor?: string
+  /** Glow color used when `value` is `false`. Only rendered if provided. */
   offGlowColor?: string
+  /** Accessible label for screen readers. Required. */
   accessibilityLabel: string
 }
 
+/**
+ * Soft-UI toggle switch with an animated thumb and optional glow effect.
+ * Use wherever a boolean setting needs an on/off control.
+ *
+ * @example
+ * ```tsx
+ * import { SoftSwitch } from 'react-native-soft-ui'
+ *
+ * <SoftSwitch
+ *   value={enabled}
+ *   onValueChange={setEnabled}
+ *   accessibilityLabel="Enable notifications"
+ * />
+ * ```
+ */
 const SoftSwitch = ({
   value,
   onValueChange,

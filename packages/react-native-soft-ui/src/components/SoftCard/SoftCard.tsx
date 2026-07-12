@@ -12,14 +12,35 @@ import OuterShadows from '../art-components/OuterShadows/OuterShadows'
 import Surface from '../art-components/Surface/Surface'
 
 export interface SoftCardProps extends ViewProps {
+  /** Width, in any `ViewStyle['width']` unit. Defaults to 100% if omitted. */
   width?: ViewStyle['width']
+  /** Height, in any `ViewStyle['height']` unit. Omit to size to content. */
   height?: ViewStyle['height']
+  /** Stretch to 100% of the parent's width, overriding `width`. */
   fullWidth?: boolean
+  /** Corner radius in px. @default CORNER_RADIUS (12) */
   borderRadius?: number
+  /** Render as a pressed-in (recessed) surface instead of the default raised look. */
   inset?: boolean
   children?: React.ReactNode
 }
 
+/**
+ * Neumorphic content container — a raised (or, with `inset`, recessed)
+ * carved surface. Use as the general-purpose panel/card for grouping content
+ * inside a `SoftBackground` screen.
+ *
+ * @example
+ * ```tsx
+ * import { SoftCard, SoftText } from 'react-native-soft-ui'
+ *
+ * const InfoCard = () => (
+ *   <SoftCard fullWidth>
+ *     <SoftText>Card content</SoftText>
+ *   </SoftCard>
+ * )
+ * ```
+ */
 const SoftCard = ({
   width,
   height,

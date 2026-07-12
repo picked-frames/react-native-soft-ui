@@ -21,17 +21,17 @@ const makeTheme = (
   ...(opts.colorAccentFont ? { colorAccentFont: opts.colorAccentFont } : {}),
 })
 
-// Dark — warm charcoal + gold.
+/** Dark — warm charcoal + gold. */
 export const SoftThemeDeusEx = makeTheme('DeusEx', '#2b2826', '#d9ad57')
-// Light — airy cool blue.
+/** Light — airy cool blue. */
 export const SoftThemeFlume = makeTheme('Flume', '#e7ecf3', '#4361ee')
-// Dark — indigo slate + electric cyan.
+/** Dark — indigo slate + electric cyan. */
 export const SoftThemeAmped = makeTheme('Amped', '#26283b', '#22d3ee')
-// Light — warm cream + burnt amber.
+/** Light — warm cream + burnt amber. */
 export const SoftThemeLinen = makeTheme('Linen', '#ece4d6', '#b45309')
-// Dark — deep navy + soft violet.
+/** Dark — deep navy + soft violet. */
 export const SoftThemeNocturne = makeTheme('Nocturne', '#1e2233', '#a78bfa')
-// Light — pale sage + emerald.
+/** Light — pale sage + emerald. */
 export const SoftThemeSage = makeTheme('Sage', '#e4eae1', '#1a7a4f')
 
 /** Bundled themes in cycle order (alternating dark/light) — all WCAG-compliant. */

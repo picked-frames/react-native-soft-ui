@@ -1,16 +1,24 @@
 import { Platform, Text, type TextProps, type TextStyle } from 'react-native'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
+/** Preset text styles for `SoftText`, each mapping to a font size/weight/style. */
 export enum SoftTextVariant {
+  /** Body text. 16px, weight 300. */
   NORMAL = 'normal',
+  /** Emphasized body text. 16px, weight 500. */
   BOLD = 'bold',
+  /** Italicized body text. 16px, weight 300, italic. */
   ITALIC = 'italic',
+  /** Section heading. 24px, weight 500. */
   HEADING = 'heading',
+  /** Secondary/muted text. 12px, weight 300. */
   SUBTEXT = 'subtext',
+  /** Small annotation text. 12px, weight 300, italic. */
   CAPTION = 'caption',
 }
 
 export interface SoftTextProps extends TextProps {
+  /** Preset style to apply. @default SoftTextVariant.NORMAL */
   variant?: `${SoftTextVariant}`
 }
 
@@ -41,6 +49,18 @@ const fontStyleMap: Record<SoftTextVariant, TextStyle['fontStyle']> = {
   [SoftTextVariant.CAPTION]: 'italic',
 }
 
+/**
+ * Themed text component: applies the theme's font color, respects the
+ * theme's `maxFontSizeMultiplier`, and offers preset typographic variants.
+ * Use it instead of RN's `Text` anywhere text needs to match the theme.
+ *
+ * @example
+ * ```tsx
+ * import { SoftText } from 'react-native-soft-ui'
+ *
+ * const Title = () => <SoftText variant="heading">Welcome</SoftText>
+ * ```
+ */
 const SoftText = ({
   variant = SoftTextVariant.NORMAL,
   style,

@@ -29,14 +29,36 @@ import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
 export interface SoftCircularProgressProps extends ViewProps {
+  /** Fill amount, 0–1. Ignored when `indeterminate` is true. @default 0 */
   value?: number
+  /** Shows a looping spinner instead of a fixed arc. @default false */
   indeterminate?: boolean
+  /** Diameter of the ring (px). @default 120 */
   size?: number
+  /** Ring stroke width (px). @default 14 */
   thickness?: number
+  /** Content centered inside the ring, e.g. a percentage label. */
   children?: ReactNode
+  /** Accessibility label for the progressbar. */
   accessibilityLabel?: string
 }
 
+/**
+ * Circular neumorphic progress ring with a recessed track and a lit accent
+ * arc. Supports determinate (`value`) and indeterminate (spinning) modes,
+ * and can render arbitrary content in its center via `children`.
+ *
+ * @example
+ * ```tsx
+ * import { SoftCircularProgress, SoftText } from 'react-native-soft-ui'
+ *
+ * const Ring = () => (
+ *   <SoftCircularProgress value={0.4} size={100} thickness={12}>
+ *     <SoftText>40%</SoftText>
+ *   </SoftCircularProgress>
+ * )
+ * ```
+ */
 const SoftCircularProgress = ({
   value = 0,
   indeterminate = false,

@@ -5,6 +5,18 @@ import {
 } from '../contexts/SoftThemeProvider'
 import { SoftThemeDeusEx } from '../themes'
 
+/**
+ * Reads the active Soft UI theme from context. Must be used within a
+ * `SoftThemeProvider` (or `SoftThemeScope`) — throws otherwise, except in dev
+ * mode, where it falls back to a default theme (to survive hot reload).
+ *
+ * @returns The current `ISoftThemeContext`: resolved theme colors, the
+ * resolved light vector, `maxFontSizeMultiplier`, and `updateTheme`.
+ * @example
+ * ```tsx
+ * const { colorAccent, updateTheme } = useSoftTheme()
+ * ```
+ */
 export const useSoftTheme = (): ISoftThemeContext => {
   const context = useContext(SoftThemeContext)
   if (!context) {

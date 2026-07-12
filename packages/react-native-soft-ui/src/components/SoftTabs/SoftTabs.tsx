@@ -36,22 +36,36 @@ import OuterShadows from '../art-components/OuterShadows/OuterShadows'
 import Surface from '../art-components/Surface/Surface'
 import SoftText from '../SoftText/SoftText'
 
+/** A single segment in a {@link SoftTabsProps.tabs} list. */
 export interface SoftTab {
+  /** Unique identifier, matched against `SoftTabsProps.value`. */
   key: string
+  /** Text label. Omit only if `icon` is present and `accessibilityLabel` is set. */
   label?: string
+  /** Icon renderer, called with the current label/icon color. */
   icon?: (color: string) => ReactNode
+  /** Accessibility label override; falls back to `label`. */
   accessibilityLabel?: string
 }
 
 export interface SoftTabsProps extends ViewProps {
+  /** Segments to render, in order. */
   tabs: SoftTab[]
+  /** Key of the currently selected tab. */
   value: string
+  /** Called with a tab's `key` when it's pressed. */
   onValueChange: (key: string) => void
+  /** Overall control height (px). @default 64 */
   height?: number
+  /** Fixed width (px) when `fullWidth` is false. */
   width?: number
+  /** Stretch to 100% of the parent's width, ignoring `width`. @default true */
   fullWidth?: boolean
+  /** Corner radius (px) of the pill. @default 18 */
   borderRadius?: number
+  /** Fill the selected segment with the accent color instead of an inset. @default false */
   fillSelected?: boolean
+  /** Disables all tab presses and dims the control. @default false */
   disabled?: boolean
 }
 
@@ -259,6 +273,30 @@ const TabCell = ({
 // Dev-only guard so the a11y warning fires at most once, not every render.
 let warnedMissingTabLabel = false
 
+/**
+ * Joined segmented control rendered as a single extruded neumorphic pill,
+ * with the selected segment shown as a recessed (or accent-filled) key.
+ *
+ * @example
+ * ```tsx
+ * import { useState } from 'react'
+ * import { SoftTabs } from 'react-native-soft-ui'
+ *
+ * const Filters = () => {
+ *   const [value, setValue] = useState('day')
+ *   return (
+ *     <SoftTabs
+ *       value={value}
+ *       onValueChange={setValue}
+ *       tabs={[
+ *         { key: 'day', label: 'Day' },
+ *         { key: 'week', label: 'Week' },
+ *       ]}
+ *     />
+ *   )
+ * }
+ * ```
+ */
 const SoftTabs = ({
   tabs,
   value,

@@ -14,17 +14,33 @@ import {
   getContrastRatio,
 } from '../util/colors'
 
+/**
+ * Preset corner directions the neumorphic light source can come from. Maps to
+ * signed angles via `LIGHT_DIRECTION_ANGLES`.
+ */
 export enum LightDirection {
+  /** Light from the top-left corner. */
   TOP_LEFT = 'topleft',
+  /** Light from the top-right corner. */
   TOP_RIGHT = 'topright',
+  /** Light from the bottom-left corner. */
   BOTTOM_LEFT = 'bottomleft',
+  /** Light from the bottom-right corner. */
   BOTTOM_RIGHT = 'bottomright',
 }
 
-export type LightVector = { dx: number; dy: number }
+/** A normalized (unit-length) 2D light direction vector. */
+export type LightVector = {
+  /** Horizontal component, roughly -1 to 1. */
+  dx: number
+  /** Vertical component, roughly -1 to 1 (negative = light from above). */
+  dy: number
+}
 
+/** Either a preset corner (`LightDirection`) or a raw, normalized `LightVector`. */
 export type LightSource = LightDirection | LightVector
 
+/** Signed angle (degrees, 0 = from top, clockwise +) for each `LightDirection` preset. */
 export const LIGHT_DIRECTION_ANGLES: Record<LightDirection, number> = {
   [LightDirection.TOP_LEFT]: -45,
   [LightDirection.TOP_RIGHT]: 45,
@@ -35,76 +51,132 @@ export const LIGHT_DIRECTION_ANGLES: Record<LightDirection, number> = {
 /**
  * Normalized (unit-length) light vector for an angle in degrees (0 = from
  * straight top, clockwise positive).
+ *
+ * @param angleDeg - Light angle in degrees (0 = from top, clockwise +).
+ * @returns The unit-length `LightVector` pointing toward the light.
  */
 export const getLightVector = (angleDeg: number): LightVector => {
   const r = (angleDeg * Math.PI) / 180
   return { dx: Math.sin(r), dy: -Math.cos(r) }
 }
 
-/** Resolve a LightSource (preset enum or raw vector) to a normalized vector. */
+/**
+ * Resolve a LightSource (preset enum or raw vector) to a normalized vector.
+ *
+ * @param light - A `LightDirection` preset or a raw `LightVector`.
+ * @returns The normalized `LightVector`.
+ */
 export const resolveLightVector = (light: LightSource): LightVector =>
   typeof light === 'string'
     ? getLightVector(LIGHT_DIRECTION_ANGLES[light])
     : light
 
+/** A fully-resolved Soft UI theme: every color and light setting has a concrete value. */
 export interface ISoftTheme {
+  /** Display name of the theme (e.g. 'DeusEx'). */
   name: string
+  /** Base surface color the whole theme derives from. Hex string. */
   colorRoot: string
+  /** Accent color used for fills (buttons, chip fills, progress). Hex string. */
   colorAccent: string
+  /** Body/icon text color on `colorRoot`, resolved to WCAG AA contrast. Hex string. */
   colorFont: string
+  /** Lighter neumorphic shadow color (highlight side). Hex string. */
   colorLight: string
+  /** Darker neumorphic shadow color (shadow side). Hex string. */
   colorDark: string
+  /** Subtle lighter tint, for background gradients. Hex string. */
   colorSlightLight: string
+  /** Subtle darker tint, for background gradients. Hex string. */
   colorSlightDark: string
+  /** Desaturated outline color for the gap ring, derived from the accent. Hex string. */
   colorGap: string
   /** Text/icon color on accent fills (chip fill, etc.). Optional — defaults to an
    *  auto-derived AA-contrasting color. Set it to force a specific on-accent color
    *  (e.g. white), but keep it ≥4.5:1 against the accent. */
   colorAccentFont?: string
+  /** Preset corner the neumorphic light source comes from. */
   lightFromDirection: LightDirection
   /** Optional arbitrary light angle (degrees, 0 = from top, clockwise +). Overrides lightFromDirection. */
   lightAngle?: number
+  /** Whether `colorRoot` is a dark color (drives default text/on-root contrast). */
   isDark: boolean
 }
 
-// colorRoot and colorAccent are required; the rest are derived if not provided
+/** Partial theme input: `colorRoot` and `colorAccent` are required, everything
+ *  else is derived if omitted (see `getColorsFromRootAndAccent`). */
 export interface ISoftThemeInput {
+  /** Display name of the theme. */
   name: string
+  /** Base surface color the theme derives from. Hex string. */
   colorRoot: string
+  /** Accent color used for fills (buttons, chip fills, progress). Hex string. */
   colorAccent: string
+  /** Body/icon text color on `colorRoot`. Derived if omitted. Hex string. */
   colorFont?: string
+  /** Lighter neumorphic shadow color. Derived if omitted. Hex string. */
   colorLight?: string
+  /** Darker neumorphic shadow color. Derived if omitted. Hex string. */
   colorDark?: string
+  /** Subtle lighter tint for background gradients. Derived if omitted. Hex string. */
   colorSlightLight?: string
+  /** Subtle darker tint for background gradients. Derived if omitted. Hex string. */
   colorSlightDark?: string
+  /** Desaturated outline color for the gap ring. Derived from the accent if omitted. Hex string. */
   colorGap?: string
+  /** Text/icon color on accent fills. Auto-derived (AA contrast) if omitted. Hex string. */
   colorAccentFont?: string
+  /** Preset corner the neumorphic light source comes from. */
   lightFromDirection?: LightDirection
+  /** Optional arbitrary light angle (degrees, 0 = from top, clockwise +). Overrides lightFromDirection. */
   lightAngle?: number
+  /** Whether `colorRoot` is a dark color. Derived from `colorRoot` if omitted. */
   isDark?: boolean
 }
 
+/** The resolved theme plus runtime accessors, as read via `useSoftTheme`. */
 export interface ISoftThemeContext
   extends Omit<ISoftTheme, 'lightFromDirection' | 'colorAccentFont'> {
   /** Resolved to a raw vector when the active theme sets lightAngle. */
   lightFromDirection: LightSource
   /** Resolved on-accent text/icon color (theme override or auto-derived). */
   colorAccentFont: string
+  /** Max Dynamic Type / font-scale multiplier applied to themed text. 0 = no cap. */
   maxFontSizeMultiplier: number
+  /** Replaces the active theme, re-deriving dependent colors from the input. */
   updateTheme: (theme: ISoftThemeInput) => void
 }
 
+/** React context carrying the active `ISoftThemeContext`. Prefer `useSoftTheme`
+ *  over consuming this directly. */
 export const SoftThemeContext = createContext<ISoftThemeContext>(
   null as unknown as ISoftThemeContext
 )
 
+/**
+ * Root provider for Soft UI theming. Holds the active theme in state and
+ * exposes it (plus `updateTheme`) via `SoftThemeContext` to every Soft UI
+ * component in the subtree. Also runs dev-only WCAG contrast guardrails that
+ * warn (never throw) when a theme's colors risk failing accessibility
+ * minimums.
+ *
+ * @example
+ * ```tsx
+ * <SoftThemeProvider defaultTheme={SoftThemeDeusEx}>
+ *   <App />
+ * </SoftThemeProvider>
+ * ```
+ */
 export const SoftThemeProvider = ({
   defaultTheme,
   maxFontSizeMultiplier = 0,
   children,
 }: {
+  /** Theme to render with on first mount. */
   defaultTheme: ISoftTheme
+  /** Max Dynamic Type / font-scale multiplier for themed text. Default 0 (no cap). */
   maxFontSizeMultiplier?: number
+  /** Subtree to provide the theme to. */
   children: React.ReactNode
 }) => {
   const [theme, setTheme] = useState<ISoftTheme>(defaultTheme)
@@ -203,6 +275,7 @@ export const SoftThemeProvider = ({
   )
 }
 
+/** Partial theme override accepted by `SoftThemeScope`. */
 export type SoftThemeOverride = Partial<ISoftThemeInput>
 
 /**
@@ -212,12 +285,21 @@ export type SoftThemeOverride = Partial<ISoftThemeInput>
  * and re-running the accessibility resolution), and re-provides it. Because it
  * works through context it cascades correctly to nested and composed components;
  * `updateTheme` still targets the root theme.
+ *
+ * @example
+ * ```tsx
+ * <SoftThemeScope override={{ colorAccent: '#e63946' }}>
+ *   <SoftButton>Danger</SoftButton>
+ * </SoftThemeScope>
+ * ```
  */
 export const SoftThemeScope = ({
   override,
   children,
 }: {
+  /** Partial theme fields to override for this subtree. */
   override: SoftThemeOverride
+  /** Subtree to provide the overridden theme to. */
   children: React.ReactNode
 }) => {
   const parent = useContext(SoftThemeContext)

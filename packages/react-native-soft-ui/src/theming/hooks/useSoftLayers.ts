@@ -18,6 +18,11 @@ import {
  * component: `lip` (outer drop shadows), `gap` (outline ring) and `surface`
  * (the face). Pass `variant: 'small'` for tighter shadows on small controls
  * (checkbox, radio, switch thumb, slider thumb).
+ *
+ * @param size - Component size (Skia `SkSize`) to lay the rects out within.
+ * @param cornerRadius - Outer corner radius (px). Defaults to `CORNER_RADIUS`.
+ * @param variant - `'small'` uses the tighter small-shadow offset. Default `'default'`.
+ * @returns Reanimated derived values for the `lip`, `gap`, and `surface` rounded rects.
  */
 export const useSoftLayers = (
   size: SkSize,

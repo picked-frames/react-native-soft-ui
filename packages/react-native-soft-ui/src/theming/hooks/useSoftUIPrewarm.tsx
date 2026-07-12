@@ -14,6 +14,7 @@ import SoftHorizontalSlider from '../../components/SoftSliders/SoftHorizontalSli
 import SoftSwitch from '../../components/SoftSwitch/SoftSwitch'
 
 export interface SoftUIPrewarmOptions {
+  /** Whether to run the prewarm at all. Default true. */
   enabled?: boolean
   /** Extra delay (ms) after interactions settle before warming. Default 0. */
   delayMs?: number
@@ -68,6 +69,10 @@ const DefaultPrewarmSet = () => (
  * Note: most of the first-mount delay visible in development (Expo Go / Metro)
  * is dev-bundle overhead that largely disappears in a release build. Measure a
  * production build before deciding you need this.
+ *
+ * @param options - Prewarm behavior; see `SoftUIPrewarmOptions` members.
+ * @returns A hidden offscreen node to render near the app root, or `null` when
+ * not currently warming.
  */
 export function useSoftUIPrewarm(
   options: SoftUIPrewarmOptions = {}

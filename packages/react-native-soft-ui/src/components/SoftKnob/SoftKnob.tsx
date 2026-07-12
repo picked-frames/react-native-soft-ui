@@ -32,21 +32,57 @@ import KnobShadow from '../art-components/KnobShadow/KnobShadow'
 import SoftText from '../SoftText/SoftText'
 
 export interface SoftKnobProps {
+  /** Controlled current tick index, rounded and clamped to `0..ticks - 1`. */
   value: number
+  /** Fired with the next tick index on gesture end (and mid-gesture if `liveUpdate`). */
   onValueChange?: (value: number) => void
+  /** Number of discrete stops around the dial. Floored and clamped to a minimum of 2. */
   ticks: number
+  /** Rotation angle, in degrees, of tick 0.
+   * @default -135 */
   startAngle?: number
+  /** Rotation angle, in degrees, of the last tick.
+   * @default 135 */
   endAngle?: number
+  /** Overall width/height of the knob, in px.
+   * @default 220 */
   size?: number
+  /** Renders tick marks around the rim. Ignored when `tickContent` is set.
+   * @default true */
   showTicks?: boolean
+  /** Custom content (labels/icons) rendered at each tick position, replacing
+   * the default tick marks. Strings/numbers are wrapped in `SoftText`. */
   tickContent?: ReactNode[] | Record<number, ReactNode>
-  litTicks?: boolean
+  /** Indicator style on the knob face: a rotating dimple or a pointer handle.
+   * @default 'dimple' */
   variant?: 'dimple' | 'handle'
+  /** Calls `onValueChange` continuously while dragging/rotating, not just on release.
+   * @default true */
   liveUpdate?: boolean
+  /** Disables gestures and a11y actions, and dims the control.
+   * @default false */
   disabled?: boolean
+  /** Required. Announced by screen readers for this adjustable control. */
   accessibilityLabel: string
 }
 
+/**
+ * Neumorphic rotary knob that snaps between a fixed number of ticks. Drag,
+ * tap, or use a two-finger rotation gesture to change the value; screen
+ * readers can increment/decrement it too.
+ *
+ * @example
+ * ```tsx
+ * import { SoftKnob } from 'react-native-soft-ui'
+ *
+ * <SoftKnob
+ *   ticks={10}
+ *   value={gain}
+ *   onValueChange={setGain}
+ *   accessibilityLabel='Gain'
+ * />
+ * ```
+ */
 const SoftKnob = ({
   value,
   onValueChange,

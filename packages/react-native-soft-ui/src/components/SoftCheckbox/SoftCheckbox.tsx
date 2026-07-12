@@ -21,13 +21,33 @@ import Surface from '../art-components/Surface/Surface'
 const CHECKBOX_SIZE = 32
 const CORNER_RADIUS = 8
 
+/** Props for {@link SoftCheckbox}. */
 export interface SoftCheckboxProps {
+  /** Whether the checkbox is checked. */
   checked: boolean
+  /** Called with the new checked state when the checkbox is pressed. */
   onValueChange?: (checked: boolean) => void
+  /** Disables toggling and dims the checkbox. */
   disabled?: boolean
+  /** Accessible label for screen readers. Required. */
   accessibilityLabel: string
 }
 
+/**
+ * Soft-UI checkbox with a neumorphic recessed surface and accent-colored
+ * checkmark. Use for standalone boolean choices, e.g. "I agree to terms".
+ *
+ * @example
+ * ```tsx
+ * import { SoftCheckbox } from 'react-native-soft-ui'
+ *
+ * <SoftCheckbox
+ *   checked={agreed}
+ *   onValueChange={setAgreed}
+ *   accessibilityLabel="I agree to the terms"
+ * />
+ * ```
+ */
 const SoftCheckbox = ({
   checked,
   onValueChange,

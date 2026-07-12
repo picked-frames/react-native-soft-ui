@@ -16,14 +16,41 @@ const RADIO_SIZE = 32
 const RADIO_RADIUS = RADIO_SIZE / 2
 const INNER_CIRCLE_RADIUS = 4
 
+/**
+ * Props for {@link SoftRadioButton}. When used inside a
+ * {@link SoftRadioGroup}, `selected`, `onValueChange`, and `disabled` are
+ * injected automatically and don't need to be set manually.
+ */
 export interface SoftRadioButtonProps {
+  /** Whether this radio is the selected one. @default false */
   selected?: boolean
+  /** Called with this radio's `value` when it's pressed. */
   onValueChange?: (value: string | number) => void
+  /** Disables selection and dims the radio. */
   disabled?: boolean
+  /** Value identifying this radio within its group. */
   value: string | number
+  /** Accessible label for screen readers. Required. */
   accessibilityLabel: string
 }
 
+/**
+ * Single soft-UI radio button with a neumorphic recessed surface and
+ * accent-colored inner dot when selected. Typically used as a child of
+ * {@link SoftRadioGroup}, which manages selection state for you.
+ *
+ * @example
+ * ```tsx
+ * import { SoftRadioButton } from 'react-native-soft-ui'
+ *
+ * <SoftRadioButton
+ *   value="small"
+ *   selected={size === 'small'}
+ *   onValueChange={setSize}
+ *   accessibilityLabel="Small"
+ * />
+ * ```
+ */
 const SoftRadioButton = ({
   selected = false,
   onValueChange,

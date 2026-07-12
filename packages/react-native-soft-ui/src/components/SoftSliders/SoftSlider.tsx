@@ -38,22 +38,47 @@ import GripLines from '../art-components/GripLines/GripLines'
 import SmallOuterShadows from '../art-components/SmallOuterShadows/SmallOuterShadows'
 import Surface from '../art-components/Surface/Surface'
 
+/**
+ * Props for the base slider. Prefer one of the four orientation wrappers
+ * (`SoftHorizontalSlider`, `SoftVerticalSlider`, `SoftSplitHorizontalSlider`,
+ * `SoftSplitVerticalSlider`) unless you need to set `orientation`/`split`
+ * dynamically — those wrappers accept `SoftSliderPublicProps`, which is this
+ * type minus `orientation` and `split`.
+ */
 export interface SoftSliderProps {
+  /** Controlled current value.
+   * @default 0 */
   value?: number
+  /** Fired with the next value on drag, tap-to-seek, step, or a11y action. */
   onValueChange?: (value: number) => void
+  /** Minimum value of the range.
+   * @default 0 */
   min?: number
+  /** Maximum value of the range.
+   * @default 1 */
   max?: number
+  /** Snap increment applied to drag/tap/a11y updates. Omit for continuous values. */
   step?: number
+  /** Track axis. Fixed by each orientation wrapper. */
   orientation: 'horizontal' | 'vertical'
+  /** Fill grows from the track's midpoint instead of from the start.
+   * @default false */
   split?: boolean
+  /** `'long'` renders an elongated grip-line thumb instead of the round default.
+   * @default 'default' */
   thumbVariant?: 'default' | 'long'
+  /** Required. Announced by screen readers for this adjustable control. */
   accessibilityLabel: string
+  /** Disables gestures and a11y actions, and dims the control.
+   * @default false */
   disabled?: boolean
 }
 
 /**
- * Public props for the orientation-specific slider wrappers. The wrappers fix
- * `orientation`/`split` themselves, so those are omitted from what callers pass.
+ * Props accepted by the four orientation-specific slider wrappers. Same as
+ * `SoftSliderProps` minus `orientation` and `split`, which each wrapper sets
+ * internally (`SoftHorizontalSlider`/`SoftVerticalSlider` fix `orientation`;
+ * `SoftSplitHorizontalSlider`/`SoftSplitVerticalSlider` also force `split`).
  */
 export type SoftSliderPublicProps = Omit<
   SoftSliderProps,
@@ -68,6 +93,27 @@ const TRACK_RADIUS = TRACK_THICKNESS / 2
 const TRACK_SURFACE_INSET = SHADOW_OFFSET + LIP_WIDTH + GAP_WIDTH
 const RECT_RADIUS = Math.max(0, TRACK_RADIUS - TRACK_SURFACE_INSET)
 
+/**
+ * Neumorphic slider that powers the four orientation-specific wrappers. Drag
+ * the thumb, tap the track to seek, or use screen-reader increment/decrement
+ * actions. Requires `orientation`, so most callers should reach for
+ * `SoftHorizontalSlider`/`SoftVerticalSlider`/`SoftSplitHorizontalSlider`/
+ * `SoftSplitVerticalSlider` instead of this component directly.
+ *
+ * @example
+ * ```tsx
+ * import { SoftSlider } from 'react-native-soft-ui'
+ *
+ * <SoftSlider
+ *   orientation='horizontal'
+ *   value={volume}
+ *   onValueChange={setVolume}
+ *   min={0}
+ *   max={100}
+ *   accessibilityLabel='Volume'
+ * />
+ * ```
+ */
 const SoftSlider = ({
   value = 0,
   onValueChange,

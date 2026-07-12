@@ -4,6 +4,9 @@ import type { ISoftTheme } from '../contexts/SoftThemeProvider'
 /**
  * Parse any color string to normalized [r, g, b] in 0–1, for Skia shader
  * uniforms (e.g. the liquid-glass `lightColor`). Robust to hex/rgb/named colors.
+ *
+ * @param color - Any tinycolor-parseable color string (hex, rgb, named).
+ * @returns `[r, g, b]` each normalized to 0–1.
  */
 export const hexToRgb = (color: string): [number, number, number] => {
   const { r, g, b } = tinycolor(color).toRgb()
@@ -67,6 +70,10 @@ export const getMinimallyCompliant = (
  * against the provided root color (WCAG AA Normal Text)
  *
  * 4) Generates a soft, desaturated "gap" (outline) color from the accent, kept just above the 3:1 non-text minimum against colorLight
+ *
+ * @param colorRoot - The theme's base surface color (hex).
+ * @param colorAccent - The theme's accent color (hex).
+ * @returns The derived theme color set (all fields of `ISoftTheme` except `name` and `lightFromDirection`).
  */
 export const getColorsFromRootAndAccent = (
   colorRoot: string,
@@ -153,19 +160,34 @@ export const withOpacity = (color: string, opacity: number): string => {
 
 /**
  * WCAG contrast ratio (1–21) between a foreground and background color.
+ *
+ * @param foreground - Foreground color (hex/rgb/named).
+ * @param background - Background color (hex/rgb/named).
+ * @returns The contrast ratio, from 1 (no contrast) to 21 (max contrast).
  */
 export const getContrastRatio = (
   foreground: string,
   background: string
 ): number => tinycolor.readability(foreground, background)
 
-/** Ensure an accent clears 3:1 (WCAG 1.4.11) against a background so fills stay perceivable. */
+/**
+ * Ensure an accent clears 3:1 (WCAG 1.4.11) against a background so fills stay perceivable.
+ *
+ * @param accent - The accent color to check/adjust (hex).
+ * @param background - The background it's placed on (hex).
+ * @returns `accent` unchanged if compliant, otherwise minimally adjusted to meet 3:1.
+ */
 export const ensureAccentContrast = (
   accent: string,
   background: string
 ): string => getMinimallyCompliant(accent, background, 3)
 
-/** Auto-derive an AA (4.5:1) text/icon color to sit on an accent fill. */
+/**
+ * Auto-derive an AA (4.5:1) text/icon color to sit on an accent fill.
+ *
+ * @param accent - The accent fill color (hex).
+ * @returns A black or white derived color, adjusted to clear 4.5:1 against `accent`.
+ */
 export const deriveOnAccentColor = (accent: string): string =>
   getMinimallyCompliant(
     tinycolor(accent).isDark() ? '#FFFFFF' : '#000000',
@@ -177,6 +199,11 @@ export const deriveOnAccentColor = (accent: string): string =>
  * Produces a soft, desaturated tint of `color` that sits just above `target`
  * contrast against `background`. Used for decorative outlines (the gap ring) so
  * they stay subtle while still clearing the WCAG non-text 3:1 minimum.
+ *
+ * @param color - The color to soften (hex).
+ * @param background - The background it's placed on (hex).
+ * @param target - Minimum contrast ratio to stay just above (default 3, WCAG 1.4.11).
+ * @returns The softened, desaturated color, just above `target` contrast.
  */
 export const softenToContrast = (
   color: string,

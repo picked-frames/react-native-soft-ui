@@ -5,9 +5,26 @@ import { resolveLightVector } from '../../theming/contexts/SoftThemeProvider'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 
 interface SoftBackgroundProps {
+  /** Content rendered on top of the gradient. */
   children: ReactNode
 }
 
+/**
+ * Full-bleed gradient backdrop for a neumorphic screen, angled to match the
+ * theme's light direction. Wrap a screen's root with it so surfaces (cards,
+ * buttons) read as carved out of the same lit surface.
+ *
+ * @example
+ * ```tsx
+ * import { SoftBackground, SoftText } from 'react-native-soft-ui'
+ *
+ * const Screen = () => (
+ *   <SoftBackground>
+ *     <SoftText>Hello</SoftText>
+ *   </SoftBackground>
+ * )
+ * ```
+ */
 const SoftBackground = ({ children }: SoftBackgroundProps) => {
   const { colorSlightLight, colorSlightDark, lightFromDirection } =
     useSoftTheme()

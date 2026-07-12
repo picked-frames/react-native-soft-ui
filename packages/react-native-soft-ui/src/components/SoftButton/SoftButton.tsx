@@ -30,18 +30,43 @@ import Surface from '../art-components/Surface/Surface'
 import LoadingProgress from './LoadingProgress'
 
 export interface SoftButtonProps extends Omit<PressableProps, 'style'> {
+  /** Accessible label read by screen readers. */
   accessibilityLabel?: string
+  /** Identifier used to locate this button in tests. */
   testID?: string
+  /** Fixed height in px. Omit to size to content. */
   height?: number
+  /** Fixed width in px. Ignored when `fullWidth` is set. */
   width?: number
+  /** Stretch to 100% of the parent's width, overriding `width`. */
   fullWidth?: boolean
+  /** Custom root color (hex) overriding the theme's `colorRoot` for this button. */
   color?: string
+  /** Shows an animated pulsing glow in the gap and marks the button as busy. */
   pulse?: boolean
+  /** Dims the button and blocks presses. @default false */
   disabled?: boolean
+  /** Corner radius in px. @default CORNER_RADIUS (12) */
   borderRadius?: number
   children: React.ReactNode
 }
 
+/**
+ * Neumorphic pressable button with carved-surface shading that reacts to the
+ * theme's light direction, plus a pressed-scale animation. Use for primary
+ * and secondary actions anywhere a raised, tactile control fits the UI.
+ *
+ * @example
+ * ```tsx
+ * import { SoftButton, SoftText } from 'react-native-soft-ui'
+ *
+ * const SubmitButton = () => (
+ *   <SoftButton onPress={() => {}} accessibilityLabel="Submit">
+ *     <SoftText>Submit</SoftText>
+ *   </SoftButton>
+ * )
+ * ```
+ */
 const SoftButton = ({
   accessibilityLabel,
   testID,
