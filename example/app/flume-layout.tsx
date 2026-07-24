@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
+  CONTENT_SHADOW_MARGIN,
   SoftBackground,
   SoftButton,
   SoftHorizontalSlider,
@@ -188,13 +189,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
     marginBottom: 8,
-    paddingHorizontal: 30,
+    paddingHorizontal: CONTENT_SHADOW_MARGIN,
   },
   controls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 20,
+    gap: 4,
     paddingBottom: 40,
   },
 })
