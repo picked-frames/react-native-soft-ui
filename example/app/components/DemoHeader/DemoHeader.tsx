@@ -42,7 +42,7 @@ export default function DemoHeader({ title }: DemoHeaderProps) {
         borderRadius={30}
       >
         <Ionicons
-          name="color-palette-outline"
+          name="menu"
           size={22}
           color={colorFont.toString()}
         />

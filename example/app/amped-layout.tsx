@@ -68,7 +68,7 @@ export default function AmpedLayout() {
 
   const paletteButton = (
     <SoftButton height={60} width={60} borderRadius={8} onPress={cycleTheme}>
-      <Ionicons name={'color-palette-outline'} size={22} color={colorFont} />
+      <Ionicons name={'menu'} size={22} color={colorFont} />
     </SoftButton>
   )
 
