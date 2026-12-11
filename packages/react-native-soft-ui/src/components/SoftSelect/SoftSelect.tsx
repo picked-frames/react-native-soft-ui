@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Canvas } from '@shopify/react-native-skia'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   type LayoutChangeEvent,
@@ -10,6 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native'
+import { Canvas } from 'react-native-skia'
 import {
   CORNER_RADIUS,
   DISABLED_OPACITY,

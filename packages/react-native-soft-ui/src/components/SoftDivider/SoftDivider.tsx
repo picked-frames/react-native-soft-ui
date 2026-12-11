@@ -1,5 +1,5 @@
-import { Canvas } from '@shopify/react-native-skia'
 import { type DimensionValue, View, type ViewProps } from 'react-native'
+import { Canvas } from 'react-native-skia'
 import { SMALL_SHADOW_OFFSET } from '../../theming/constants'
 import { useMeasuredSize } from '../../theming/hooks/useMeasuredSize'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'

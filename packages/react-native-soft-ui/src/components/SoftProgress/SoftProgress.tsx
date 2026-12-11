@@ -1,4 +1,3 @@
-import { Box, BoxShadow, Canvas, rect, rrect } from '@shopify/react-native-skia'
 import { useEffect, useState } from 'react'
 import {
   type DimensionValue,
@@ -15,6 +14,7 @@ import {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated'
+import { Box, BoxShadow, Canvas, rect, rrect } from 'react-native-skia'
 import {
   DURATION,
   GAP_WIDTH,

@@ -51,13 +51,13 @@
   },
   "peerDependencies": {
     "@expo/vector-icons": ">=14.0.0",
-    "@shopify/react-native-skia": ">=2.0.0",
     "expo-blur": ">=56.0.0",
     "expo-linear-gradient": ">=56.0.0",
     "react": ">=19.0.0",
     "react-native": ">=0.79.0",
     "react-native-gesture-handler": ">=2.0.0",
-    "react-native-reanimated": ">=4.0.0"
+    "react-native-reanimated": ">=4.0.0",
+    "react-native-skia": ">=3.0.0"
   },
   "devDependencies": {
     "@types/react": "~19.2.0",

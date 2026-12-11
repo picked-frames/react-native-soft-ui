@@ -1,5 +1,5 @@
-import { Box, type Color, type SkRRect } from '@shopify/react-native-skia'
 import type { DerivedValue } from 'react-native-reanimated'
+import { Box, type Color, type SkRRect } from 'react-native-skia'
 
 export interface GapProps {
   gap: DerivedValue<SkRRect>

@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react'
 import tinycolor from 'tinycolor2'
+import { warnUnsupportedGpu } from '../../utils/warnUnsupportedGpu'
 import {
   deriveOnAccentColor,
   ensureAccentContrast,
@@ -180,6 +181,9 @@ export const SoftThemeProvider = ({
   children: React.ReactNode
 }) => {
   const [theme, setTheme] = useState<ISoftTheme>(defaultTheme)
+
+  // Dev-only: say why Skia surfaces stay blank on an Android GPU without Vulkan.
+  useEffect(warnUnsupportedGpu, [])
 
   const updateTheme = useCallback(
     (themeInput: ISoftThemeInput) => {

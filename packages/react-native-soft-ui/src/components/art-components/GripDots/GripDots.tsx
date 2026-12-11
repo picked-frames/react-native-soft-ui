@@ -1,4 +1,4 @@
-import { Circle, Shadow } from '@shopify/react-native-skia'
+import { Circle, Shadow } from 'react-native-skia'
 import {
   type LightSource,
   resolveLightVector,

@@ -1,11 +1,3 @@
-import {
-  BlurMask,
-  Box,
-  Canvas,
-  Group,
-  rrect,
-  Skia,
-} from '@shopify/react-native-skia'
 import { memo, useEffect } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Animated, {
@@ -14,6 +6,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
+import { BlurMask, Box, Canvas, Group, rrect, Skia } from 'react-native-skia'
 import {
   DISABLED_OPACITY,
   DURATION,

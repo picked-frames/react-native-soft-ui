@@ -12,9 +12,9 @@
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@react-native-masked-view/masked-view": "0.3.2",
-    "@shopify/react-native-skia": "2.6.2",
     "expo": "~56.0.15",
     "expo-blur": "~56.0.3",
+    "expo-build-properties": "~56.0.27",
     "expo-constants": "~56.0.18",
     "expo-linear-gradient": "~56.0.4",
     "expo-linking": "~56.0.15",
@@ -26,6 +26,7 @@
     "react-native-reanimated": "4.3.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "4.25.2",
+    "react-native-skia": "3.14.0",
     "react-native-soft-ui": "../packages/react-native-soft-ui",
     "react-native-worklets": "0.8.3",
     "tinycolor2": "1.6.0"

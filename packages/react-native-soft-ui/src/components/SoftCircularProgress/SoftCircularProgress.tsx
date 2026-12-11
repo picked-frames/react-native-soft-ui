@@ -1,14 +1,3 @@
-import {
-  BlurMask,
-  Canvas,
-  Circle,
-  Group,
-  Path,
-  rect,
-  Shadow,
-  Skia,
-  vec,
-} from '@shopify/react-native-skia'
 import { type ReactNode, useEffect, useMemo } from 'react'
 import { View, type ViewProps } from 'react-native'
 import {
@@ -20,6 +9,17 @@ import {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated'
+import {
+  BlurMask,
+  Canvas,
+  Circle,
+  Group,
+  Path,
+  rect,
+  Shadow,
+  Skia,
+  vec,
+} from 'react-native-skia'
 import {
   DURATION,
   INNER_SHADOW_BLUR,

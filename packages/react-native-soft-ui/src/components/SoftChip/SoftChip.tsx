@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Canvas } from '@shopify/react-native-skia'
 import { type ReactNode, useMemo, useState } from 'react'
 import { type LayoutChangeEvent, Pressable, View } from 'react-native'
+import { Canvas } from 'react-native-skia'
 import {
   DISABLED_OPACITY,
   GAP_WIDTH,

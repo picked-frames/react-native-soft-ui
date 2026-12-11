@@ -1,13 +1,3 @@
-import {
-  BlurMask,
-  Box,
-  Canvas,
-  Circle,
-  LinearGradient,
-  rrect,
-  Skia,
-  vec,
-} from '@shopify/react-native-skia'
 import { useCallback, useEffect, useState } from 'react'
 import {
   type AccessibilityActionEvent,
@@ -21,6 +11,16 @@ import Animated, {
   useDerivedValue,
   useSharedValue,
 } from 'react-native-reanimated'
+import {
+  BlurMask,
+  Box,
+  Canvas,
+  Circle,
+  LinearGradient,
+  rrect,
+  Skia,
+  vec,
+} from 'react-native-skia'
 import {
   DISABLED_OPACITY,
   GAP_WIDTH,

@@ -1,11 +1,3 @@
-import {
-  Canvas,
-  Path,
-  Rect,
-  Shadow,
-  Skia,
-  type SkPath,
-} from '@shopify/react-native-skia'
 import { memo, type ReactNode, useMemo, useState } from 'react'
 import {
   type LayoutChangeEvent,
@@ -15,6 +7,14 @@ import {
   type ViewProps,
 } from 'react-native'
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import {
+  Canvas,
+  Path,
+  Rect,
+  Shadow,
+  Skia,
+  type SkPath,
+} from 'react-native-skia'
 import tinycolor from 'tinycolor2'
 import {
   DISABLED_OPACITY,

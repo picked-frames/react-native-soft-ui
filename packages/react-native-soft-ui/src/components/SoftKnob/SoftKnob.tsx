@@ -1,12 +1,3 @@
-import {
-  Canvas,
-  Circle,
-  Group,
-  Line,
-  rect,
-  rrect,
-  vec,
-} from '@shopify/react-native-skia'
 import { memo, type ReactNode, useCallback, useEffect } from 'react'
 import { type AccessibilityActionEvent, StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -16,6 +7,15 @@ import {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
+import {
+  Canvas,
+  Circle,
+  Group,
+  Line,
+  rect,
+  rrect,
+  vec,
+} from 'react-native-skia'
 import {
   DISABLED_OPACITY,
   DURATION,

@@ -1,10 +1,5 @@
-import {
-  rect,
-  rrect,
-  type SkRRect,
-  type SkSize,
-} from '@shopify/react-native-skia'
 import { type DerivedValue, useDerivedValue } from 'react-native-reanimated'
+import { rect, rrect, type SkRRect, type SkSize } from 'react-native-skia'
 import {
   CORNER_RADIUS,
   GAP_WIDTH,

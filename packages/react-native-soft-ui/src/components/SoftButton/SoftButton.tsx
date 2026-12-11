@@ -1,4 +1,3 @@
-import { Canvas } from '@shopify/react-native-skia'
 import { memo, useMemo, useState } from 'react'
 import {
   type GestureResponderEvent,
@@ -11,6 +10,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated'
+import { Canvas } from 'react-native-skia'
 import {
   CORNER_RADIUS,
   DISABLED_OPACITY,

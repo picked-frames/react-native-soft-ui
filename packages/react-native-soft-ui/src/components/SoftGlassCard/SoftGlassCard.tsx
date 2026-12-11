@@ -1,10 +1,3 @@
-import {
-  Canvas,
-  Fill,
-  RoundedRect,
-  Shader,
-  Skia,
-} from '@shopify/react-native-skia'
 import { BlurView } from 'expo-blur'
 import {
   type PropsWithChildren,
@@ -20,6 +13,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native'
+import { Canvas, Fill, RoundedRect, Shader, Skia } from 'react-native-skia'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
 import { hexToRgb, withOpacity } from '../../theming/util/colors'
 import { glsl } from '../../utils/shader'

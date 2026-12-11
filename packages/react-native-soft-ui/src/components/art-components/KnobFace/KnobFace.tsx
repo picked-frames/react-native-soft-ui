@@ -1,9 +1,4 @@
-import {
-  Circle,
-  type Color,
-  LinearGradient,
-  vec,
-} from '@shopify/react-native-skia'
+import { Circle, type Color, LinearGradient, vec } from 'react-native-skia'
 import {
   type LightSource,
   resolveLightVector,

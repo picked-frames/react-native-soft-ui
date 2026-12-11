@@ -1,4 +1,3 @@
-import { Canvas } from '@shopify/react-native-skia'
 import { useState } from 'react'
 import {
   type LayoutChangeEvent,
@@ -7,6 +6,7 @@ import {
   type TextInputProps,
   View,
 } from 'react-native'
+import { Canvas } from 'react-native-skia'
 import {
   CORNER_RADIUS,
   DISABLED_OPACITY,

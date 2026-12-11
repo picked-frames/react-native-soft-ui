@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Canvas, useCanvasSize } from '@shopify/react-native-skia'
 import { memo, useMemo } from 'react'
 import { Pressable, View } from 'react-native'
+import { Canvas, useCanvasSize } from 'react-native-skia'
 import {
   GAP_WIDTH,
   LIP_WIDTH,
@@ -64,7 +64,7 @@ const SoftCheckbox = ({
     colorFont,
   } = useSoftTheme()
 
-  const { ref, size } = useCanvasSize()
+  const { size, onLayout } = useCanvasSize()
   const { lip, gap, surface } = useSoftLayers(size, CORNER_RADIUS, 'small')
 
   const customColors = useMemo(() => {
@@ -92,7 +92,7 @@ const SoftCheckbox = ({
       }}
     >
       <Canvas
-        ref={ref}
+        onLayout={onLayout}
         style={{
           position: 'absolute',
           top: 0,

@@ -1,5 +1,5 @@
-import { Canvas } from '@shopify/react-native-skia'
 import { StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native'
+import { Canvas } from 'react-native-skia'
 import {
   CORNER_RADIUS,
   LIP_WIDTH,

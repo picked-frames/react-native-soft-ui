@@ -1,4 +1,4 @@
-import { Box, rrect, Skia } from '@shopify/react-native-skia'
+import { Box, rrect, Skia } from 'react-native-skia'
 
 const DEFAULT_THICKNESS = 1.5
 const DEFAULT_SPACING = 6

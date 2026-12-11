@@ -1,7 +1,17 @@
 {
   "expo": {
     "scheme": "skia",
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
+    ],
     "name": "react-native-soft-ui",
     "slug": "react-native-soft-ui",
     "android": {

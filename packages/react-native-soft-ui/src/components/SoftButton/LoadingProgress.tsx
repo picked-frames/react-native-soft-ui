@@ -1,9 +1,3 @@
-import {
-  BlurMask,
-  Box,
-  type Color,
-  type SkRRect,
-} from '@shopify/react-native-skia'
 import { useEffect } from 'react'
 import {
   cancelAnimation,
@@ -15,6 +9,7 @@ import {
   withSequence,
   withTiming,
 } from 'react-native-reanimated'
+import { BlurMask, Box, type Color, type SkRRect } from 'react-native-skia'
 
 const PULSE_MS = 800
 
@@ -33,7 +28,7 @@ export interface LoadingProgressProps {
  *
  * @example
  * ```tsx
- * import { Canvas } from '@shopify/react-native-skia'
+ * import { Canvas } from 'react-native-skia'
  * import { LoadingProgress } from 'react-native-soft-ui'
  *
  * const Busy = () => (

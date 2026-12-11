@@ -1,9 +1,4 @@
-import {
-  Box,
-  BoxShadow,
-  type Color,
-  type SkRRect,
-} from '@shopify/react-native-skia'
+import { Box, BoxShadow, type Color, type SkRRect } from 'react-native-skia'
 import {
   KNOB_SHADOW_BLUR,
   KNOB_SHADOW_LENGTH,

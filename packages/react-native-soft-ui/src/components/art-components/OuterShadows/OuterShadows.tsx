@@ -1,10 +1,5 @@
-import {
-  Box,
-  BoxShadow,
-  type Color,
-  type SkRRect,
-} from '@shopify/react-native-skia'
 import type { DerivedValue } from 'react-native-reanimated'
+import { Box, BoxShadow, type Color, type SkRRect } from 'react-native-skia'
 import {
   SHADOW_ONE_BLUR,
   SHADOW_ONE_LENGTH,

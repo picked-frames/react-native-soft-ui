@@ -1,6 +1,6 @@
-import { Canvas, Circle, useCanvasSize } from '@shopify/react-native-skia'
 import { memo, useMemo } from 'react'
 import { Pressable } from 'react-native'
+import { Canvas, Circle, useCanvasSize } from 'react-native-skia'
 import { MIN_TOUCH_TARGET } from '../../theming/constants'
 import { useSoftLayers } from '../../theming/hooks/useSoftLayers'
 import { useSoftTheme } from '../../theming/hooks/useSoftTheme'
@@ -68,7 +68,7 @@ const SoftRadioButton = ({
     colorAccent,
   } = useSoftTheme()
 
-  const { ref, size } = useCanvasSize()
+  const { size, onLayout } = useCanvasSize()
   const { lip, gap, surface } = useSoftLayers(size, RADIO_RADIUS, 'small')
 
   const customColors = useMemo(() => {
@@ -96,7 +96,7 @@ const SoftRadioButton = ({
       }}
     >
       <Canvas
-        ref={ref}
+        onLayout={onLayout}
         style={{
           position: 'absolute',
           top: 0,
