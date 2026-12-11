@@ -35,6 +35,6 @@ description must be human-written (see CONTRIBUTING.md).
 
 - react-native-soft-ui version:
 - React Native / Expo SDK:
-- @shopify/react-native-skia version:
+- react-native-skia version:
 - react-native-reanimated version:
 - Platform (iOS / Android) and device/simulator:
